@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://slider-ai.local/schemas/node-migrations.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "migration", "collection", "node_migrations"],
+  "properties": {
+    "version": {"const": 1},
+    "migration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_sha",
+        "resulting_sha",
+        "source_node_count",
+        "resulting_node_count",
+        "expected_migration_count",
+        "classified_framework_additions"
+      ],
+      "properties": {
+        "source_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "resulting_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "source_node_count": {"type": "integer", "minimum": 1},
+        "resulting_node_count": {"type": "integer", "minimum": 1},
+        "expected_migration_count": {"type": "integer", "minimum": 1},
+        "classified_framework_additions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "collection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseline_sha",
+        "baseline_node_count",
+        "resulting_node_count",
+        "classified_added_nodes",
+        "classified_removed_nodes",
+        "unexplained_removed_nodes",
+        "unexplained_added_nodes",
+        "all_deltas_classified",
+        "functional_scenario_set_preserved",
+        "unclassified",
+        "orphaned_registry_nodes"
+      ],
+      "properties": {
+        "baseline_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+        "baseline_node_count": {"const": 1610},
+        "resulting_node_count": {"type": "integer", "minimum": 1610},
+        "classified_added_nodes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "classified_removed_nodes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "unexplained_removed_nodes": {"const": 0},
+        "unexplained_added_nodes": {"const": 0},
+        "all_deltas_classified": {"const": true},
+        "functional_scenario_set_preserved": {"const": true},
+        "unclassified": {"const": 0},
+        "orphaned_registry_nodes": {"const": 0}
+      }
+    },
+    "node_migrations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/nodeMigration"}
+    }
+  },
+  "$defs": {
+    "nodeMigration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "old_nodeid",
+        "new_nodeids",
+        "requirement_id",
+        "old_layer",
+        "new_layer",
+        "setup_equivalent",
+        "action_equivalent",
+        "oracle_decision",
+        "parametrization_equivalent",
+        "markers_equivalent",
+        "applicability_equivalent",
+        "duplicate_status",
+        "decision",
+        "review_status",
+        "reviewer",
+        "evidence_refs"
+      ],
+      "properties": {
+        "old_nodeid": {"type": "string", "minLength": 1},
+        "new_nodeids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        },
+        "requirement_id": {
+          "type": "string",
+          "pattern": "^REQ-[A-Z0-9]+(?:-[A-Z0-9]+)+$"
+        },
+        "old_layer": {"$ref": "#/$defs/layer"},
+        "new_layer": {"$ref": "#/$defs/layer"},
+        "setup_equivalent": {"const": true},
+        "action_equivalent": {"const": true},
+        "oracle_decision": {"enum": ["equivalent", "strengthened", "blocked"]},
+        "parametrization_equivalent": {"const": true},
+        "markers_equivalent": {"const": true},
+        "applicability_equivalent": {"const": true},
+        "duplicate_status": {
+          "enum": ["not_duplicate", "duplicate", "merged_duplicate", "not_applicable"]
+        },
+        "decision": {
+          "enum": [
+            "renamed",
+            "merged",
+            "split",
+            "removed_duplicate",
+            "removed_obsolete",
+            "blocked"
+          ]
+        },
+        "review_status": {"enum": ["pending", "reviewed", "blocked"]},
+        "reviewer": {"type": "string", "minLength": 1},
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 4,
+          "uniqueItems": true,
+          "items": {"type": "string", "minLength": 1}
+        }
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"decision": {"const": "removed_obsolete"}}},
+          "then": {
+            "properties": {
+              "duplicate_status": {"const": "not_applicable"},
+              "new_nodeids": {"maxItems": 0}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"decision": {"const": "removed_duplicate"}}},
+          "then": {
+            "properties": {
+              "duplicate_status": {"enum": ["duplicate", "merged_duplicate"]},
+              "new_nodeids": {"minItems": 1}
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {"enum": ["renamed", "split"]}
+            }
+          },
+          "then": {
+            "properties": {
+              "duplicate_status": {"const": "not_duplicate"},
+              "new_nodeids": {"minItems": 1}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"decision": {"const": "merged"}}},
+          "then": {
+            "properties": {
+              "duplicate_status": {"const": "merged_duplicate"},
+              "new_nodeids": {"minItems": 1}
+            }
+          }
+        }
+      ]
+    },
+    "layer": {
+      "enum": ["prod_regression", "stage_delta", "known_issues", "quarantine"]
+    }
+  }
+}

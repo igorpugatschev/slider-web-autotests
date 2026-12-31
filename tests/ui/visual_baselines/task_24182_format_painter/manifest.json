@@ -1,0 +1,36 @@
+{
+  "cursor": {
+    "light": {
+      "hasPngData": true,
+      "density": "1.8dppx",
+      "hotspot": [
+        0,
+        0
+      ],
+      "fallback": "auto",
+      "assets": [
+        {
+          "sha256": "29af969f7afe0afdc1b2eb03c7fb790346de3eb1222c11fc10e51cdac471c7be",
+          "width": 74,
+          "height": 49
+        }
+      ]
+    },
+    "dark": {
+      "hasPngData": true,
+      "density": "1.8dppx",
+      "hotspot": [
+        0,
+        0
+      ],
+      "fallback": "auto",
+      "assets": [
+        {
+          "sha256": "29af969f7afe0afdc1b2eb03c7fb790346de3eb1222c11fc10e51cdac471c7be",
+          "width": 74,
+          "height": 49
+        }
+      ]
+    }
+  }
+}

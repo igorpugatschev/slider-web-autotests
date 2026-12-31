@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "mappings"],
+  "properties": {
+    "version": {"const": 1},
+    "mappings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["test_key", "node", "covered_case_ids", "excluded_case_ids"],
+        "properties": {
+          "test_key": {"type": "string", "minLength": 1},
+          "node": {"type": "string", "minLength": 1},
+          "covered_case_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "excluded_case_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+          "mapping_kind": {"const": "OBSERVATIONAL_SUCCESSOR_NON_EQUIVALENT_SURFACE"},
+          "authority_package_sha256": {"const": "9f8188dbf585dc76f10b7a42763dbc5aa38d3fe8e433c93964037d1e3dc22f09"},
+          "authority_manifest_sha256": {"const": "840445191b8ce2f79978272935f09d425f286e5eac45c9d74836558c245040b6"},
+          "source_equivalence": {"const": false},
+          "product_oracle_status": {"const": "UNKNOWN"},
+          "parent_oracle_inheritance_allowed": {"const": false}
+        },
+        "dependentRequired": {
+          "mapping_kind": ["authority_package_sha256", "authority_manifest_sha256", "source_equivalence", "product_oracle_status", "parent_oracle_inheritance_allowed"],
+          "authority_package_sha256": ["mapping_kind"],
+          "authority_manifest_sha256": ["mapping_kind"],
+          "source_equivalence": ["mapping_kind"],
+          "product_oracle_status": ["mapping_kind"],
+          "parent_oracle_inheritance_allowed": ["mapping_kind"]
+        }
+      }
+    }
+  }
+}

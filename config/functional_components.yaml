@@ -1,0 +1,86 @@
+version: 1
+components:
+  - id: slider-ai
+    parent: null
+    title: Slider AI
+  - id: public-web
+    parent: slider-ai
+    title: Публичная часть
+  - id: landing
+    parent: public-web
+    title: Лендинг
+  - id: blog
+    parent: public-web
+    title: Блог
+  - id: auth
+    parent: slider-ai
+    title: Авторизация и сессии
+  - id: dashboard
+    parent: slider-ai
+    title: Дашборд
+  - id: dashboard-presentations
+    parent: dashboard
+    title: Презентации в дашборде
+  - id: dashboard-teams
+    parent: dashboard
+    title: Команды и роли
+  - id: dashboard-notifications
+    parent: dashboard
+    title: Уведомления
+  - id: payments
+    parent: dashboard
+    title: Платежи и подписки
+  - id: editor
+    parent: slider-ai
+    title: Редактор
+  - id: editor-shell
+    parent: editor
+    title: Оболочка редактора
+  - id: editor-content
+    parent: editor
+    title: Контент редактора
+  - id: editor-text
+    parent: editor-content
+    title: Текстовые объекты
+  - id: editor-shapes
+    parent: editor-content
+    title: Фигуры
+  - id: editor-tables
+    parent: editor-content
+    title: Таблицы
+  - id: editor-slides
+    parent: editor-content
+    title: Слайды и фон
+  - id: editor-charts
+    parent: editor-content
+    title: Диаграммы
+  - id: editor-media
+    parent: editor-content
+    title: Медиа
+  - id: editor-library
+    parent: editor
+    title: Библиотека редактора
+  - id: editor-export
+    parent: editor
+    title: Экспорт
+  - id: api-platform
+    parent: slider-ai
+    title: Платформенные API
+  - id: user-account
+    parent: api-platform
+    title: Пользовательский аккаунт
+  - id: ai
+    parent: api-platform
+    title: AI-функции
+  - id: pptx
+    parent: api-platform
+    title: PPTX-конвертация
+  - id: admin
+    parent: api-platform
+    title: Администрирование
+  - id: platform-observability
+    parent: api-platform
+    title: Наблюдаемость и health
+  - id: internal-tools
+    parent: api-platform
+    title: Внутренние инструменты

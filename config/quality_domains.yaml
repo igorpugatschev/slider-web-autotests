@@ -1,0 +1,94 @@
+version: 1
+quality_domains:
+  - functional
+  - security
+  - performance
+security_categories:
+  - xss
+  - sql-injection
+  - command-injection
+  - template-injection
+  - path-traversal
+  - brute-force-protection
+  - idor
+  - privilege-escalation
+  - role-bypass
+  - tenant-isolation
+  - session-security
+  - token-validation
+  - password-policy
+  - csrf
+  - cors
+  - security-headers
+  - cookie-security
+  - redirect-validation
+  - sensitive-data-exposure
+  - error-message-disclosure
+  - secret-leakage
+  - logging-safety
+  - upload-security
+  - mime-validation
+  - extension-validation
+  - malicious-content
+  - file-size-limits
+  - rate-limit
+  - resource-exhaustion
+  - replay-protection
+performance_profiles:
+  - id: smoke
+    status: available
+  - id: baseline
+    status: available
+  - id: capacity
+    status: available
+  - id: soak
+    status: available
+  - id: resilience
+    status: available
+  - id: negative-auth
+    status: available
+  - id: rate-limit
+    status: available
+  - id: load
+    status: backlog
+  - id: stress
+    status: backlog
+  - id: spike
+    status: backlog
+security_rules:
+  - selector: tests/test_security_xss.py
+    categories:
+      - xss
+  - selector: tests/test_security_sql_injection.py
+    categories:
+      - sql-injection
+  - selector: tests/test_idor.py
+    categories:
+      - idor
+      - tenant-isolation
+  - selector: tests/test_db_privilege_escalation.py
+    categories:
+      - idor
+      - privilege-escalation
+      - role-bypass
+  - selector: tests/test_security_extended.py::test_xss_in_user_name
+    categories:
+      - xss
+  - selector: tests/test_security_extended.py::test_sqli_in_presentation_search
+    categories:
+      - sql-injection
+  - selector: tests/test_security_extended.py::test_tampered_jwt
+    categories:
+      - token-validation
+  - selector: tests/test_security_extended.py::test_expired_jwt
+    categories:
+      - session-security
+      - token-validation
+  - selector: tests/test_security_extended.py::test_protected_get_endpoints_unauthorized
+    categories:
+      - role-bypass
+  - selector: tests/test_rate_limit.py
+    categories:
+      - brute-force-protection
+      - rate-limit
+      - resource-exhaustion

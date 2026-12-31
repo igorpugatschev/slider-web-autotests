@@ -1,0 +1,83 @@
+# Самопроверка фреймворка после каждого обновления main.
+# Продуктовые сценарии olddev, аккаунты и .env в этом pipeline не используются.
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+    - when: never
+
+stages:
+  - selfcheck
+  - quality
+
+default:
+  # Версия браузеров должна совпадать с playwright в constraints.txt.
+  image: mcr.microsoft.com/playwright/python:v1.58.0-noble
+  tags: [dev, stage, docker]
+  interruptible: true
+
+variables:
+  # История нужна проверкам доказательств прежних миграций тестовых узлов.
+  GIT_DEPTH: "0"
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  PIP_DISABLE_PIP_VERSION_CHECK: "1"
+  PYTHON_DOTENV_DISABLED: "1"
+
+cache:
+  key:
+    files:
+      - constraints.txt
+      - pyproject.toml
+  paths:
+    - .cache/pip/
+
+framework-selfcheck:
+  stage: selfcheck
+  timeout: 10m
+  allow_failure: false
+  before_script:
+    # Самопроверки запускают node-генератор codemap; в образе playwright его нет.
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends nodejs
+    # virtualenv уже установлен в образе; окружение не кешируется.
+    - virtualenv .venv
+    - .venv/bin/python -m pip install -c constraints.txt -e .
+    - .venv/bin/python -m pip check
+  script:
+    # Покрытие framework-стороны считается здесь и передаётся гейту
+    # качества кода артефактом: гейт не запускает pytest сам.
+    - PYTEST_ADDOPTS= .venv/bin/python -m pytest framework_tests/ -q --browser chromium --cov --cov-report=lcov:target/coverage/python/lcov.info --junitxml=reports/framework-junit.xml
+  artifacts:
+    when: always
+    expire_in: 14 days
+    paths:
+      - reports/framework-junit.xml
+      - target/coverage/python/lcov.info
+    reports:
+      junit: reports/framework-junit.xml
+
+# Гейт качества framework-кода: сложность функций (crapper) и дублирование (dryer).
+# Инструменты ставятся из закреплённых коммитов по config/code_quality_gate.yaml
+# в .quality-tools/ и не затрагивают проектное окружение.
+# Режим full сверяет всю область анализа с baseline: любая функция выше порога
+# CRAP и любой дубликат, которых нет в baseline, делают job красным.
+# Job стоит в отдельном stage и запускается даже при красном framework-selfcheck,
+# поэтому предсуществующий долг самопроверок не скрывает нарушения гейта.
+# Правила и обслуживание baseline — docs/slider-ai/slider-autotests/
+# code-quality-gate.md в slider-web-control-plane.
+code-quality-gate:
+  stage: quality
+  timeout: 15m
+  allow_failure: false
+  # Артефакт LCOV из selfcheck нужен для CRAP, поэтому job ждёт предыдущий stage,
+  # но выполняется и при его падении.
+  when: always
+  before_script:
+    - virtualenv .venv
+    - .venv/bin/python -m pip install -c constraints.txt pyyaml
+    - .venv/bin/python scripts/setup_quality_tooling.py --apply
+  script:
+    - .venv/bin/python scripts/run_code_quality_gate.py --scope full
+  artifacts:
+    when: always
+    expire_in: 14 days
+    paths:
+      - reports/code-quality/code-quality-gate.json

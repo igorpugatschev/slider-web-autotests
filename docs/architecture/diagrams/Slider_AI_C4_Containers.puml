@@ -1,0 +1,374 @@
+@startuml
+' =============================================================================
+' Slider AI — C4 Component Diagram (Level 2: Container)
+' =============================================================================
+
+skinparam backgroundColor white
+skinparam defaultFontSize 14
+skinparam defaultFontName Arial
+
+' Цвета для типов контейнеров
+skinparam rectangle {
+    BackgroundColor<<Web App>> LightBlue
+    BorderColor<<Web App>> SteelBlue
+    BackgroundColor<<API>> LightGreen
+    BorderColor<<API>> DarkGreen
+    BackgroundColor<<Database>> LightYellow
+    BorderColor<<Database>> Orange
+    BackgroundColor<<External Service>> Lavender
+    BorderColor<<External Service>> Purple
+}
+
+' Цвета для приоритетов покрытия (stereotypes <<P0>>..<<P3>>, <<NONE>>)
+skinparam rectangle {
+    BackgroundColor<<P0>> #FFCCCC
+    BackgroundColor<<P1>> #FFFFCC
+    BackgroundColor<<P2>> #CCFFCC
+    BackgroundColor<<P3>> #E6E6FA
+    BackgroundColor<<NONE>> #FFB3B3
+}
+skinparam database {
+    BackgroundColor<<P3>> #E6E6FA
+    BackgroundColor<<NONE>> #FFB3B3
+}
+
+title C4 Container Diagram — Slider AI Architecture
+
+rectangle "Browser" as Browser {
+    rectangle "Landing (Astro)\n/pages: /, /plans, /templates,\n/presentation-[id], /blog,\n/auth/*, /payment/*" <<P2>> as Landing
+    rectangle "Dashboard (Next.js 15)\n/pages: /dashboard/presentations,\n/templates, /team, /settings,\n/analytics" <<P1>> as Dashboard
+    rectangle "Editor (React 18 + MobX)\n/pages: /dashboard/edit_pres\n~30 MobX stores,\n@dnd-kit, Three.js\nMulti-action Undo\nActionRegisterStore + isLockActions" <<P1>> as Editor
+}
+
+rectangle "Nginx (Reverse Proxy)" as Nginx {
+    rectangle "Nginx :80\n→ Flask-Slider-Web :5000\n→ Landing :3001\n→ Dashboard :3002\n→ Editor :3003" <<NONE>> as Proxy
+}
+
+rectangle "Flask-Slider-Web (Python/Flask)\n/backend API" as Backend {
+    rectangle "Flask App\n(ArtangeApp via flask_openapi3)" <<P0>> as FlaskApp
+    rectangle "Middleware\n(Request logging, S3 recover,\nTelegram alerts)" <<P2>> as Middleware
+    rectangle "JWT Auth\n(JWTHandler, @jwt_required,\nOAuth2: Yandex/VK/Google)" <<P0>> as Auth
+    rectangle "Presentation Module\n(CRUD, copy, rename,\ngroup_operation, versions)" <<P1>> as Presentation
+    rectangle "Template Module\n(v1/v2/v3 animated,\nSEO filters, categories)" <<P1>> as Template
+    rectangle "Team Module\n(invite, add/remove member,\nfake user architecture)" <<P1>> as Team
+    rectangle "Payment Module\n(Tinkoff Init/IPN,\nsubscriptions, promocodes)" <<P1>> as Payment
+    rectangle "PPTX Converter\n(ConverterHandlerWebToPPTX,\nPNG covers, api_rest JSON)" <<P1>> as Converter
+    rectangle "Export Module\n(SliderWebExport,\nWEB→PPTX, PDF)" <<P1>> as Export
+    rectangle "AI Module\n(GigaChat, LLM API,\nYandex Art, prompt decode)" <<P1>> as AI
+    rectangle "Library Module\n(UsersFiles, file explorer,\nupload, delete, tree)" <<P1>> as Library
+    rectangle "Fonts Module\n(upload, delete,\nbind to presentation)" <<P1>> as Fonts
+    rectangle "Admin Module\n(users, roles, subscriptions,\nversions, fix-page)" <<P1>> as Admin
+    rectangle "History & Analytics\n(user actions CSV, presentation views,\nslide timings, versions)" <<P2>> as History
+    rectangle "Cron Jobs\n(delete, mini_slides,\nlibrary_size, cover_img)" <<P2>> as Cron
+    rectangle "Utils API\n(video image extraction,\nclient session)" <<P2>> as Utils
+    rectangle "Roles API\n(role assignment,\nadmin-only)" <<P1>> as Roles
+}
+
+rectangle "Web Search Yandex (FastAPI)\n/micrservice: веб-поиск" as WebSearch {
+    rectangle "FastAPI App\n(Gunicorn 4 workers,\nroot_path='/websearch')" <<NONE>> as FastAPI
+    rectangle "Yandex Assistant Client\n(genSearch tool,\ncreate_assistant/thread/run)" <<NONE>> as YandexClient
+    rectangle "IAM Token Manager\n(JWT PS256 → IAM token,\nRedis cache, 401 retry)" <<NONE>> as IAMManager
+    rectangle "Prompt Encoder\n(hash-based templates,\n:: placeholders)" <<NONE>> as PromptEncoder
+}
+
+rectangle "PostgreSQL (Main DB)" as PostgreSQL {
+    database "Tables:\n- Users (40+ columns)\n- SliderPresentation\n- SliderBasicTemplate\n- PresentationLink, PresentationViews\n- Transaction, SubscriptionPayment\n- TeamsTokens, Roles, Modules\n- UsersFiles, Fonts, Notifications\n- HistoryUserPresentation\n- Blogs, Types_Blogs\n- Keys_ai, Keys_Users, Keys_time\n- Survey, Question, Answer\n- Category, ParentTemplate\n- 40+ таблиц всего" <<P3>> as MainDB
+}
+
+rectangle "Redis (Cache & Sessions)" as Redis {
+    rectangle "DB 0: IAM tokens,\nweb_search cache" <<NONE>> as Redis0
+    rectangle "DB 15: Flask sessions,\nJWT tokens, user profiles\n(shared with web_search_yandex)" <<P3>> as Redis15
+}
+
+rectangle "S3 Storage\n(файлы презентаций)" as S3 {
+    rectangle "static/cloud/\n- presentation/user{uid}/\n  presentation{id}/\n    covers/slide-XX.png\n    mini_slides/\n    {id}.pptx, {id}.pdf\n- basic_template/{tpl_id}/\n  slides/, mini_slides/\n- users/{user_id}/files/" <<P3>> as S3Files
+}
+
+rectangle "External Services" as External {
+    rectangle "Tinkoff API\n(securepay.tinkoff.ru)\n- POST /v2/Init\n- POST /v2/Cancel\n- IPN callbacks" <<P2>> as Tinkoff
+    rectangle "Yandex Cloud API\n- iam.api.cloud.yandex.net\n- rest-assistant.api.cloud.yandex.net\n(OAuth, genSearch, GPT)" <<NONE>> as YandexCloud
+    rectangle "GigaChat API\n(gigachat.devices.sberbank.ru)\n- POST /chat/completions\n- OAuth: ngw.devices.sberbank.ru" <<P1>> as GigaChat
+    rectangle "OAuth Providers\n- oauth.yandex.ru\n- oauth.vk.com\n- accounts.google.com" <<NONE>> as OAuthProviders
+    rectangle "Bitrix24 CRM\n(tracker.example.internal)\n- Webhook forms\n- Funnel tracking\n- Verification" <<NONE>> as Bitrix24
+    rectangle "Telegram Bot\n(Json_TG_alert)\n- Error alerts\n- Payment notifications" <<NONE>> as Telegram
+    rectangle "Yandex.Metrika\n- Page views (ym hit)\n- Goals (reachGoal)" <<NONE>> as Metrika
+}
+
+' === CONNECTIONS ===
+
+Browser --> Nginx : HTTPS
+
+Landing --> Backend : API calls\n(auth, templates, presentations,\npayment, blog, team)
+Dashboard --> Backend : API calls\n(dashboard, presentations,\ntemplates, team, notifications,\nuser, PPTX convert)
+Editor --> Backend : API calls\n(rest_presentation, group_operation,\nexport, AI, library, fonts)
+Editor --> WebSearch : POST /websearch/api/v1/ask\n(веб-поиск через AI)
+
+Nginx --> Backend : Proxy to Flask :5000
+
+Backend --> PostgreSQL : SQLAlchemy ORM\n(все данные)
+Backend --> Redis : Sessions (DB 15)\nRate limiting, cache
+Backend --> S3 : Read/Write files\n(covers, PPTX, user files)
+Backend --> Tinkoff : Payment Init/Cancel
+Backend --> GigaChat : AI requests
+Backend --> Bitrix24 : CRM webhooks
+Backend --> Telegram : Error alerts
+
+WebSearch --> YandexCloud : Assistant API\n(iam tokens, genSearch)
+WebSearch --> Redis0 : IAM token cache
+WebSearch --> Redis15 : JWT auth (shared with Flask)
+
+' =============================================================================
+' === ПОКРЫТИЕ ТЕСТАМИ (Тестировщик) — per-container notes
+' =============================================================================
+
+' --- Browser ---
+note bottom of Landing
+    ✅ tests/ui/test_public_smoke.py (6 тестов)
+    ✅ tests/ui/test_responsive_public.py (3 теста)
+    Покрыто: главная, /plans, /templates,
+    /presentation-[id], адаптив (mobile/tablet/desktop)
+end note
+
+note bottom of Dashboard
+    ✅ tests/ui/test_auth_flow.py (2 теста)
+    + покрытие через API (test_dashboard.py 9, test_dashboard_extended.py 7,
+    test_presentations_api.py 9, test_notifications.py 4)
+end note
+
+note bottom of Editor
+    ✅ tests/ui/test_editor_smoke.py (3 теста)
+    ✅ tests/ui/test_bug004_crosstab.py (3 теста)
+    ✅ tests/ui/test_editor_singletab.py (3 теста)
+    ✅ tests/ui/test_html_table_paste.py (1 тест)
+    ⚠️ Web Vitals, drag-and-drop и ErrorModal — backlog/manual gaps;
+       local image upload покрыт test_editor_content_creation.py
+end note
+
+' --- Nginx ---
+note bottom of Proxy
+    ❌ Нет прямых тестов
+    Инфраструктурный слой (reverse proxy)
+    Косвенно: все API/UI запросы идут через Nginx
+end note
+
+' --- Flask-Slider-Web ---
+note bottom of FlaskApp
+    ✅ tests/test_health.py (2 теста)
+    ✅ tests/test_characterization.py (46 тестов)
+    ✅ tests/test_expectations.py (16 тестов)
+end note
+
+note bottom of Middleware
+    ⚠️ Нет прямых тестов middleware
+    Косвенно через все API-тесты
+    (request_id, S3 recover, TG alerts)
+end note
+
+note bottom of Auth
+    ✅ tests/test_auth.py (3 теста)
+    ✅ tests/test_auth_extended.py (9 тестов)
+    ✅ tests/test_auth_refresh.py (1 тест)
+    ✅ tests/test_auth_verify_logout.py (9 тестов)
+    ✅ tests/test_security_sql_injection.py (2 теста на /auth/login)
+    ✅ tests/test_security_xss.py (3 теста)
+end note
+
+note bottom of Presentation
+    ✅ tests/test_create_presentation.py (1)
+    ✅ tests/test_delete_presentation.py (1)
+    ✅ tests/test_rename_presentation.py (1)
+    ✅ tests/test_presentation_duplicate.py (8)
+    ✅ tests/test_presentation_name_length.py (5)
+    ✅ tests/test_presentation_sharing.py (11)
+    ✅ tests/test_presentation_versions.py (14)
+    ✅ tests/test_presentations_api.py (9)
+    ✅ tests/test_slide_management.py (11)
+    ✅ tests/test_sharing_cross_account.py (9)
+    ✅ tests/test_dashboard.py (9), test_dashboard_extended.py (7)
+    ✅ tests/test_idor.py (10) — IDOR защита
+    ⚠️ BUG-004 safe save/load regression — AUTO-099 gap
+end note
+
+note bottom of Template
+    ✅ tests/test_templates.py (6 тестов)
+    ✅ tests/test_templates_extended.py (6 тестов)
+    Покрыто: v2/v3 animated-powerpoint-template(s), rename
+end note
+
+note bottom of Team
+    ✅ tests/test_team.py (10 тестов)
+    ✅ tests/test_team_pptx_health_new.py (16 тестов)
+    Покрыто: add, member, my_team, sign_in,
+    add_team_pres, v2/team/sign_in_bulk, licensy
+end note
+
+note bottom of Payment
+    ✅ tests/test_payments_basic.py (6 тестов)
+    ✅ tests/test_payments_extended.py (9 тестов)
+    Покрыто: pay_link_creditcard, promocode,
+    payment/price, subscription
+end note
+
+note bottom of Converter
+    ✅ tests/test_pptx_convert.py (2 теста)
+    ✅ tests/test_pptx_convert_boundary.py (2 теста)
+    ✅ tests/test_pptx_convert_extended.py (8 тестов)
+    Покрыто: api/pptx_to_pdf, конвертация WEB→PPTX
+end note
+
+note bottom of Export
+    ✅ tests/test_presentation_export.py (11 тестов)
+    Покрыто: /presentation/{}/export, status,
+    download, cancel, slider_web/export
+end note
+
+note bottom of AI
+    ✅ tests/test_ai_basic.py (6) — gigachat, ai-token, fonts
+    ✅ tests/test_ai_new_api.py (8) — yandex_art/generate
+    ✅ tests/test_gigachat_ai.py (9) — files, info, v2/gigachat
+    ✅ tests/test_llm_api.py (5) — 3 skipped
+    ✅ tests/test_auth_token_contracts.py (3), tests/test_ai_endpoint_contracts.py (5) — auth token и AI endpoint contracts
+    ✅ tests/test_critical14_audit.py (14) — gigachat, slider_ai, tracking
+    ⚠️ Пустой промпт → 200
+end note
+
+note bottom of Library
+    ✅ tests/test_library_api.py (7 тестов)
+    Покрыто: /library/explorer, /library/tree
+    ⚠️ SEC-002: Explorer публичный
+    ⚠️ BUG-007: POST → 500
+end note
+
+note bottom of Fonts
+    ✅ tests/test_fonts.py (8 тестов)
+    ✅ tests/test_recent_fonts.py (9 тестов — recent fonts)
+    Покрыто: /fonts, /fonts/user
+end note
+
+note bottom of Admin
+    ✅ tests/test_admin_api.py (18 тестов, 16 passed + 2 skipped)
+    ✅ tests/test_admin_new_api.py (7 тестов)
+    ✅ tests/test_db_admin_bypass.py (13 тестов — bypass-защита)
+    ⚠️ BUG-008/009: 500 на пустом body
+end note
+
+note bottom of History
+    ✅ tests/test_history_api.py (9 тестов)
+    ✅ tests/test_analytics.py (4 теста)
+    Покрыто: /history/user, /presentation/history,
+    /analytics/presentation, /analytics/slide/{}
+end note
+
+note bottom of Cron
+    ✅ tests/test_cron_api.py (5 тестов)
+    Покрыто: cron/delete, cover_img, mini_slides,
+    library/size
+    ⚠️ SEC-001: Cron БЕЗ защиты!
+end note
+
+note bottom of Utils
+    ✅ tests/test_utils_api.py (9 тестов)
+    Покрыто: VIMEO/RUTUBE image extraction, session
+end note
+
+note bottom of Roles
+    ✅ tests/test_roles_api.py (4 теста)
+    ✅ tests/test_db_privilege_escalation.py (8 тестов — privilege escalation)
+    Admin-only endpoint
+end note
+
+' --- Web Search Yandex (микросервис) ---
+note right of WebSearch
+    ❌ НЕТ покрытия в slider-autotests
+    Микросервис на FastAPI
+    Делегирует поиск Yandex GPT genSearch
+    Общий Redis (DB 15) с Flask для JWT auth
+    Тесты должны быть в отдельном репо web_search_yandex
+end note
+
+' --- PostgreSQL ---
+note bottom of MainDB
+    ⚠️ Косвенное покрытие через API-тесты
+    ✅ tests/test_db_smoke.py (5 тестов)
+    ✅ tests/test_db_debug_endpoints.py (9 тестов)
+    Прямого SQL-уровня нет (через ORM)
+end note
+
+' --- Redis ---
+note bottom of Redis0
+    ❌ Нет прямых тестов
+    Используется только web_search_yandex
+end note
+
+note bottom of Redis15
+    ⚠️ Косвенно через JWT/sessions во всех auth-тестах
+    Прямой проверки кэша нет
+end note
+
+' --- S3 ---
+note bottom of S3Files
+    ⚠️ Косвенно через PPTX/export-тесты
+    (test_pptx_convert*, test_presentation_export.py)
+    Прямой S3-CRUD нет
+end note
+
+' --- External Services ---
+note bottom of Tinkoff
+    ⚠️ Частично через test_payments_basic.py (6)
+    и test_payments_extended.py (9)
+    Покрыто: pay_link_creditcard, promocode
+    Реальный Tinkoff API мокается / не вызывается на test
+end note
+
+note bottom of YandexCloud
+    ❌ Нет тестов (внешний сервис)
+    Используется через Web Search Yandex микросервис
+end note
+
+note bottom of GigaChat
+    ✅ Покрыто косвенно через AI Module
+    (test_gigachat_ai.py 9, test_ai_basic.py 6,
+    test_critical14_audit.py 14)
+end note
+
+note bottom of OAuthProviders
+    ❌ Нет покрытия
+    OAuth flow тестируется только через UI smoke
+end note
+
+note bottom of Bitrix24
+    ❌ Нет покрытия
+    Webhook → внешний CRM (не мокается)
+end note
+
+note bottom of Telegram
+    ❌ Нет покрытия
+    Вызывается из middleware при ошибках
+end note
+
+note bottom of Metrika
+    ❌ Нет покрытия (frontend-only)
+end note
+
+' --- Backend overall ---
+note bottom of Backend
+    ~200+ endpoints
+    40+ SQLAlchemy models
+    15+ decorators (auth, rate limit, admin)
+    Middleware с Telegram alerts
+    Покрытие тестами: **~88%**
+    **1336 тестов** собрано (pytest --collect-only)
+    Coverage script: 72 test files / 160 endpoints
+    Актуально на 2026-05-25 release SDET audit
+    Последние задачи в stage:
+    - fill/crop ✅
+    - recent fonts ✅
+    - multi-action undo ⚠️
+    - vector editing ✅ в stage 1e1cc464
+end note
+
+note bottom of External
+    Все внешние сервисы могут быть\nнедоступны — обработка ошибок\nи retry-логика обязательны
+end note
+
+@enduml

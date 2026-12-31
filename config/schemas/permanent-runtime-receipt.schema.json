@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "permanent-runtime-receipt.schema.json",
+  "title": "Permanent runtime execution receipt",
+  "type": "object",
+  "required": [
+    "schema_version", "status", "credit_scope", "lifecycle_layer",
+    "runtime_terminal_eligible", "permanent_node_credit_eligible",
+    "production_regression_credit", "released", "product_pass_implied",
+    "argv_sha256", "command", "started_at", "ended_at", "returncode",
+    "stdout", "stderr", "attestation", "stream_errors", "credit"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "status": {"enum": ["CREDITED_STAGE_BASELINE_RECEIPT", "NON_CREDITED_RUNTIME_TRANSCRIPT", "EVIDENCE_INTEGRITY_GAP"]},
+    "credit_scope": {"enum": ["current_stage_baseline", "none"]},
+    "lifecycle_layer": {"enum": ["prod_regression", "stage_delta", "known_issues", "quarantine"]},
+    "runtime_terminal_eligible": {"type": "boolean"},
+    "permanent_node_credit_eligible": {"type": "boolean"},
+    "production_regression_credit": {"const": false},
+    "released": {"const": false},
+    "product_pass_implied": {"const": false},
+    "argv_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "command": {"type": "object"},
+    "started_at": {"type": "string"},
+    "ended_at": {"type": "string"},
+    "returncode": {"type": "integer"},
+    "stdout": {"type": "object"},
+    "stderr": {"type": "object"},
+    "attestation": {"type": ["object", "null"]},
+    "stream_errors": {"type": "array", "items": {"type": "string"}},
+    "credit": {"const": 0}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "CREDITED_STAGE_BASELINE_RECEIPT"}}},
+      "then": {"properties": {
+        "credit_scope": {"const": "current_stage_baseline"},
+        "lifecycle_layer": {"const": "stage_delta"},
+        "runtime_terminal_eligible": {"const": true},
+        "permanent_node_credit_eligible": {"const": true}
+      }}
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": ["NON_CREDITED_RUNTIME_TRANSCRIPT", "EVIDENCE_INTEGRITY_GAP"]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "credit_scope": {"const": "none"},
+          "runtime_terminal_eligible": {"const": false},
+          "permanent_node_credit_eligible": {"const": false}
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

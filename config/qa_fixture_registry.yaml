@@ -1,0 +1,53 @@
+version: 1
+policy:
+  discovery_order:
+    - registry
+    - read_only_database_search_dev
+    - read_only_database_search_olddev
+  preparation: copy_to_test_account_before_mutation
+  cleanup: delete_disposable_copies_only
+
+fixtures:
+  - key: editor_default_presentation
+    environment: olddev
+    kind: presentation
+    purpose: Базовая презентация для UI-004 и UI-005.
+    owner: primary_test_account
+    lifecycle: persistent
+    cleanup_policy: preserve
+    resolver:
+      type: env_with_default
+      env: UI_PRESENTATION_ID
+      default_web_id: 3739
+    evidence: README.md
+
+  - key: custom_font_portability_template_dev
+    environment: dev
+    kind: template
+    purpose: Эталон шаблона с кастомными шрифтами для проверки переносимости.
+    owner: primary_test_account
+    lifecycle: persistent
+    cleanup_policy: preserve
+    prepared_from:
+      kind: presentation
+      web_id: 4103
+    resolver:
+      type: personal_template_name
+      lookup_name: QA 28746 custom font portability
+      copy_source_id_field: id
+      editor_id_field: web_id
+    evidence: tests/ui/test_editor_template_custom_font_generation.py
+
+  - key: custom_font_portability_template_olddev
+    environment: olddev
+    kind: template
+    purpose: Копия эталона dev для проверки сохранения кастомных шрифтов на olddev.
+    owner: primary_test_account
+    lifecycle: persistent
+    cleanup_policy: preserve
+    resolver:
+      type: personal_template_name
+      lookup_name: QA 28746 custom font portability
+      copy_source_id_field: id
+      editor_id_field: web_id
+    evidence: tests/ui/test_editor_template_custom_font_generation.py

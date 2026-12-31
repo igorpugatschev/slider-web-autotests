@@ -1,0 +1,659 @@
+{
+    "item": [
+        {
+            "name": "api",
+            "description": "",
+            "item": [
+                {
+                    "name": "v2",
+                    "description": "",
+                    "item": [
+                        {
+                            "name": "responses_api",
+                            "description": "",
+                            "item": [
+                                {
+                                    "id": "9d384788-cdc9-44ed-a7e5-a75b40e6226f",
+                                    "name": "Yandex Assistant Responses API v2 (с web_search tool)",
+                                    "request": {
+                                        "name": "Yandex Assistant Responses API v2 (с web_search tool)",
+                                        "description": {
+                                            "content": "Главный endpoint, используется editor для AI-функций. Без авторизации (JWT закомментирован, см. BUG-010).",
+                                            "type": "text/plain"
+                                        },
+                                        "url": {
+                                            "path": [
+                                                "api",
+                                                "v2",
+                                                "responses_api"
+                                            ],
+                                            "host": [
+                                                "{{base_url}}"
+                                            ],
+                                            "query": [],
+                                            "variable": []
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            },
+                                            {
+                                                "key": "Accept",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "POST",
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n  \"input\": \"<string>\",\n  \"hash_prompt\": \"<string>\",\n  \"tools\": [\n    {\n      \"commodo_0\": -60774375.91825041,\n      \"commodo_5a\": 75772220,\n      \"quia\": -78488301.01218224,\n      \"culpa_5\": \"labore quis et\"\n    },\n    {\n      \"ad_05b\": 53501697,\n      \"aute13\": 40496728.655920714\n    }\n  ],\n  \"model\": \"<string>\",\n  \"reasoning\": \"<string>\",\n  \"store\": \"<boolean>\",\n  \"instruction\": \"<string>\",\n  \"previous_response_id\": \"<string>\"\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "headerFamily": "json",
+                                                    "language": "json"
+                                                }
+                                            }
+                                        },
+                                        "auth": null
+                                    },
+                                    "response": [
+                                        {
+                                            "id": "25f9db48-cde7-4bf7-a964-76169c90847e",
+                                            "name": "Ответ ассистента",
+                                            "originalRequest": {
+                                                "url": {
+                                                    "path": [
+                                                        "api",
+                                                        "v2",
+                                                        "responses_api"
+                                                    ],
+                                                    "host": [
+                                                        "{{base_url}}"
+                                                    ],
+                                                    "query": [],
+                                                    "variable": []
+                                                },
+                                                "header": [
+                                                    {
+                                                        "key": "Content-Type",
+                                                        "value": "application/json"
+                                                    },
+                                                    {
+                                                        "key": "Accept",
+                                                        "value": "application/json"
+                                                    }
+                                                ],
+                                                "method": "POST",
+                                                "body": {
+                                                    "mode": "raw",
+                                                    "raw": "{\n  \"input\": \"<string>\",\n  \"hash_prompt\": \"<string>\",\n  \"tools\": [\n    {\n      \"commodo_0\": -60774375.91825041,\n      \"commodo_5a\": 75772220,\n      \"quia\": -78488301.01218224,\n      \"culpa_5\": \"labore quis et\"\n    },\n    {\n      \"ad_05b\": 53501697,\n      \"aute13\": 40496728.655920714\n    }\n  ],\n  \"model\": \"<string>\",\n  \"reasoning\": \"<string>\",\n  \"store\": \"<boolean>\",\n  \"instruction\": \"<string>\",\n  \"previous_response_id\": \"<string>\"\n}",
+                                                    "options": {
+                                                        "raw": {
+                                                            "headerFamily": "json",
+                                                            "language": "json"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "status": "OK",
+                                            "code": 200,
+                                            "header": [
+                                                {
+                                                    "key": "Content-Type",
+                                                    "value": "application/json"
+                                                }
+                                            ],
+                                            "body": "{\n  \"output\": \"<string>\",\n  \"response_id\": \"<string>\",\n  \"tools_called\": [\n    {\n      \"aliquaa\": 20499235,\n      \"ipsum_ed\": -17213052\n    },\n    {\n      \"ullamco_25\": 87966513.09401584,\n      \"irure_2\": \"id\"\n    }\n  ]\n}",
+                                            "cookie": [],
+                                            "_postman_previewlanguage": "json"
+                                        },
+                                        {
+                                            "id": "5d6be6ff-ee3d-4809-a122-3611d4a8962a",
+                                            "name": "Validation error",
+                                            "originalRequest": {
+                                                "url": {
+                                                    "path": [
+                                                        "api",
+                                                        "v2",
+                                                        "responses_api"
+                                                    ],
+                                                    "host": [
+                                                        "{{base_url}}"
+                                                    ],
+                                                    "query": [],
+                                                    "variable": []
+                                                },
+                                                "header": [
+                                                    {
+                                                        "key": "Content-Type",
+                                                        "value": "application/json"
+                                                    }
+                                                ],
+                                                "method": "POST",
+                                                "body": {
+                                                    "mode": "raw",
+                                                    "raw": "{\n  \"input\": \"<string>\",\n  \"hash_prompt\": \"<string>\",\n  \"tools\": [\n    {\n      \"commodo_0\": -60774375.91825041,\n      \"commodo_5a\": 75772220,\n      \"quia\": -78488301.01218224,\n      \"culpa_5\": \"labore quis et\"\n    },\n    {\n      \"ad_05b\": 53501697,\n      \"aute13\": 40496728.655920714\n    }\n  ],\n  \"model\": \"<string>\",\n  \"reasoning\": \"<string>\",\n  \"store\": \"<boolean>\",\n  \"instruction\": \"<string>\",\n  \"previous_response_id\": \"<string>\"\n}",
+                                                    "options": {
+                                                        "raw": {
+                                                            "headerFamily": "json",
+                                                            "language": "json"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "status": "Unprocessable Entity (WebDAV) (RFC 4918)",
+                                            "code": 422,
+                                            "header": [],
+                                            "cookie": [],
+                                            "_postman_previewlanguage": "text"
+                                        },
+                                        {
+                                            "id": "fff4e2e8-d78d-4c9f-b83e-32e103e5aace",
+                                            "name": "Timeout от Yandex Cloud",
+                                            "originalRequest": {
+                                                "url": {
+                                                    "path": [
+                                                        "api",
+                                                        "v2",
+                                                        "responses_api"
+                                                    ],
+                                                    "host": [
+                                                        "{{base_url}}"
+                                                    ],
+                                                    "query": [],
+                                                    "variable": []
+                                                },
+                                                "header": [
+                                                    {
+                                                        "key": "Content-Type",
+                                                        "value": "application/json"
+                                                    }
+                                                ],
+                                                "method": "POST",
+                                                "body": {
+                                                    "mode": "raw",
+                                                    "raw": "{\n  \"input\": \"<string>\",\n  \"hash_prompt\": \"<string>\",\n  \"tools\": [\n    {\n      \"commodo_0\": -60774375.91825041,\n      \"commodo_5a\": 75772220,\n      \"quia\": -78488301.01218224,\n      \"culpa_5\": \"labore quis et\"\n    },\n    {\n      \"ad_05b\": 53501697,\n      \"aute13\": 40496728.655920714\n    }\n  ],\n  \"model\": \"<string>\",\n  \"reasoning\": \"<string>\",\n  \"store\": \"<boolean>\",\n  \"instruction\": \"<string>\",\n  \"previous_response_id\": \"<string>\"\n}",
+                                                    "options": {
+                                                        "raw": {
+                                                            "headerFamily": "json",
+                                                            "language": "json"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "status": "Gateway Timeout",
+                                            "code": 504,
+                                            "header": [],
+                                            "cookie": [],
+                                            "_postman_previewlanguage": "text"
+                                        }
+                                    ],
+                                    "event": [],
+                                    "protocolProfileBehavior": {
+                                        "disableBodyPruning": true
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "name": "v1",
+                    "description": "",
+                    "item": [
+                        {
+                            "name": "responses_api",
+                            "description": "",
+                            "item": [
+                                {
+                                    "id": "3941e834-5fee-4076-8a6c-d8565bb7a2e9",
+                                    "name": "[LEGACY] Raw Yandex Assistant API",
+                                    "request": {
+                                        "name": "[LEGACY] Raw Yandex Assistant API",
+                                        "description": {},
+                                        "url": {
+                                            "path": [
+                                                "api",
+                                                "v1",
+                                                "responses_api"
+                                            ],
+                                            "host": [
+                                                "{{base_url}}"
+                                            ],
+                                            "query": [],
+                                            "variable": []
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "POST",
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n  \"input\": \"<string>\",\n  \"hash_prompt\": \"<string>\",\n  \"tools\": [\n    {\n      \"commodo_0\": -60774375.91825041,\n      \"commodo_5a\": 75772220,\n      \"quia\": -78488301.01218224,\n      \"culpa_5\": \"labore quis et\"\n    },\n    {\n      \"ad_05b\": 53501697,\n      \"aute13\": 40496728.655920714\n    }\n  ],\n  \"model\": \"<string>\",\n  \"reasoning\": \"<string>\",\n  \"store\": \"<boolean>\",\n  \"instruction\": \"<string>\",\n  \"previous_response_id\": \"<string>\"\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "headerFamily": "json",
+                                                    "language": "json"
+                                                }
+                                            }
+                                        },
+                                        "auth": null
+                                    },
+                                    "response": [
+                                        {
+                                            "id": "e2d5e2ce-20d5-45c8-b757-66d1ffcfcfb5",
+                                            "name": "Raw ответ",
+                                            "originalRequest": {
+                                                "url": {
+                                                    "path": [
+                                                        "api",
+                                                        "v1",
+                                                        "responses_api"
+                                                    ],
+                                                    "host": [
+                                                        "{{base_url}}"
+                                                    ],
+                                                    "query": [],
+                                                    "variable": []
+                                                },
+                                                "header": [
+                                                    {
+                                                        "key": "Content-Type",
+                                                        "value": "application/json"
+                                                    }
+                                                ],
+                                                "method": "POST",
+                                                "body": {
+                                                    "mode": "raw",
+                                                    "raw": "{\n  \"input\": \"<string>\",\n  \"hash_prompt\": \"<string>\",\n  \"tools\": [\n    {\n      \"commodo_0\": -60774375.91825041,\n      \"commodo_5a\": 75772220,\n      \"quia\": -78488301.01218224,\n      \"culpa_5\": \"labore quis et\"\n    },\n    {\n      \"ad_05b\": 53501697,\n      \"aute13\": 40496728.655920714\n    }\n  ],\n  \"model\": \"<string>\",\n  \"reasoning\": \"<string>\",\n  \"store\": \"<boolean>\",\n  \"instruction\": \"<string>\",\n  \"previous_response_id\": \"<string>\"\n}",
+                                                    "options": {
+                                                        "raw": {
+                                                            "headerFamily": "json",
+                                                            "language": "json"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "status": "OK",
+                                            "code": 200,
+                                            "header": [],
+                                            "cookie": [],
+                                            "_postman_previewlanguage": "text"
+                                        },
+                                        {
+                                            "id": "e86d71a5-c79f-4764-8a80-b7792bfbfa87",
+                                            "name": "Validation error",
+                                            "originalRequest": {
+                                                "url": {
+                                                    "path": [
+                                                        "api",
+                                                        "v1",
+                                                        "responses_api"
+                                                    ],
+                                                    "host": [
+                                                        "{{base_url}}"
+                                                    ],
+                                                    "query": [],
+                                                    "variable": []
+                                                },
+                                                "header": [
+                                                    {
+                                                        "key": "Content-Type",
+                                                        "value": "application/json"
+                                                    }
+                                                ],
+                                                "method": "POST",
+                                                "body": {
+                                                    "mode": "raw",
+                                                    "raw": "{\n  \"input\": \"<string>\",\n  \"hash_prompt\": \"<string>\",\n  \"tools\": [\n    {\n      \"commodo_0\": -60774375.91825041,\n      \"commodo_5a\": 75772220,\n      \"quia\": -78488301.01218224,\n      \"culpa_5\": \"labore quis et\"\n    },\n    {\n      \"ad_05b\": 53501697,\n      \"aute13\": 40496728.655920714\n    }\n  ],\n  \"model\": \"<string>\",\n  \"reasoning\": \"<string>\",\n  \"store\": \"<boolean>\",\n  \"instruction\": \"<string>\",\n  \"previous_response_id\": \"<string>\"\n}",
+                                                    "options": {
+                                                        "raw": {
+                                                            "headerFamily": "json",
+                                                            "language": "json"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "status": "Unprocessable Entity (WebDAV) (RFC 4918)",
+                                            "code": 422,
+                                            "header": [],
+                                            "cookie": [],
+                                            "_postman_previewlanguage": "text"
+                                        }
+                                    ],
+                                    "event": [],
+                                    "protocolProfileBehavior": {
+                                        "disableBodyPruning": true
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "ask",
+                            "description": "",
+                            "item": [
+                                {
+                                    "id": "9de8fb6c-bb64-4f08-b436-57d5956c9bd5",
+                                    "name": "[LEGACY] Простой ask",
+                                    "request": {
+                                        "name": "[LEGACY] Простой ask",
+                                        "description": {},
+                                        "url": {
+                                            "path": [
+                                                "api",
+                                                "v1",
+                                                "ask"
+                                            ],
+                                            "host": [
+                                                "{{base_url}}"
+                                            ],
+                                            "query": [],
+                                            "variable": []
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "POST",
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n  \"question\": \"<string>\",\n  \"run_id\": \"<string>\",\n  \"model\": \"<string>\",\n  \"instruction\": \"<string>\",\n  \"options\": {\n    \"Excepteur_f4e\": true,\n    \"dolore6_\": 1144198.315160066\n  }\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "headerFamily": "json",
+                                                    "language": "json"
+                                                }
+                                            }
+                                        },
+                                        "auth": null
+                                    },
+                                    "response": [
+                                        {
+                                            "id": "f6e85790-b1f5-4b42-8951-2304e4787bdf",
+                                            "name": "Ответ ассистента",
+                                            "originalRequest": {
+                                                "url": {
+                                                    "path": [
+                                                        "api",
+                                                        "v1",
+                                                        "ask"
+                                                    ],
+                                                    "host": [
+                                                        "{{base_url}}"
+                                                    ],
+                                                    "query": [],
+                                                    "variable": []
+                                                },
+                                                "header": [
+                                                    {
+                                                        "key": "Content-Type",
+                                                        "value": "application/json"
+                                                    }
+                                                ],
+                                                "method": "POST",
+                                                "body": {
+                                                    "mode": "raw",
+                                                    "raw": "{\n  \"question\": \"<string>\",\n  \"run_id\": \"<string>\",\n  \"model\": \"<string>\",\n  \"instruction\": \"<string>\",\n  \"options\": {\n    \"Excepteur_f4e\": true,\n    \"dolore6_\": 1144198.315160066\n  }\n}",
+                                                    "options": {
+                                                        "raw": {
+                                                            "headerFamily": "json",
+                                                            "language": "json"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "status": "OK",
+                                            "code": 200,
+                                            "header": [],
+                                            "cookie": [],
+                                            "_postman_previewlanguage": "text"
+                                        },
+                                        {
+                                            "id": "8a1846b0-8d6c-4787-8a0d-f7f016c4565b",
+                                            "name": "Validation error",
+                                            "originalRequest": {
+                                                "url": {
+                                                    "path": [
+                                                        "api",
+                                                        "v1",
+                                                        "ask"
+                                                    ],
+                                                    "host": [
+                                                        "{{base_url}}"
+                                                    ],
+                                                    "query": [],
+                                                    "variable": []
+                                                },
+                                                "header": [
+                                                    {
+                                                        "key": "Content-Type",
+                                                        "value": "application/json"
+                                                    }
+                                                ],
+                                                "method": "POST",
+                                                "body": {
+                                                    "mode": "raw",
+                                                    "raw": "{\n  \"question\": \"<string>\",\n  \"run_id\": \"<string>\",\n  \"model\": \"<string>\",\n  \"instruction\": \"<string>\",\n  \"options\": {\n    \"Excepteur_f4e\": true,\n    \"dolore6_\": 1144198.315160066\n  }\n}",
+                                                    "options": {
+                                                        "raw": {
+                                                            "headerFamily": "json",
+                                                            "language": "json"
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "status": "Unprocessable Entity (WebDAV) (RFC 4918)",
+                                            "code": 422,
+                                            "header": [],
+                                            "cookie": [],
+                                            "_postman_previewlanguage": "text"
+                                        }
+                                    ],
+                                    "event": [],
+                                    "protocolProfileBehavior": {
+                                        "disableBodyPruning": true
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "health",
+                            "description": "",
+                            "item": [
+                                {
+                                    "id": "1cff13ac-5845-4d51-82e3-dbd0d07c6cd6",
+                                    "name": "Healthcheck",
+                                    "request": {
+                                        "name": "Healthcheck",
+                                        "description": {
+                                            "content": "⚠️ Каждый вызов идёт в Yandex Cloud (создаёт ассистента+тред) — НЕ легковесный, см. BUG-010.",
+                                            "type": "text/plain"
+                                        },
+                                        "url": {
+                                            "path": [
+                                                "api",
+                                                "v1",
+                                                "health"
+                                            ],
+                                            "host": [
+                                                "{{base_url}}"
+                                            ],
+                                            "query": [],
+                                            "variable": []
+                                        },
+                                        "header": [
+                                            {
+                                                "key": "Accept",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "method": "GET",
+                                        "body": {},
+                                        "auth": null
+                                    },
+                                    "response": [
+                                        {
+                                            "id": "c4d0f41f-edd5-489c-8cf7-ad7f1de8b7bd",
+                                            "name": "OK",
+                                            "originalRequest": {
+                                                "url": {
+                                                    "path": [
+                                                        "api",
+                                                        "v1",
+                                                        "health"
+                                                    ],
+                                                    "host": [
+                                                        "{{base_url}}"
+                                                    ],
+                                                    "query": [],
+                                                    "variable": []
+                                                },
+                                                "header": [
+                                                    {
+                                                        "key": "Accept",
+                                                        "value": "application/json"
+                                                    }
+                                                ],
+                                                "method": "GET",
+                                                "body": {}
+                                            },
+                                            "status": "OK",
+                                            "code": 200,
+                                            "header": [
+                                                {
+                                                    "key": "Content-Type",
+                                                    "value": "application/json"
+                                                }
+                                            ],
+                                            "body": "{\n  \"status\": \"<string>\"\n}",
+                                            "cookie": [],
+                                            "_postman_previewlanguage": "json"
+                                        },
+                                        {
+                                            "id": "dd9df9ad-aa1b-48cb-9847-311a3a7425ef",
+                                            "name": "Yandex Cloud недоступен",
+                                            "originalRequest": {
+                                                "url": {
+                                                    "path": [
+                                                        "api",
+                                                        "v1",
+                                                        "health"
+                                                    ],
+                                                    "host": [
+                                                        "{{base_url}}"
+                                                    ],
+                                                    "query": [],
+                                                    "variable": []
+                                                },
+                                                "method": "GET",
+                                                "body": {}
+                                            },
+                                            "status": "Service Unavailable",
+                                            "code": 503,
+                                            "header": [],
+                                            "cookie": [],
+                                            "_postman_previewlanguage": "text"
+                                        }
+                                    ],
+                                    "event": [],
+                                    "protocolProfileBehavior": {
+                                        "disableBodyPruning": true
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "name": "redis",
+                            "description": "",
+                            "item": [
+                                {
+                                    "name": "status",
+                                    "description": "",
+                                    "item": [
+                                        {
+                                            "id": "445928e1-a552-4f94-a365-231c8c81250c",
+                                            "name": "Статус Redis и IAM-токена",
+                                            "request": {
+                                                "name": "Статус Redis и IAM-токена",
+                                                "description": {},
+                                                "url": {
+                                                    "path": [
+                                                        "api",
+                                                        "v1",
+                                                        "redis",
+                                                        "status"
+                                                    ],
+                                                    "host": [
+                                                        "{{base_url}}"
+                                                    ],
+                                                    "query": [],
+                                                    "variable": []
+                                                },
+                                                "method": "GET",
+                                                "body": {},
+                                                "auth": null
+                                            },
+                                            "response": [
+                                                {
+                                                    "id": "233b7d4e-087c-4e05-bc66-5a57ffb78a92",
+                                                    "name": "Состояние Redis + IAM",
+                                                    "originalRequest": {
+                                                        "url": {
+                                                            "path": [
+                                                                "api",
+                                                                "v1",
+                                                                "redis",
+                                                                "status"
+                                                            ],
+                                                            "host": [
+                                                                "{{base_url}}"
+                                                            ],
+                                                            "query": [],
+                                                            "variable": []
+                                                        },
+                                                        "method": "GET",
+                                                        "body": {}
+                                                    },
+                                                    "status": "OK",
+                                                    "code": 200,
+                                                    "header": [],
+                                                    "cookie": [],
+                                                    "_postman_previewlanguage": "text"
+                                                }
+                                            ],
+                                            "event": [],
+                                            "protocolProfileBehavior": {
+                                                "disableBodyPruning": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "event": [],
+    "variable": [
+        {
+            "key": "baseUrl",
+            "value": "https://staging.example.internal/websearch"
+        }
+    ],
+    "info": {
+        "_postman_id": "b6b845c3-61a0-466e-a59a-efa7e581198d",
+        "name": "Slider AI — Web Search Yandex Microservice",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+        "description": {
+            "content": "Микросервис web_search_yandex (FastAPI, порт 8000). Экспонируется через nginx как /websearch/*.\n\n⚠️ JWT отключён, CORS = '*'. Эндпоинты публично доступны и форвардят запросы в платное Yandex Cloud Assistant API. См. BUG-010.",
+            "type": "text/plain"
+        }
+    }
+}

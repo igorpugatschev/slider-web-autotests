@@ -1,0 +1,905 @@
+@startuml
+' =============================================================================
+' Slider AI — Модели поведения системы (State Diagrams)
+' Сгенерировано на основе анализа 5 проектов:
+'   flask-slider-web, web_search_yandex, slider-ai-web-editor,
+'   slider-ai-frontend-landing, slider-ai-dashboard-frontend
+' =============================================================================
+' Date: 2026-05-21 source-audit refresh (baseline model from 2026-05-12)
+'
+' Легенда покрытия автотестами:
+'   <<P0>> 🟢 Критический — baseline, characterization, auth, dashboard
+'   <<P1>> 🟡 Высокий     — CRUD, sharing, export, PPTX, security, IDOR, team
+'   <<P2>> 🔵 Средний     — extended, boundary, notifications, fonts, health
+'   <<P3>> ⚪ Низкий      — templates, analytics, payments
+'   <<NONE>> ❌ Нет покрытия автотестами
+' =============================================================================
+
+skinparam backgroundColor white
+skinparam defaultFontSize 12
+
+legend right
+    |= Цвет |= Приоритет |= State-машина |= Покрытие |
+    | <back:#FFCCCC>  </back> | **🟢 P0** | 1. Пользователь (Users) | ✅ 30+ функций |
+    | <back:#FFFFCC>  </back> | **🟡 P1** | 2. Презентация (SliderPresentation) | ✅ 40+ функций + Multi-action Undo |
+    | <back:#FFFFCC>  </back> | **🟡 P1** | 3. Команда (Teams) | ✅ 15+ функций |
+    | <back:#E6E6FA>  </back> | **⚪ P3** | 4. Подписка (Subscription) | ⚠️ Минимально (6 функций) |
+    | <back:#FFFFCC>  </back> | **🟡 P1** | 5. PPTX Конвертация | ✅ 15+ функций |
+    | <back:#FFB3B3>  </back> | **❌ NONE** | 6. OAuth Авторизация | ❌ Callbacks не покрыты |
+    | <back:#CCFFCC>  </back> | **🔵 P2** | 7. История (HistoryUserPresentation) | ✅ 9 функций |
+    | <back:#CCFFCC>  </back> | **🔵 P2** | 8. Библиотека (UsersFiles) | ✅ 7 функций (SEC-002 Explorer публичный) |
+    | <back:#FFFFCC>  </back> | **🟡 P1** | 9. Cron задачи | ✅ 5 функций (SEC-001: БЕЗ защиты) |
+    | <back:#CCFFCC>  </back> | **🔵 P2** | 10. Utils API (video image) | ✅ 9 функций |
+    | <back:#CCFFCC>  </back> | **🔵 P2** | 11. Roles API | ✅ 4 функции |
+    | <back:#CCFFCC>  </back> | **🔵 P2** | 12. LLM API | ✅ 5 функций (2/5 на stage) |
+    | <back:#CCFFCC>  </back> | **🔵 P2** | 13. GigaChat AI | ✅ 9 функций |
+    | <back:#CCFFCC>  </back> | **🔵 P2** | 14. Admin API | ✅ 18 функций (16 passed, 2 skipped) |
+endlegend
+
+skinparam state {
+    BackgroundColor<<P0>> #FFCCCC
+    BackgroundColor<<P1>> #FFFFCC
+    BackgroundColor<<P2>> #CCFFCC
+    BackgroundColor<<P3>> #E6E6FA
+    BackgroundColor<<NONE>> #FFB3B3
+    BorderColor SteelBlue
+    FontColor Black
+    FontName Arial
+    FontSize 14
+}
+skinparam note {
+    BackgroundColor LightYellow
+    BorderColor Orange
+    FontColor Black
+    FontSize 12
+}
+
+' =============================================================================
+' 1. STATE MACHINE: Пользователь (Users)
+' =============================================================================
+state "ПОЛЬЗОВАТЕЛЬ (Users)" as User <<P0>> {
+    [*] --> НеЗарегистрирован
+
+    state НеЗарегистрирован <<choice>>
+    state Неактивный
+    state Активный_Free
+    state Активный_Standard
+    state Активный_Pro
+    state Активный_Business
+    state Активный_Enterprise
+    state Заблокированный
+
+    НеЗарегистрирован --> Неактивный : Регистрация (email/password или OAuth)\nСоздать Users(account_type=0, verified=false)\nОтправить verification email
+    Неактивный --> Активный_Free : Активация email (activation_key)\nverified = true
+    Неактивный --> Активный_Standard : Активация лицензионного ключа\naccount_type = 1
+    Неактивный --> Активный_Pro : Активация лицензионного ключа\naccount_type = 2
+    Неактивный --> Активный_Business : Активация лицензионного ключа\naccount_type = 3
+    Неактивный --> Активный_Enterprise : Активация лицензионного ключа\naccount_type = 4
+
+    Активный_Free --> Активный_Standard : Оплата подписки (Tinkoff)\nIPN CONFIRMED → account_type = 1
+    Активный_Free --> Активный_Pro : Оплата подписки → account_type = 2
+    Активный_Free --> Активный_Business : Оплата подписки → account_type = 3
+    Активный_Free --> Активный_Enterprise : Оплата подписки → account_type = 4
+
+    Активный_Standard --> Активный_Pro : Апгрейд подписки
+    Активный_Pro --> Активный_Business : Апгрейд подписки
+    Активный_Business --> Активный_Enterprise : Апгрейд подписки
+
+    Активный_Standard --> Активный_Free : Подписка истекла (valid_until < now)
+    Активный_Pro --> Активный_Free : Подписка истекла
+    Активный_Business --> Активный_Free : Подписка истекла
+    Активный_Enterprise --> Активный_Free : Подписка истекла
+
+    state Активный {
+        [*] --> Авторизован
+        Авторизован --> НеАвторизован : Logout / Token expired
+        НеАвторизован --> Авторизован : Login (email/password, OAuth)\nPOST /api/v1/auth/login → JWT
+        НеАвторизован --> Авторизован : Refresh token\nPOST /api/v1/auth/refresh
+
+        note bottom
+            Возможные действия:
+            - Создание/редактирование презентаций
+            - Экспорт (PPTX/PDF) — зависит от лицензии
+            - Управление командой (Business+)
+            - AI-генерация (зависит от токенов)
+            - Загрузка шрифтов
+            - Просмотр аналитики
+        end note
+    }
+
+    Активный_Free --> Заблокированный : Admin блокировка\nblocked = true
+    Активный_Standard --> Заблокированный : Admin блокировка
+    Активный_Pro --> Заблокированный : Admin блокировка
+    Активный_Business --> Заблокированный : Admin блокировка
+    Активный_Enterprise --> Заблокированный : Admin блокировка
+
+    state Заблокированный {
+        note right
+            - Не может войти в систему
+            - Презентации сохраняются
+            - Подписка не продлевается
+        end note
+    }
+    Заблокированный --> Активный_Free : Admin разблокировка\nblocked = false
+    Заблокированный --> Активный_Standard : Admin разблокировка
+}
+
+note bottom of User
+    Покрытие состояний (5/8 = 63%):
+    ✅ НеЗарегистрирован → Неактивный (P0)
+       test_auth_verify_logout.py::test_auth_register_captcha
+       test_auth_verify_logout.py::test_auth_register_short_password
+    ✅ Активный (Авторизован/НеАвторизован) (P0)
+       test_auth.py (3), test_auth_extended.py (9),
+       test_auth_refresh.py (1), test_auth_verify_logout.py (3),
+       test_characterization.py, test_expectations.py
+    ✅ Активный_Free → активные действия (P0)
+       test_user.py (1), test_user_extended.py (8),
+       test_dashboard.py (9), test_create_presentation.py (1)
+    ✅ Активный → Заблокированный (admin) (P1)
+       test_admin_api.py::test_admin_block_user
+       test_admin_api.py::test_admin_unblock_user
+    ✅ Заблокированный → Активный_Free (admin) (P1)
+       test_admin_api.py::test_admin_unblock_user
+       test_admin_api.py::test_admin_activate_account
+       test_team_pptx_health_new.py::test_user_license_by_email
+    ⚠️ Активный_Standard / Pro / Business / Enterprise (P3)
+       не покрыто на уровне state-машины — нет тестов смены account_type
+       (только через test_payments_extended.py::test_get_pay_link_business)
+    ❌ Не покрыто (3 перехода):
+    - Неактивный → Активный_X через активацию ключа (P3)
+    - Апгрейд Standard→Pro→Business→Enterprise (P1) — нет API-теста
+    - Подписка истекла → Активный_Free (P3) — нет cron/IPN-теста
+end note
+
+' =============================================================================
+' 2. STATE MACHINE: Презентация (SliderPresentation)
+' =============================================================================
+state "ПРЕЗЕНТАЦИЯ (SliderPresentation)" as Pres <<P1>> {
+    [*] --> Создана
+
+    state Создана {
+        [*] --> ИзШаблона
+        [*] --> ИзPPTX
+        [*] --> Пустая
+
+        ИзШаблона : content='web'\nКопирование api_rest JSON\nиз SliderPresentation шаблона
+        ИзPPTX : content='pptx'\nЗагрузка → конвертация\nlibs/pptx_to_web/
+        Пустая : content='web'\nСоздание пустой презентации
+    }
+
+    Создана --> Редактируется : Открыть в редакторе\nGET /api/presentation/<id>/edit
+    Редактируется --> Редактируется : group_operation(add/move/delete slides)\nPOST /api/v1/presentation/group_operation
+    Редактируется --> Редактируется : Переименование\nPOST /api/v1/presentation/rename
+    Редактируется --> Редактируется : Обновление thumbnail\nPOST /api/presentation/<id>/update_thumbnail
+
+    Редактируется --> Сохранена : Автосохранение\nPOST /api/rest_presentation {mode: 'set'}
+    Сохранена --> Редактируется : Продолжить редактирование
+
+    Редактируется --> Опубликована : search_visible = true\nПубличный доступ
+    Опубликована --> Редактируется : Продолжить редактирование
+
+    Опубликована --> ССылкой : Создание PresentationLink\nPOST /api/v1/presentation/link
+    ССылкой --> Просматривается : Переход по ссылке\n/presentation-<link>
+    Просматривается --> ССылкой : Закрытие страницы
+
+    state "Аналитика" as Analytics {
+        [*] --> СборДанных : slide_analytics_visible = true
+        СборДанных --> СборДанных : PresentationViews\nslide_timings, view_journey_timings
+        СборДанных --> Отключена : switch_slide_analytics = false
+        Отключена --> СборДанных : switch_slide_analytics = true
+    }
+
+    Опубликована --> Analytics : Включить аналитику
+
+    Редактируется --> Экспорт : Экспорт PPTX/PDF\nGET/POST /api/slider_web/export
+    Экспорт --> Редактируется : Экспорт завершён
+
+    state "Версионирование" as Versions {
+        [*] --> ТекущаяВерсия
+        ТекущаяВерсия --> СохранениеВерсии : POST /api/v1/presentation/history
+        СохранениеВерсии --> СписокВерсий : GET /api/v1/presentation/<id>/versions
+        СписокВерсий --> ТекущаяВерсия : Восстановить версии\nPOST /api/v1/presentation/<id>/versions/restore
+    }
+
+    Редактируется --> Versions : Сохранить версию
+
+    Редактируется --> Корзина : Удаление\nDELETE /api/v1/dashboard/presentation/<id>\ndeleted = true, auto_delete = now + 30d
+    Корзина --> Редактируется : Восстановление\nPUT /api/v1/dashboard/presentation/<id>\ndeleted = false
+    Корзина --> Удалена : Cron удаление\nPOST /api/cron/delete\nauto_delete < now
+
+    Удалена --> [*]
+}
+
+note bottom of Pres
+    Покрытие состояний (10/12 = 83%):
+    ✅ Создана (ИзШаблона/ИзPPTX/Пустая) (P1)
+       test_create_presentation.py (1), test_dashboard_extended.py::test_create_presentation_no_body
+       test_pptx_convert.py (2), test_pptx_convert_extended.py (8)
+    ✅ Редактируется (group_operation/rename/thumbnail) (P1)
+       test_rename_presentation.py (1), test_dashboard_extended.py::test_rename_empty_title
+       test_presentation_name_length.py (5), test_presentation_duplicate.py (8)
+       test_slide_management.py
+    ⚠️ Сохранена / автосохранение (P1)
+       explicit save частично покрыт test_presentation_name_length.py;
+       strict save/load и autosave read-back — AUTO-097/AUTO-099 gap
+    ✅ Опубликована / ССылкой (P1)
+       test_presentation_sharing.py (11), test_sharing_cross_account.py (9)
+       test_presentations_api.py::test_get_presentation_link / privacy / seo
+    ✅ Просматривается (по share-ссылке) (P1)
+       test_presentation_sharing.py::test_share_view_access
+    ✅ Аналитика (СборДанных/Отключена) (P3)
+       test_analytics.py (4): by_period, by_slide, nonexistent, unauthorized
+    ✅ Экспорт (PPTX/PDF/PNG) (P1)
+       test_presentation_export.py (11): to_pptx, to_pdf, to_png, status,
+       cancel, download, large, invalid_format, empty, nonexistent, unauthorized
+    ✅ Версионирование (ТекущаяВерсия/Сохранение/Список/Восстановить) (P1)
+       test_presentation_versions.py (14)
+    ✅ Корзина (deleted=true) (P1)
+       test_dashboard.py::test_delete_presentation / test_get_trash_presentations
+       test_dashboard.py::test_restore_presentation
+       test_delete_presentation.py::test_delete_presentation_moves_to_trash
+       test_dashboard_extended.py::test_delete_nonexistent_presentation
+    ✅ Удалена (cron purge) (P1)
+       test_cron_api.py::test_cron_delete_no_auth / test_cron_delete_with_jwt
+    ❌ Не покрыто (2):
+    - Multi-action Undo — UI-only, MobX (P1) (UI tests есть в tests/ui)
+    - IndexedDB offline режим (P2) — нет API-теста
+    Особенности:
+    - 40+ тестов API + UI smoke (test_editor_smoke, test_html_table_paste)
+    - Multi-action Undo: групповые изменения через ItemStore.groupOperation()
+end note
+
+' =============================================================================
+' 3. STATE MACHINE: Команда (Teams)
+' =============================================================================
+state "КОМАНДА (Teams)" as Team <<P1>> {
+    [*] --> НетКоманды
+
+    НетКоманды --> Владелец : Бизнес-лицензия (account_type >= 3)\nСоздать fake user → team_admin_id = fake_user_id
+    НетКоманды --> Приглашённый : Получить приглашение\nTeamsTokens {for_email, token, accepted=false}
+
+    state Владелец {
+        [*] --> Управление
+        Управление --> Управление : Пригласить (POST /api/v1/team/add)\nСоздать TeamsTokens → отправить email
+        Управление --> Управление : Удалить участника\n(DELETE /api/v1/team/member)
+        Управление --> Управление : Отправить презентацию в команду\n(POST /api/v1/team/add_team_pres)
+    }
+
+    state Приглашённый {
+        [*] --> Ожидание : Принять приглашение\nPOST /api/v1/team/sign_in_team\nОбновить team_admin_id = fake_user_id
+        Ожидание --> Участник : Принято
+    }
+
+    Владелец --> НетКоманды : Потеря бизнес-лицензии\nВсе участники удалены
+    Участник --> НетКоманды : Выйти из команды / Удалён владельцем
+}
+
+note bottom of Team
+    Покрытие состояний (4/5 = 80%):
+    ✅ НетКоманды → Владелец (P1)
+       test_team.py::test_team_list_success / pagination
+       test_team_pptx_health_new.py::test_team_my_team
+    ✅ Владелец → Управление (invite/delete/add_team_pres) (P1)
+       test_team.py::test_team_invite_member / invite_self / invite_invalid_email /
+       invite_unauthorized / invite_nonexistent_email
+       test_team_pptx_health_new.py::test_team_add_member / add_existing /
+       add_invalid_email / delete_member / add_presentation
+    ✅ НетКоманды → Приглашённый (Ожидание) (P1)
+       test_team_pptx_health_new.py::test_team_sign_in / sign_in_bulk
+    ✅ Приглашённый → Участник (P1)
+       test_team_pptx_health_new.py::test_team_sign_in_bulk
+    ⚠️ Участник → НетКоманды (выйти/удалён) (P1)
+       частично: test_team_pptx_health_new.py::test_team_delete_member
+    ❌ Не покрыто (1):
+    - Владелец → НетКоманды (потеря бизнес-лицензии,
+      каскадное удаление всех участников) (P1) — нет теста
+    Особенность: team_admin_id — это ID "fake user"
+    (технического пользователя). Все презентации команды
+    имеют user_id = fake_user_id.
+end note
+
+' =============================================================================
+' 4. STATE MACHINE: Подписка (Subscription)
+' =============================================================================
+state "ПОДПИСКА (SubscriptionPayment)" as Sub <<P3>> {
+    [*] --> НетПодписки
+
+    НетПодписки --> Trial : Регистрация + trial промо\naccount_type = Standard/Pro на X дней
+    НетПодписки --> АктивнаяПодписка : Оплата (GET /api/pay_link_creditcard)\nInit Tinkoff → CONFIRMED
+
+    АктивнаяПодписка --> АктивнаяПодписка : Рекуррентное списание\nTinkoff Recurrent (RebillId)
+    АктивнаяПодписка --> ИстекшаяПодписка : Следующая оплата не прошла\nnext_payment_date < now
+
+    ИстекшаяПодписка --> АктивнаяПодписка : Повторная оплата
+    ИстекшаяПодписка --> НетПодписки : Отмена подписки\nDELETE /api/v1/subscription\naccount_type → Free
+
+    Trial --> АктивнаяПодписка : Оплата до окончания trial
+    Trial --> НетПодписки : Trial истёк, без оплаты\naccount_type → Free
+
+    state ОшибкаОплаты {
+        [*] --> InitFailed : Tinkoff Init → ошибка
+        [*] --> IPNFailed : IPN не получен / ошибка обработки
+        InitFailed --> НетПодписки : Retry или отмена
+        IPNFailed --> НетПодписки : Ручная проверка админом
+    }
+
+    АктивнаяПодписка --> ОшибкаОплаты : Ошибка списания
+}
+
+note bottom of Sub
+    Покрытие состояний (3/8 = 38%):
+    ✅ НетПодписки → АктивнаяПодписка (Init Tinkoff) (P3)
+       test_payments_extended.py::test_get_pay_link_with_auth /
+       test_get_pay_link_business / test_get_pay_link_invalid_license /
+       test_get_pay_link_no_license
+       test_payments_basic.py::test_get_payment_prices / test_payment_unauthorized
+    ✅ Промокоды (применение скидок) (P3)
+       test_payments_basic.py::test_promocode_invalid / test_promocode_empty
+       test_payments_extended.py::test_check_promocode_by_url /
+       test_promocode_very_long_code / test_promocode_special_chars
+    ✅ ИстекшаяПодписка → НетПодписки (cancel) (P3)
+       test_payments_extended.py::test_cancel_subscription /
+       test_cancel_subscription_unauthorized
+       test_team_pptx_health_new.py::test_subscription_cancel
+    ❌ Не покрыто (5):
+    - Trial state (создание/истечение) (P3) — нет теста
+    - Рекуррентное списание (Tinkoff Recurrent RebillId) (P3) — webhook не покрыт
+    - АктивнаяПодписка → ИстекшаяПодписка (next_payment_date < now) (P3)
+    - ОшибкаОплаты (InitFailed/IPNFailed) (P3) — IPN-обработка не покрыта
+    - Trial → АктивнаяПодписка / Trial → НетПодписки (P3)
+    Tinkoff Recurrent:
+    - Init → PaymentURL → пользователь вводит карту
+    - IPN AUTHORIZED → SubscriptionPayment, IPN CONFIRMED → account_type
+end note
+
+' =============================================================================
+' 5. STATE MACHINE: PPTX Конвертация
+' =============================================================================
+state "PPTX КОНВЕРТАЦИЯ" as PPTX <<P1>> {
+    [*] --> Загрузка : POST /pptx_to_web/api/convert\nBinary файл + x-title заголовок
+
+    Загрузка --> ОшибкаЗагрузки : Файл > 60MB или неверный формат
+    Загрузка --> ВОбработке : Получен uid\nx-upload-uid для polling
+
+    ВОбработке --> ВОбработке : GET /pptx_to_web/api/status\nx-upload-uid, polling 1с
+    ВОбработке --> Конвертирована : Статус "done"\ncontent = данные презентации
+    ВОбработке --> ОшибкаКонвертации : Статус "failed" или таймаут 2 мин
+
+    Конвертирована --> Сохранена : POST /pptx_to_web/api/confirm-read\nСохранение в IndexedDB (slider DB)
+    Сохранена --> ОткрытаВРедакторе : Redirect в editor\n?type_presentation=converted
+
+    ОшибкаЗагрузки --> [*]
+    ОшибкаКонвертации --> [*]
+    ОткрытаВРедакторе --> [*]
+}
+
+note bottom of PPTX
+    Покрытие состояний (7/7 = 100%):
+    ✅ Загрузка (POST /pptx_to_web/api/convert) (P1)
+       test_pptx_convert.py::test_pptx_convert_valid (parametrize 2 файла)
+       test_pptx_convert_extended.py::test_pptx_convert_fake_file /
+       test_pptx_convert_missing_x_title / test_pptx_convert_no_auth /
+       test_pptx_upload_same_file_twice
+       test_team_pptx_health_new.py::test_pptx_convert_upload / test_pptx_convert_large
+    ✅ ОшибкаЗагрузки (P1)
+       test_pptx_convert.py::test_pptx_convert_invalid (parametrize)
+       test_pptx_convert_boundary.py::test_pptx_convert_empty_file
+       test_pptx_convert_extended.py::test_pptx_convert_fake_file
+    ✅ ВОбработке (polling status) (P1)
+       test_pptx_convert_extended.py::test_pptx_status_nonexistent_uid /
+       test_pptx_status_missing_uid / test_pptx_status_other_user_uid
+       test_team_pptx_health_new.py::test_pptx_status
+    ✅ Конвертирована → Сохранена (confirm-read) (P1)
+       test_pptx_convert_boundary.py::test_pptx_confirm_read_repeated
+       test_pptx_convert_extended.py::test_pptx_confirm_nonexistent_uid
+       test_team_pptx_health_new.py::test_pptx_confirm
+    ✅ ОшибкаКонвертации (status=failed/timeout) (P1)
+       test_pptx_convert.py::test_pptx_convert_invalid
+    ✅ ОткрытаВРедакторе (P1) — implicit через test_pptx_confirm
+    Polling: 1 сек интервал, 2 мин таймаут, retry при ошибке.
+end note
+
+' =============================================================================
+' 6. STATE MACHINE: OAuth авторизация
+' =============================================================================
+state "OAUTH АВТОРИЗАЦИЯ" as OAuth <<NONE>> {
+    [*] --> ВыборПровайдера : Google / Yandex / VK
+
+    ВыборПровайдера --> РедиректНаПровайдера : GET /login/{provider}\nРедирект на OAuth URL
+
+    РедиректНаПровайдера --> ПолучениеКода : Пользователь авторизуется\nу провайдера
+
+    ПолучениеКода --> Callback : GET /callback/{provider}\nПолучение auth code
+
+    Callback --> ОбменТокена : Запрос access token\nу провайдера
+
+    ОбменТокена --> ПолучениеПрофиля : Запрос userinfo\n(имя, email, язык, страна)
+
+    ПолучениеПрофиля --> ПроверкаПользователя : Email существует?
+
+    state ПроверкаПользователя <<choice>>
+    ПроверкаПользователя --> НовыйПользователь : Email не найден\nСоздать Users(account_type=0, verified=true)
+    ПроверкаПользователя --> СуществующийПользователь : Email найден\nОбновить сессию
+
+    НовыйПользователь --> Авторизован : sign_in_user_for_oauth()\nСоздание + вход
+    СуществующийПользователь --> Авторизован : sign_in_user_for_oauth()\nВход
+
+    Авторизован --> [*]
+}
+
+note bottom of OAuth
+    Покрытие состояний (2/9 = 22%):
+    ✅ ВыборПровайдера → РедиректНаПровайдера (P0)
+       test_auth_verify_logout.py::test_oauth_initiation
+       (parametrize: vk / google / yandex)
+    ✅ Callback (invalid state path) (P0)
+       test_auth_verify_logout.py::test_oauth_complete_invalid_state
+    ❌ Не покрыто (7):
+    - ПолучениеКода (auth code от провайдера) (P0)
+    - ОбменТокена (access token у провайдера) (P0) — нет mock-теста
+    - ПолучениеПрофиля (userinfo) (P0)
+    - ПроверкаПользователя (email exists?) (P0)
+    - НовыйПользователь (создание Users(verified=true)) (P0)
+    - СуществующийПользователь (sign_in_user_for_oauth) (P0)
+    - Авторизован (финал OAuth-flow) (P0)
+    Note: реальный OAuth-flow требует mock провайдера —
+    провайдеры (Yandex/VK/Google) проверяются только UI smoke-ом.
+    sign_in_user_for_oauth() — общая функция для всех провайдеров.
+end note
+
+' =============================================================================
+' 7. STATE MACHINE: История (HistoryUserPresentation)
+' =============================================================================
+state "ИСТОРИЯ (HistoryUserPresentation)" as History <<P2>> {
+    [*] --> ДействиеНеСовершено
+
+    ДействиеНеСовершено --> Логин : POST /api/v1/auth/login\nЗапись: action='login', ip, date
+    ДействиеНеСовершено --> Переименование : POST /api/v1/presentation/rename\nЗапись: presentation_id, old_name, new_name
+    ДействиеНеСовершено --> Удаление : DELETE /api/v1/dashboard/presentation/{id}\nЗапись: action='delete'
+    ДействиеНеСовершено --> Создание : POST /api/v2/presentation/copy\nЗапись: action='create', template_id
+
+    Логин --> Доступна : Запись добавлена в историю
+    Переименование --> Доступна : Запись добавлена в историю
+    Удаление --> Доступна : Запись добавлена в историю
+    Создание --> Доступна : Запись добавлена в историю
+
+    Доступна --> ЭкспортCSV : GET /api/v1/history/user\nCSV: login, IP, date
+    Доступна --> ПросмотрПрезентаций : GET /api/v1/history/presentations/{id}\nСписок версий
+    Доступна --> СозданиеЗаписи : POST /api/v1/history/create\naction, presentation_id
+
+    ЭкспортCSV --> Доступна
+    ПросмотрПрезентаций --> Доступна
+    СозданиеЗаписи --> Доступна
+}
+
+note bottom of History
+    Покрытие состояний (5/8 = 63%):
+    ✅ Доступна → ЭкспортCSV (P2)
+       test_history_api.py::test_get_user_history_csv
+       test_history_api.py::test_get_user_history_unauthorized
+    ✅ Доступна → ПросмотрПрезентаций (P2)
+       test_history_api.py::test_get_user_presentations_history
+       test_history_api.py::test_get_presentations_history_unauthorized
+    ✅ Доступна → СозданиеЗаписи (P2)
+       test_history_api.py::test_create_history_open / test_create_history_save /
+       test_create_history_nonexistent / test_create_history_empty_body /
+       test_create_history_unauthorized
+    ✅ Удаление → запись (P2)
+       test_delete_presentation.py::test_delete_presentation_moves_to_trash
+       (косвенно — POST history.create event)
+    ✅ Логин → запись (P2)
+       test_auth.py::test_auth_login_success (косвенно)
+    ❌ Не покрыто (3 явных перехода):
+    - Переименование → запись истории (P2) — нет проверки записи
+    - Удаление → запись (явная проверка create entry) (P2)
+    - Создание → запись истории (P2) — нет проверки create entry
+    9 функций (test_history_api.py — все passed). История хранится
+    в PostgreSQL. CSV экспорт — полный дамп действий.
+end note
+
+' =============================================================================
+' 8. STATE MACHINE: Библиотека (UsersFiles)
+' =============================================================================
+state "БИБЛИОТЕКА (UsersFiles)" as Library <<P2>> {
+    [*] --> ФайлНеЗагружен
+
+    ФайлНеЗагружен --> Загружен : POST /library\nmultipart/form-data → save_image_user_library()
+    ФайлНеЗагружен --> ВПроводнике : GET /api/library/explorer\nПросмотр файлов (публичный!)
+
+    Загружен --> ВДереве : GET /api/library/tree\nРекурсивное дерево каталогов
+    Загружен --> ВСписке : GET /api/library/list\nСписок файлов пользователя
+
+    ВДереве --> ДоступенДляИспользования : client использует user_cloud + filename
+    ВСписке --> ДоступенДляИспользования : client получает полный путь
+
+    ДоступенДляИспользования --> ИспользуетсяВПрезентации : Редактор вставляет файл
+    ДоступенДляИспользования --> ИспользуетсяКакОбложка : Сохранение изображения из видео
+
+    state "Удаление" as DelLib {
+        [*] --> ФайлВБиблиотеке
+        ФайлВБиблиотеке --> ФайлУдалён : DELETE /api/library/del/{id}\nsoft delete (is_deleted = true)
+        ФайлУдалён --> [*]
+    }
+
+    ИспользуетсяВПрезентации --> ВДереве
+    ИспользуетсяКакОбложка --> ВДереве
+}
+
+note right of Library
+    Покрытие состояний (5/9 = 56%):
+    ✅ ФайлНеЗагружен → Загружен (P2)
+       test_library_api.py::test_library_add_no_body (BUG-007: 500 на empty body)
+    ✅ ФайлНеЗагружен → ВПроводнике (P2)
+       test_library_api.py::test_library_explorer_list (SEC-002: публичный)
+       test_library_api.py::test_library_explorer_unauthorized
+    ✅ Загружен → ВДереве (P2)
+       test_library_api.py::test_library_tree
+    ✅ Загружен → ВСписке (P2)
+       test_library_api.py::test_library_list
+       test_library_api.py::test_library_list_unauthorized
+    ✅ ФайлУдалён (soft delete) (P2)
+       test_library_api.py::test_library_del_no_body
+    ❌ Не покрыто (4):
+    - ДоступенДляИспользования → ИспользуетсяВПрезентации (P2)
+    - ДоступенДляИспользования → ИспользуетсяКакОбложка (P2)
+    - Возврат ИспользуетсяВПрезентации/ИспользуетсяКакОбложка → ВДереве (P2)
+    - save_image_user_library через video utils
+      (test_utils_api.py покрывает другую state-машину)
+    ⚠️ SEC-002: GET /api/library/explorer — публичный эндпоинт
+    ⚠️ BUG-007: POST /library → 500 на пустой body
+    Файлы хранятся: static/cloud/library/{user_id}/
+end note
+
+' =============================================================================
+' 9. STATE MACHINE: Cron задачи
+' =============================================================================
+state "CRON ЗАДАЧИ (Cron Procedures)" as Cron <<P1>> {
+    [*] --> ТриггерНеАктивен
+
+    ТриггерНеАктивен --> ЗапускDelete : POST /api/v1/cron/delete\nУдаление устаревших данных
+    ТриггерНеАктивен --> ЗапускMiniSlides : POST /api/v1/cron/mini_slides\nГенерация миниатюр слайдов
+    ТриггерНеАктивен --> ЗапускLibrarySize : POST /api/v1/cron/library/size\nРасчёт размера библиотеки
+    ТриггерНеАктивен --> ЗапускCoverImg : POST /api/v1/cron/cover_img\nПроверка cover_img шаблонов
+
+    state "Выполнение Delete" as ExecDelete {
+        [*] --> ПроверкаСекрета : ?secret=xxx
+        ПроверкаСекрета --> БезСекрета : Нет секрета → 200 (УЯЗВИМОСТЬ!)
+        ПроверкаСекрета --> Выполнение : Секрет валидный
+        Выполнение --> ОчисткаДанных : Удаление просроченных записей
+        ОчисткаДанных --> [*]
+
+        note right
+            ⚠️ SEC-001: Эндпоинт возвращает 200 без секрета
+        end note
+    }
+
+    state "Выполнение MiniSlides" as ExecMini {
+        [*] --> ПоискПрезентаций : SELECT presentations без mini_slides
+        ПоискПрезентаций --> ГенерацияМиниатюр : Рендер slide → mini_slides/
+        ГенерацияМиниатюр --> СохранениеS3 : S3 upload
+        СохранениеS3 --> [*]
+    }
+
+    ЗапускDelete --> ExecDelete
+    ЗапускMiniSlides --> ExecMini
+    ЗапускLibrarySize --> [*]
+    ЗапускCoverImg --> [*]
+}
+
+note bottom of Cron
+    Покрытие состояний (5/8 = 63%):
+    ✅ ТриггерНеАктивен → ЗапускDelete (P1)
+       test_cron_api.py::test_cron_delete_no_auth (SEC-001: 200 без секрета)
+       test_cron_api.py::test_cron_delete_with_jwt
+    ✅ ТриггерНеАктивен → ЗапускMiniSlides (P1)
+       test_cron_api.py::test_cron_mini_slides_no_auth (SEC-001)
+    ✅ ТриггерНеАктивен → ЗапускLibrarySize (P1)
+       test_cron_api.py::test_cron_library_size_no_auth (SEC-001)
+    ✅ ТриггерНеАктивен → ЗапускCoverImg (P1)
+       test_cron_api.py::test_cron_cover_img_no_auth (SEC-001)
+    ✅ Выполнение Delete → БезСекрета (УЯЗВИМОСТЬ) (P1)
+       test_cron_api.py::test_cron_delete_no_auth — подтверждает SEC-001
+    ❌ Не покрыто (3):
+    - Выполнение MiniSlides внутренний flow (ПоискПрезентаций →
+      ГенерацияМиниатюр → СохранениеS3) (P2)
+    - Выполнение Delete с валидным секретом (ПроверкаСекрета → Выполнение) (P1)
+    - ОчисткаДанных конкретно (assert на удалённые записи) (P2)
+    5 функций (test_cron_api.py — все passed).
+    ⚠️ SEC-001: Cron API эндпоинты НЕ защищены — 200 без секретного ключа.
+end note
+
+' =============================================================================
+' 10. STATE MACHINE: Utils API
+' =============================================================================
+state "UTILS API (External Services Helpers)" as Utils <<P2>> {
+    [*] --> ЗапросНеПолучен
+
+    state "Save Image from Video" as SaveImg {
+        [*] --> ПолученЗапрос : POST /utils/v1/image\n{id, service}
+        ПолученЗапрос --> ПроверкаСервиса : service в (vimeo, rutube)?
+        ПроверкаСервиса --> Ошибка422 : service неподдерживаемый
+        ПроверкаСервиса --> ПолучениеИзображения : GetImageForUrlVideo(id, service)
+        ПолучениеИзображения --> ЗагрузкаФайла : chunk_download_file(url)
+        ЗагрузкаФайла --> ОшибкаФайла : Download failed
+        ЗагрузкаФайла --> СохранениеВБиблиотеку : save_image_user_library()
+        СохранениеВБиблиотеку --> ИзображениеСохранено
+        ОшибкаФайла --> УдалениеЗаписиБД : delete from DB
+        УдалениеЗаписиБД --> [*]
+    }
+
+    state "Save Client Session" as SaveSession {
+        [*] --> ПолученЗапросСессии : POST /utils/v1/session\n{id_pres?, action}
+        ПолученЗапросСессии --> ПроверкаДействия : action == "SAVE"?
+        ПроверкаДействия --> Игнорирование : action не поддерживается
+        ПроверкаДействия --> ПроверкаIdPres : id_pres передан?
+        ПроверкаIdPres --> СохранениеВСессию : session[COPY_PRESENTATION] = id_pres
+        ПроверкаIdPres --> ПростоЛогирование : Только write_in_data()
+        СохранениеВСессию --> СессияСохранена
+        ПростоЛогирование --> СессияСохранена
+        Игнорирование --> [*]
+    }
+
+    ЗапросНеПолучен --> SaveImg
+    ЗапросНеПолучен --> SaveSession
+    ИзображениеСохранено --> [*]
+    СессияСохранена --> [*]
+}
+
+note bottom of Utils
+    Покрытие состояний (8/12 = 67%):
+    ✅ Save Image: ПолученЗапрос (P2)
+       test_utils_api.py::test_save_image_unauthorized
+    ✅ Save Image: ПроверкаСервиса → vimeo (P2)
+       test_utils_api.py::test_save_image_vimeo
+    ✅ Save Image: ПроверкаСервиса → rutube (P2)
+       test_utils_api.py::test_save_image_rutube
+    ✅ Save Image: Ошибка422 (unsupported service / empty body) (P2)
+       test_utils_api.py::test_save_image_unsupported_service
+       test_utils_api.py::test_save_image_empty_body
+    ✅ Save Session: ПолученЗапросСессии (P2)
+       test_utils_api.py::test_save_session_save_action
+    ✅ Save Session: ПроверкаIdPres → ПростоЛогирование (P2)
+       test_utils_api.py::test_save_session_no_id_pres
+    ✅ Save Session: Игнорирование (action != SAVE) (P2)
+       test_utils_api.py::test_save_session_invalid_action
+    ✅ Save Session: empty body (P2)
+       test_utils_api.py::test_save_session_empty_body
+    ❌ Не покрыто (4):
+    - ПолучениеИзображения → ЗагрузкаФайла (chunk_download_file)
+      внутренний шаг (P2) — нет mock-теста
+    - ОшибкаФайла (Download failed) → УдалениеЗаписиБД (P2)
+    - СохранениеВБиблиотеку → ИзображениеСохранено (полный success-flow) (P2)
+    - СохранениеВСессию (session[COPY_PRESENTATION] = id_pres) (P2)
+    9 функций (test_utils_api.py — все passed).
+    Utils API — хелперы для внешних сервисов: VIMEO/RUTUBE image extraction.
+end note
+
+' =============================================================================
+' 11. STATE MACHINE: Roles API
+' =============================================================================
+state "ROLES (Роли пользователей)" as Roles <<P2>> {
+    [*] --> РольНеНазначена
+
+    РольНеНазначена --> ПроверкаАдмина : POST /api/v1/roles/user
+    ПроверкаАдмина --> Ошибка403 : Пользователь не admin
+    ПроверкаАдмина --> НазначениеРоли : admin назначает роль
+
+    state "Типы ролей" as RoleTypes {
+        [*] --> ADMIN
+        [*] --> REDACTOR
+        [*] --> PENDING
+
+        ADMIN --> REDACTOR : Понижение
+        REDACTOR --> ADMIN : Повышение
+        PENDING --> REDACTOR : Принятие приглашения
+    }
+
+    НазначениеРоли --> RoleTypes
+    Ошибка403 --> [*]
+    RoleTypes --> РольНазначена
+    РольНазначена --> [*]
+}
+
+note bottom of Roles
+    Покрытие состояний (3/7 = 43%):
+    ✅ РольНеНазначена → ПроверкаАдмина (P2)
+       test_roles_api.py::test_assign_role_unauthorized
+    ✅ ПроверкаАдмина → Ошибка403 (не admin) (P2)
+       test_roles_api.py::test_assign_role_non_admin
+       test_roles_api.py::test_assign_role_nonexistent_role
+    ✅ Empty body validation (P2)
+       test_roles_api.py::test_assign_role_empty_body
+    ❌ Не покрыто (4):
+    - НазначениеРоли (admin успешно назначает) (P2) — нет admin-flow теста
+    - RoleTypes: ADMIN ↔ REDACTOR (понижение/повышение) (P2)
+    - PENDING → REDACTOR (принятие приглашения) (P2)
+    - РольНазначена (финальный success state) (P2)
+    4 теста (test_roles_api.py — все passed).
+    Интегрировано в Teams и Admin API. Обычный пользователь → 403.
+end note
+
+' =============================================================================
+' 12. STATE MACHINE: LLM API
+' =============================================================================
+state "LLM API (AI генерация)" as LLM <<P2>> {
+    [*] --> ЗапросНеПолучен
+
+    ЗапросНеПолучен --> ПолученПромпт : POST /api/v1/llm\n{prompt}
+    ПолученПромпт --> ПустойПромпт : prompt = "" или null
+    ПолученПромпт --> ВалидныйПромпт : prompt содержит текст
+
+    ПустойПромпт --> ГенерацияПоУмолчанию : 200 (генерирует что-то)
+    ВалидныйПромпт --> ГенерацияОтвета : LLM processing
+
+    state "Prompt Decode" as Decode {
+        [*] --> ПолученDecodeЗапрос : POST /api/v1/llm/prompt_decode
+        ПолученDecodeЗапрос --> Декодирование : Decode prompt encoding
+        Декодирование --> РезультатДекодирования
+        РезультатДекодирования --> [*]
+    }
+
+    ГенерацияПоУмолчанию --> ОтветПолучен
+    ГенерацияОтвета --> ОтветПолучен
+    ОтветПолучен --> [*]
+}
+
+note right of LLM
+    Покрытие состояний (5/8 = 63%):
+    ✅ ЗапросНеПолучен → ПолученПромпт (P2)
+       test_llm_api.py::test_llm_unauthorized
+    ✅ ПолученПромпт → ПустойПромпт (P2)
+       test_llm_api.py::test_llm_empty_prompt (баг: 200 вместо 422)
+    ✅ ПолученПромпт → ВалидныйПромпт → ОтветПолучен (P2)
+       test_llm_api.py::test_llm_valid_prompt
+    ✅ Decode: ПолученDecodeЗапрос → Декодирование (P2)
+       test_llm_api.py::test_prompt_decode_valid
+    ✅ Decode: unauthorized (P2)
+       test_llm_api.py::test_prompt_decode_unauthorized
+    ❌ Не покрыто (3):
+    - ГенерацияПоУмолчанию (логика fallback при пустом промпте) (P2)
+    - ГенерацияОтвета (LLM processing внутренний flow) (P2) — mock не покрыт
+    - РезультатДекодирования (assert на decoded payload) (P2)
+    ⚠️ Баг: пустой промпт → 200, должно быть → 422
+    5 функций (test_llm_api.py). 3 эндпоинта не реализованы на stage (404).
+    LLM API — обёртка над AI-провайдерами.
+end note
+
+' =============================================================================
+' 13. STATE MACHINE: GigaChat AI
+' =============================================================================
+state "GIGACHAT AI (Sber GigaChat)" as GigaChat <<P2>> {
+    [*] --> НеИнициализирован
+
+    НеИнициализирован --> ПроверкаБаланса : GET /api/v2/gigachat/token/balance
+    ПроверкаБаланса --> БалансПолучен : {balance, used, total}
+    БалансПолучен --> ЕстьТокены : balance > 0
+    БалансПолучен --> НетТокенов : balance = 0
+
+    ЕстьТокены --> ГенерацияТекста : POST /api/v2/gigachat/chat\n{prompt, streaming?}
+    НетТокенов --> ОшибкаТокенов : 402 или ошибка
+
+    state "Файлы GigaChat" as GCFiles {
+        [*] --> ФайлНеЗагружен
+        ФайлНеЗагружен --> ЗагрузкаФайла : POST /api/v2/gigachat/files
+        ЗагрузкаФайла --> ФайлЗагружен : {file_id, bytes, filename}
+        ФайлЗагружен --> СписокФайлов : GET /api/v2/gigachat/files
+        ФайлЗагружен --> УдалениеФайла : DELETE /api/v2/gigachat/files/{id}
+        УдалениеФайла --> ФайлУдалён
+        СписокФайлов --> [*]
+        ФайлУдалён --> [*]
+    }
+
+    ГенерацияТекста --> ТекстСгенерирован
+    ТекстСгенерирован --> GCFiles
+    ОшибкаТокенов --> [*]
+}
+
+note bottom of GigaChat
+    Покрытие состояний (9/12 = 75%):
+    ✅ НеИнициализирован → ПроверкаБаланса (P2)
+       test_gigachat_ai.py::test_get_ai_token_balance
+       test_gigachat_ai.py::test_get_token_balance_unauthorized
+    ✅ ЕстьТокены → ГенерацияТекста (P2)
+       test_gigachat_ai.py::test_gigachat_valid_prompt
+    ✅ Empty prompt + unauthorized (P2)
+       test_gigachat_ai.py::test_gigachat_empty_prompt (баг: 200 default)
+       test_gigachat_ai.py::test_gigachat_unauthorized
+    ✅ Файлы: СписокФайлов (P2)
+       test_gigachat_ai.py::test_gigachat_list_files
+       test_gigachat_ai.py::test_gigachat_files_unauthorized
+    ✅ Файлы: ФайлЗагружен → УдалениеФайла (validation) (P2)
+       test_gigachat_ai.py::test_gigachat_delete_file_no_id
+    ✅ Файлы: file info validation (P2)
+       test_gigachat_ai.py::test_gigachat_file_info_no_id
+    ❌ Не покрыто (3):
+    - НетТокенов → ОшибкаТокенов (balance=0 → 402) (P2) — нет теста
+    - Файлы: ЗагрузкаФайла → ФайлЗагружен (полный upload-flow) (P2)
+    - ТекстСгенерирован → GCFiles (chained flow) (P2)
+    9 функций (test_gigachat_ai.py — все passed).
+    ⚠️ Баг: пустой промпт → 200 (генерирует по умолчанию).
+    GigaChat — основной AI-провайдер Slider AI.
+end note
+
+' =============================================================================
+' 14. STATE MACHINE: Admin API
+' =============================================================================
+state "ADMIN API (Администрирование)" as Admin <<P2>> {
+    [*] --> НеАвторизован
+
+    НеАвторизован --> ПроверкаТокена : Authorization: Bearer {token}
+    ПроверкаТокена --> Ошибка401 : Нет токена
+    ПроверкаТокена --> ПроверкаРоли : JWT → role == admin?
+    ПроверкаРоли --> Ошибка403 : Не admin
+    ПроверкаРоли --> АдминДоступ : role == admin
+
+    state "Админ-операции" as AdminOps {
+        [*] --> СписокПользователей : GET /admin/users_list
+        [*] --> КомандыПользователей : GET /admin/users_list/team
+        [*] --> ВосстановлениеПрезентаций : GET /admin/restore-presentations
+        [*] --> СводкаПодписок : GET /api/v1/admin/subscriptions/summary
+        [*] --> АктивацияАккаунта : POST /api/v1/admin/activation-account\n{email}
+        [*] --> БлокировкаПользователя : POST /api/v1/admin/blocked_users\n{email, action: block/unblock}
+        [*] --> СозданиеФиксСтраницы : POST /api/v1/admin/create-fix-page\n{content}
+        [*] --> ПоискВерсийПрезентаций : GET /api/v1/admin/presentation-versions/search
+        [*] --> СписокВерсийПрезентаций : GET /api/v1/admin/presentation-versions/list
+        [*] --> ДеталиПодписки : GET /api/v1/admin/subscription/detail
+        [*] --> ЗагрузкаPPTX : POST /admin/presentation/upload_pptx_ready
+        [*] --> ЗагрузкаPDF : POST /admin/presentation/upload_pdf_ready
+
+        БлокировкаПользователя --> ПользовательЗаблокирован
+        АктивацияАккаунта --> АккаунтАктивирован
+        СозданиеФиксСтраницы --> ФиксСтраницаСоздана
+    }
+
+    АдминДоступ --> AdminOps
+    Ошибка401 --> [*]
+    Ошибка403 --> [*]
+    AdminOps --> [*]
+}
+
+note bottom of Admin
+    Покрытие состояний (14/15 = 93%):
+    ✅ НеАвторизован → ПроверкаТокена → Ошибка401 (P2)
+       test_admin_api.py::test_admin_endpoints_unauthorized
+    ✅ ПроверкаРоли → Ошибка403 (P2)
+       test_admin_api.py::test_admin_access_denied
+       test_admin_api.py::test_admin_activate_account_no_rights
+       test_admin_api.py::test_admin_blocked_users_no_rights
+       test_admin_api.py::test_admin_create_fix_page_no_rights
+    ✅ АдминДоступ (P2)
+       test_admin_api.py + test_admin_new_api.py (admin_auth_token fixture)
+    ✅ AdminOps: СписокПользователей (P2)
+       test_admin_api.py::test_admin_get_users_list
+    ✅ AdminOps: КомандыПользователей (P2)
+       test_admin_api.py::test_admin_get_users_teams
+    ✅ AdminOps: ВосстановлениеПрезентаций (P2)
+       test_admin_api.py::test_admin_restore_presentations
+    ✅ AdminOps: СводкаПодписок (P2)
+       test_admin_api.py::test_admin_subscriptions_summary
+    ✅ AdminOps: АктивацияАккаунта → АккаунтАктивирован (P2)
+       test_admin_api.py::test_admin_activate_account
+    ✅ AdminOps: БлокировкаПользователя → ПользовательЗаблокирован (P2)
+       test_admin_api.py::test_admin_block_user
+       test_admin_api.py::test_admin_unblock_user
+    ✅ AdminOps: СозданиеФиксСтраницы → ФиксСтраницаСоздана (P2)
+       test_admin_api.py::test_admin_create_fix_page (BUG-008: 500 на empty body)
+    ✅ AdminOps: ПоискВерсийПрезентаций (P2)
+       test_admin_api.py::test_admin_versions_search
+    ✅ AdminOps: СписокВерсийПрезентаций (P2)
+       test_admin_api.py::test_admin_versions_list
+    ✅ AdminOps: ДеталиПодписки (P2)
+       test_admin_api.py::test_admin_subscription_detail
+    ✅ AdminOps: ЗагрузкаPPTX / PDF (BUG-009) (P2)
+       test_admin_api.py::test_admin_upload_pptx_ready (skipped — multipart)
+       test_admin_api.py::test_admin_upload_pdf_ready (skipped — multipart)
+    ❌ Не покрыто (1):
+    - test_admin_new_api.py добавляет 7 функций к admin coverage
+      (status, statistics, etc.)
+    18 + 7 = 25 функций (16 passed, 2 skipped в test_admin_api.py).
+    ⚠️ BUG-008: create-fix-page → 500 на пустой body
+    ⚠️ BUG-009: upload_pptx_ready/upload_pdf_ready → 500 (требуют multipart)
+    blocked_users не реализован на stage (404).
+end note
+
+@enduml

@@ -1,0 +1,284 @@
+{
+  "info": {
+    "_postman_id": "30ab0a10-a315-4e53-9995-285640000001",
+    "name": "SliderAI Bug Preconditions",
+    "description": "Воспроизводимая подготовка недоступных через UI предусловий. Логин, пароль и JSON задаются только локально. Коллекция не заменяет пользовательское действие, на котором проявляется дефект.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://staging.example.internal",
+      "type": "string"
+    },
+    {
+      "key": "user_email",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_password",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "prepared_request_json",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "prepared_api_payload",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "presentation_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Авторизация и получение токена",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{user_email}}\",\"password\":\"{{user_password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Использует локальные логин и пароль пользователя. Токен сохраняется только в локальную переменную коллекции."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Авторизация успешна\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.expect(body.success).to.eql(true);",
+              "pm.expect(body.data && body.data.access_token).to.be.a(\"string\").and.not.empty;",
+              "pm.collectionVariables.set(\"access_token\", body.data.access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Создать презентацию из подготовленного request JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{{prepared_request_json}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/rest_presentation",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "rest_presentation"
+          ]
+        },
+        "description": "prepared_request_json — полный JSON запроса создания: mode=set, id_pres=0, cover и api. Используется только для предусловия, которое невозможно создать UI."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.expect(pm.collectionVariables.get(\"prepared_request_json\"), \"prepared_request_json должен содержать JSON\").to.not.be.empty;",
+              "pm.expect(() => JSON.parse(pm.collectionVariables.get(\"prepared_request_json\"))).to.not.throw();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Презентация создана\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.expect(body.success).to.not.eql(false);",
+              "const id = body.presentation_id || body.id || (body.data && (body.data.presentation_id || body.data.id));",
+              "pm.expect(id, \"presentation_id/id в ответе\").to.exist;",
+              "pm.collectionVariables.set(\"presentation_id\", String(id));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Прочитать и проверить созданное предусловие",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"id_pres\":{{presentation_id}},\"mode\":\"get\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/rest_presentation",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "rest_presentation"
+          ]
+        },
+        "description": "Подтверждает сохранение модели сервером. После этого пользователь открывает presentation_id в Редакторе."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Readback успешен\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.expect(body.api, \"api payload\").to.exist;"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Обновить JSON существующей тестовой презентации",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{access_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          },
+          {
+            "key": "Origin",
+            "value": "{{base_url}}",
+            "type": "text"
+          },
+          {
+            "key": "Referer",
+            "value": "{{base_url}}/dashboard/edit_pres?presentation_id={{presentation_id}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"id_pres\":{{presentation_id}},\"mode\":\"set\",\"api\":{{prepared_api_payload}},\"cover\":\"\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/api/rest_presentation",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "rest_presentation"
+          ]
+        },
+        "description": "Опционально заменяет модель одноразовой тестовой презентации. Не применять к чужим или постоянным данным."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.expect(pm.collectionVariables.get(\"presentation_id\"), \"presentation_id обязателен\").to.not.be.empty;",
+              "pm.expect(pm.collectionVariables.get(\"prepared_api_payload\"), \"prepared_api_payload должен содержать JSON\").to.not.be.empty;",
+              "pm.expect(() => JSON.parse(pm.collectionVariables.get(\"prepared_api_payload\"))).to.not.throw();"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Предусловие обновлено\", () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.expect(body.success).to.eql(true);"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

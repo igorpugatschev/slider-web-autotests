@@ -1,0 +1,70 @@
+version: 1
+functional_components_sha256: b3bd3e44b9832ce02589c15a00b1fc9f169d2ee2ce803323e167391916b4fe13
+profiles:
+  - id: text-blocks
+    version: 1
+    applicability:
+      environments:
+        - olddev
+      not_applicable_capabilities: []
+    capabilities:
+      required:
+        - authenticated_session
+        - disposable_presentation
+        - editor_text_contract
+      optional: []
+    functional:
+      requirements:
+        - REQ-EDITOR-TEXT-001
+      components:
+        - editor-text
+      risks:
+        - p1
+    oracles:
+      required:
+        - editor_runtime
+        - persisted_presentation_json
+    cleanup:
+      required: true
+      owner: profile:text-blocks
+      idempotent: true
+      continuation: block_mutating
+    time_budgets:
+      readiness_seconds: 30
+      micro_oracle_seconds: 60
+      cleanup_seconds: 30
+    selectors:
+      - tests/ui/test_editor_text_blocks.py
+  - id: public-smoke
+    version: 1
+    applicability:
+      environments:
+        - olddev
+      not_applicable_capabilities: []
+    capabilities:
+      required:
+        - public_http
+      optional: []
+    functional:
+      requirements:
+        - REQ-PUBLIC-SMOKE-001
+      components:
+        - public-web
+      risks:
+        - p3
+    oracles:
+      required:
+        - public_runtime
+    cleanup:
+      required: false
+      owner: profile:public-smoke
+      idempotent: true
+      continuation: not_required
+    time_budgets:
+      readiness_seconds: 20
+      micro_oracle_seconds: 30
+      cleanup_seconds: 1
+    selectors:
+      - tests/ui/test_public_smoke.py::test_homepage_loads[chromium]
+      - tests/ui/test_public_smoke.py::test_login_form_visible[chromium]
+      - tests/ui/test_public_smoke.py::test_privacy_policy_loads[chromium]

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://slider-ai.local/schemas/test-pyramid.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "rules"],
+  "properties": {
+    "version": {"const": 1},
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["selector", "layer"],
+        "properties": {
+          "selector": {"type": "string", "minLength": 1},
+          "layer": {
+            "enum": ["unit", "component", "api", "ui", "e2e"]
+          }
+        }
+      }
+    }
+  }
+}

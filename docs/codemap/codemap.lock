@@ -1,0 +1,52 @@
+{
+  "schema_version": 2,
+  "current_commit": "47aa6aaa2ca9ba240bb03edfc3e2ddf83bc31b73",
+  "working_tree_dirty": true,
+  "generated_at": "2026-12-24T08:40:00Z",
+  "scanned_scope": [
+    ".vscode/",
+    "(root)",
+    "clients/",
+    "config/",
+    "data/",
+    "desktop-tests/",
+    "docs/",
+    "framework_tests/",
+    "models/",
+    "performance/",
+    "postman/",
+    "scripts/",
+    "tests/",
+    "utils/"
+  ],
+  "excluded_directories": [
+    ".git",
+    ".venv",
+    "node_modules",
+    "vendor",
+    "build",
+    "dist",
+    "cache",
+    ".cache",
+    ".reports",
+    "docs/codemap"
+  ],
+  "fingerprint_algorithm": "sha256(path UTF-8 + NUL + current file bytes + NUL), files sorted lexicographically",
+  "fingerprint_scope": "код и конфигурация; документация и изображения исключены",
+  "module_fingerprints": {
+    "vscode": "0b258da9366a932cb285bbbb101a559a9c7297e1b50da85726ab75e225079699",
+    "root": "f6384e558bfba02750f9a783bcd422dedcbb835ef37c16c0049a0a929c6ecc69",
+    "clients": "3190229135362f70a7994c1ac10f964557f33b642a2f455bcf361ca9221227b2",
+    "config": "db7415df0d2ce3f98ecd7401b958c2e4ec33ce3a18e3b13c065e129c4aa44d40",
+    "data": "9ac610dee2edc4baac51403a8df96f91680446294550f6ae860297503672c7c8",
+    "desktop-tests": "504089922aba7cbc936449e6bda8574040cdbc2c2454c40a74704ac27c6cfdbf",
+    "docs": "e579285e1a9bef4c072e4882cff6065ab9051bf3551b66c4677469a446523a7d",
+    "framework-tests": "a4d1df6ea47366e2013d97185c7a1edab949eff42eec9b8212e39eab1070bd0d",
+    "models": "09beb7b71c69faebc308883674052f3c45c5d90efcffa9956aa148dcc2025412",
+    "performance": "7c4decd436fc1b1c6b6ff6db28443903eef6503e47f38126e05b87f0437eb686",
+    "postman": "f8234b822379536c1fa3d12676676a4918257f089d07c25b9855f8727b6c064a",
+    "scripts": "8d9e30523ab76ed45bb07ebab7737165c3a5d135983d0f8ad01f86b8dbf2a806",
+    "tests": "ccf108f22a7f21dfaf9882955c63604211f914f4ba176caea4e74bae97de45dc",
+    "utils": "abc7ed6a81dfc1ad2f7d7513c5f05c539baa47ae63314e81c204695b5b8777f4"
+  }
+}

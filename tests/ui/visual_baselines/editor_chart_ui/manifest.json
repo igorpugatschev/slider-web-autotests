@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "review_status": "REVIEWED",
+  "candidate": {
+    "frontend_sha": "9bd48cce228aef1bd74caecdcea98c81ca9820e7",
+    "backend_sha": "2ce33ce6d52d1269fad3a6073773b60f0744c3a1",
+    "build_id": "01a22ac3-faa3-729f-a690-9ac515e8c02f"
+  },
+  "figma": {
+    "file_key": "example-figma-file-key",
+    "channel": "figma-rest-api",
+    "image_evidence": true
+  },
+  "review_basis": "Компонентные снимки вручную сверены с актуальными узлами Figma и вложениями задачи 29062; изменяемая таблица данных замаскирована, поскольку её оформление относится к задаче 28884.",
+  "baselines": [
+    {
+      "file": "pool1-toolbar-default.png",
+      "pool": 1,
+      "figma_node_ids": ["15190:222877"],
+      "width": 355,
+      "height": 37,
+      "sha256": "4d792940963eb1c9c317dc9c0e4e10c5480b30c566bdd1a7bc46e94339085943"
+    },
+    {
+      "file": "pool1-layers-open.png",
+      "pool": 1,
+      "figma_node_ids": ["15190:222970", "15190:223525", "15190:224620"],
+      "width": 191,
+      "height": 255,
+      "sha256": "410505a352b1ccb970f7f07af3647b18d694d9de289668f6224a017b600657d1"
+    },
+    {
+      "file": "pool2-chart-catalog.png",
+      "pool": 2,
+      "figma_node_ids": ["367:140847", "367:148108"],
+      "width": 723,
+      "height": 538,
+      "sha256": "0e3a334b795f84f67e275861ef62eef2407bffc27a51a6e28e58633f266ecb58"
+    },
+    {
+      "file": "pool2-change-type-dialog.png",
+      "pool": 2,
+      "figma_node_ids": ["15212:244245"],
+      "width": 750,
+      "height": 624,
+      "sha256": "0d2d7259cdead3592e210208d79df2a83416a3057d696f496134c141f1384643"
+    },
+    {
+      "file": "pool3-data-panel.png",
+      "pool": 3,
+      "figma_node_ids": ["970:37650", "15212:247626", "3903:86827"],
+      "width": 1178,
+      "height": 366,
+      "sha256": "041bcf416adb39376cc9c02119cddaa005ca50f393f0638aa5303978d45dcfd6"
+    },
+    {
+      "file": "pool3-upload-dialog.png",
+      "pool": 3,
+      "figma_node_ids": ["970:37650", "15212:247626"],
+      "width": 480,
+      "height": 480,
+      "sha256": "f0b2b2bb748f5f068c4579dab82d3187b6c37503d80aaf9cb2bbfdba00d70dcf"
+    },
+    {
+      "file": "pool4-create-dialog.png",
+      "pool": 4,
+      "figma_node_ids": ["3047:50948"],
+      "width": 480,
+      "height": 284,
+      "sha256": "cd3e76ad16baf2698474a452342f747a32262e2e52b940d2130e7be8055847e1"
+    }
+  ]
+}

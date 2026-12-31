@@ -1,0 +1,89 @@
+version: 1
+domain: editor-library
+scenarios:
+  - id: editor-library-tree-nested-folders
+    title: Открытие Library и обход дерева вложенных папок
+    risk: P1
+    provenance:
+      source: LibraryExplorerHeader, LibraryGrid, getTree v3
+      unit: LibraryPopover renders folders and files
+      runtime: GET /api/v3/library/tree
+    action: Открыть Library и перейти по вложенной folder hierarchy
+    oracle_chain: [playwright-actionable, cdp-v3-tree-json, api-tree]
+    cleanup: Не требуется
+  - id: editor-library-folder-create-rename-delete
+    title: Создание, переименование и удаление папки
+    risk: P1
+    provenance:
+      source: LibraryCreateFolderForm, CardName, useLibraryExplorer
+      unit: LibraryPopover folder lifecycle
+      runtime: Library folder API plus v3 tree
+    action: Создать unique folder, переименовать и удалить
+    oracle_chain: [playwright-actionable, api-tree]
+    cleanup: Удалить unique namespace через product API
+  - id: editor-library-nested-upload
+    title: Загрузка изображения во вложенную папку
+    risk: P1
+    provenance:
+      source: uploadFiles and currentPath
+      unit: Library explorer upload behavior
+      runtime: POST /api/v1/library/files/upload and v3 tree
+    action: Создать nested folder и загрузить PNG
+    oracle_chain: [playwright-file-chooser, upload-response, api-tree]
+    cleanup: Удалить unique root namespace через product API
+  - id: editor-library-folder-autofocus
+    title: Autofocus поля создания папки
+    risk: P2
+    provenance:
+      source: LibraryCreateFolderForm input ref focus
+      unit: create folder form behavior
+      runtime: focused textbox
+    action: Открыть форму создания folder
+    oracle_chain: [playwright-focus]
+    cleanup: Закрыть форму без создания
+  - id: editor-library-file-rename-boundaries
+    title: Rename cancel, 51-char invalid, valid boundary, blur и delete
+    risk: P1
+    provenance:
+      source: CardName and getLibraryNameLengthError
+      unit: CardName editing lifecycle
+      runtime: PUT/DELETE library file API
+    action: Проверить cancel, no PUT для 51 символа, boundary, blur и delete
+    oracle_chain: [playwright-actionable, request-ledger, api-tree]
+    cleanup: Удалить созданный file/folder namespace
+  - id: editor-library-image-persistence
+    title: Вставка существующего Library image и persistence
+    risk: P1
+    provenance:
+      source: LibraryImageCard and LibraryPopover setImg
+      unit: sends image to editor and closes popover
+      runtime: v3 tree, editor bundle sourcemap, rest_presentation, DB
+    action: Выбрать существующее Library image
+    oracle_chain:
+      - playwright-actionable
+      - cdp-v3-tree-json
+      - cdp-editor-sourcemap
+      - api-presentation-json
+      - db-structural-fingerprint
+      - reload-read-back
+    cleanup: Восстановить original presentation JSON через product API
+  - id: editor-library-offline-reconnect-single-upload
+    title: Offline local image, reconnect, single upload и save
+    risk: P1
+    provenance:
+      source: offline media sync queue
+      unit: offline upload/save behavior
+      runtime: network offline plus upload and presentation save
+    action: Добавить local image offline и восстановить соединение
+    oracle_chain: [playwright-offline, single-upload-ledger, api-presentation-json, reload-read-back]
+    cleanup: Восстановить original presentation JSON через product API
+  - id: editor-library-folder-selection-actionability
+    title: Actionability выбора папки для AI image source
+    risk: P1
+    provenance:
+      source: LibraryPopover folder selection mode
+      unit: folder selection enabled only for visible images
+      runtime: trial click and modal bounds
+    action: Открыть folder selection и подтвердить единственный actionable control
+    oracle_chain: [resolve-actionable, trial-click, visible-modal]
+    cleanup: Закрыть modal без изменения данных

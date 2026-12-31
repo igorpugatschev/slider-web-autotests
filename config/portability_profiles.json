@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "supported_python": "3.12",
+  "profiles": {
+    "static": {
+      "product_network": false,
+      "requires_env": false,
+      "description": "Offline-проверка структуры clean clone, dependency snapshot и независимости runtime."
+    },
+    "collect": {
+      "product_network": false,
+      "requires_env": false,
+      "description": "Offline pytest collection через Python из repo-local .venv."
+    },
+    "api-smoke": {
+      "product_network": true,
+      "requires_env": true,
+      "description": "Явно разрешаемый оператором API smoke; portability verifier его не запускает."
+    },
+    "ui-smoke": {
+      "product_network": true,
+      "requires_env": true,
+      "description": "Явно разрешаемый оператором Playwright smoke; portability verifier его не запускает."
+    }
+  },
+  "collect_contract": {
+    "single_file": "tests/test_auth.py",
+    "single_node": "tests/test_auth.py::test_auth_login_success",
+    "pyramid_layers": ["unit", "component", "api", "ui", "e2e"],
+    "components": ["editor-shapes", "editor-text"],
+    "combined": {"pyramid_layer": "ui", "component": "editor-shapes"}
+  },
+  "runtime_smoke": {
+    "api": ["tests/test_health.py"],
+    "ui": ["tests/ui/test_public_smoke.py::test_homepage_loads"]
+  }
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "id": "positive",
+    "value": 17
+  },
+  {
+    "id": "zero",
+    "value": 0
+  },
+  {
+    "id": "negative",
+    "value": -5
+  },
+  {
+    "id": "fraction",
+    "value": 0.000001
+  },
+  {
+    "id": "large",
+    "value": 1000000000
+  }
+]

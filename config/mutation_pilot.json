@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "target": "utils/pytest_test_dimensions.py",
+  "tests": [
+    "framework_tests/test_pytest_test_layers.py"
+  ],
+  "snapshot_paths": [
+    "utils/ephemeral_lifecycle.py"
+  ],
+  "mutations": [
+    {
+      "id": "pyramid-least-specific-rule-wins",
+      "description": "Подменяет выбор наиболее специфичного pyramid selector на наименее специфичный.",
+      "search": "specificity = max(_selector_specificity(rule.selector) for rule in matched)",
+      "replace": "specificity = min(_selector_specificity(rule.selector) for rule in matched)"
+    },
+    {
+      "id": "pyramid-layer-filter-inverted",
+      "description": "Инвертирует отбор запрошенного слоя пирамиды.",
+      "search": "if requested_layers and pyramid_layer not in requested_layers:",
+      "replace": "if requested_layers and pyramid_layer in requested_layers:"
+    },
+    {
+      "id": "functional-component-filter-inverted",
+      "description": "Инвертирует пересечение выбранного функционального компонента.",
+      "search": "if requested_components and not requested_components.intersection(assignment.components):",
+      "replace": "if requested_components and requested_components.intersection(assignment.components):"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+version: 1
+# Пороги детерминированных инвариантов. Значения подобраны консервативно:
+# до калибровки на ручной разметке они ловят только грубые регрессии
+# (пустой ответ, смена языка, потеря сжатия, выдуманная длина).
+language_min_ratio: 0.6
+word_limit_tolerance: 0.5
+rewrite_length_ratio:
+  min: 0.4
+  max: 2.0
+compression_ratio:
+  min: 0.15
+  max: 0.85
+entities_min_ratio: 0.8
+
+# Семантическая оценка (rubric judge). Запускается отдельным opt-in флагом
+# RUN_AI_QUALITY_SEMANTIC_TESTS=1, потому что зависит от модели-судьи.
+judge:
+  model: GigaChat
+  temperature: 0.3
+  max_tokens: 512
+  # Шкала вердиктов из rubric: fully/mostly/partial/minor/none.
+  scale:
+    fully: 1.0
+    mostly: 0.9
+    partial: 0.7
+    minor: 0.3
+    none: 0.0
+  min_score:
+    text_generation: 0.7
+    rewrite: 0.7
+    shorten: 0.7
+    translation: 0.7

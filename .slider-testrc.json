@@ -1,0 +1,27 @@
+{
+  "minGrade": "B",
+  "fix": false,
+  "ignore": [],
+  "weights": {
+    "imports": 5,
+    "allure_feature": 10,
+    "allure_story": 5,
+    "allure_steps": 15,
+    "assertions": 20,
+    "fixtures": 10,
+    "time_sleep": 5,
+    "hardcoded_creds": 5,
+    "naming": 5,
+    "skip_with_reason": 5,
+    "length": 5,
+    "docstring": 5,
+    "parametrize_data": 5,
+    "selector_quality": 5
+  },
+  "checks": {
+    "selector_quality": {
+      "enabled": true,
+      "skip_patterns": ["tests/api/**"]
+    }
+  }
+}

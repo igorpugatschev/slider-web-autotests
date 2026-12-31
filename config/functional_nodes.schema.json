@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://slider-ai.local/schemas/functional-nodes.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "framework_tags", "rules"],
+  "properties": {
+    "version": {"const": 1},
+    "framework_tags": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["selector", "node_kind", "primary_component"],
+        "properties": {
+          "selector": {"type": "string", "minLength": 1},
+          "node_kind": {"const": "product_test"},
+          "primary_component": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+          }
+        }
+      }
+    }
+  }
+}

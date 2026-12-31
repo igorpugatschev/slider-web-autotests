@@ -1,0 +1,929 @@
+@startuml
+' =============================================================================
+' Slider AI — Sequence Diagrams (ключевые сценарии)
+' =============================================================================
+' Date: 2026-05-21 source-audit refresh (baseline model from 2026-05-12)
+
+skinparam backgroundColor white
+skinparam sequence {
+    ArrowColor Black
+    ActorBorderColor Black
+    LifeLineBorderColor SteelBlue
+    ParticipantBackgroundColor LightBlue
+}
+skinparam note {
+    BackgroundColor LightYellow
+    BorderColor Orange
+}
+' Block: СОЗДАНИЕ ПРЕЗЕНТАЦИИ ИЗ ШАБЛОНА
+
+' 1. СОЗДАНИЕ ПРЕЗЕНТАЦИИ ИЗ ШАБЛОНА
+' =============================================================================
+title Создание презентации из шаблона
+
+actor User
+participant "Dashboard\n(Next.js)" as Dashboard
+participant "Flask Backend\n(flask-slider-web)" as Backend
+participant "PostgreSQL" as DB
+participant "S3 Storage" as S3
+participant "Editor\n(React/MobX)" as Editor
+
+User -> Dashboard : Нажать "Создать с ИИ"\nили "Выбрать шаблон"
+Dashboard -> Dashboard : Открыть TemplateStep (Sheet)\nЗагрузить анимированные шаблоны
+Dashboard -> Backend : GET /api/v3/animated-powerpoint-templates\n(page=1, limit=?)
+Backend -> DB : SELECT * FROM slider_basic_template\nWHERE search_visible=true
+DB --> Backend : Список шаблонов
+Backend --> Dashboard : JSON шаблонов
+Dashboard --> User : Отобразить превью шаблонов
+
+User -> Dashboard : Выбрать шаблон\nНажать "Использовать"
+Dashboard -> Backend : POST /api/v2/presentation/copy\n{id, is_template: true}
+Backend -> DB : SELECT * FROM slider_presentation\nWHERE template_id = {id}
+DB --> Backend : Данные шаблона (api_rest JSON)
+Backend -> Backend : Presentation_module.create_dublicate()\n- Копировать api_rest JSON\n- Создать SliderPresentation\n- user_id = текущий пользователь
+Backend -> S3 : Копировать cover-файлы\nbasic_template/{tpl_id}/slides/ →\npresentation/user{uid}/presentation{id}/covers/
+S3 --> Backend : Файлы скопированы
+Backend -> DB : INSERT INTO slider_presentation\n(name, user_id, template_id,\ncontent='web', api_rest)
+DB --> Backend : Новая презентация создана
+Backend --> Dashboard : {id, name, cover_url}
+Dashboard -> Editor : Redirect на /dashboard/edit_pres\n?presentation_id={id}
+
+Editor -> Backend : GET /api/rest_presentation\n{mode: 'get', id_pres}
+Backend -> DB : SELECT api_rest FROM slider_presentation\nWHERE id = {id}
+DB --> Backend : JSON презентации
+Backend --> Editor : Api-объект (colors, fonts, slides)
+Editor -> Editor : LoadSlidesStore.parseApi()\n- Инициализировать ItemStore\n- Инициализировать SlideStore\n- Глобальные настройки
+Editor --> User : Редактор открыт\nс загруженной презентацией
+
+note over Editor
+    MobX stores инициализируются:
+    - ItemStore, SlideStore, GlobalSettingsStore, ActionRegisterStore (Undo/Redo)
+end note
+
+note over User, Editor
+    **Покрытие сценария 1 — 6/8 шагов (75%)** <<P0>>
+    ✅ GET /api/v3/animated-powerpoint-templates
+       — test_templates.py (6: pagination, by_id, nonexistent, unauth)
+       — test_templates_extended.py (6: rename, v2 filter)
+    ✅ POST /api/v1/dashboard/presentation (создание)
+       — test_create_presentation.py (5 параметризаций tpl 1251/1765..1768)
+       — test_create_presentation.py; строгие versions/links/settings gaps: AUTO-097
+    ✅ GET /api/rest_presentation (загрузка api_rest)
+       — test_create_presentation.py, test_presentation_export.py
+    ✅ POST /api/v1/presentation/rename
+       — test_rename_presentation.py, test_presentation_name_length.py (5)
+    ✅ DELETE /api/v1/dashboard/presentation/{id}
+       — test_delete_presentation.py
+    ✅ POST /api/v1/dashboard/presentation/{id}/duplicate
+       — test_presentation_duplicate.py (8)
+    ❌ POST /api/v2/presentation/copy {is_template:true}
+       — НЕТ прямого теста копирования из шаблона <<P1>>
+    ❌ S3-копирование covers basic_template/ → presentation/
+       — НЕТ интеграционного теста, только косвенно <<P2>>
+end note
+
+@enduml
+@startuml
+' =============================================================================
+' Slider AI — Sequence Diagrams (ключевые сценарии)
+' =============================================================================
+' Date: 2026-05-21 source-audit refresh (baseline model from 2026-05-12)
+
+skinparam backgroundColor white
+skinparam sequence {
+    ArrowColor Black
+    ActorBorderColor Black
+    LifeLineBorderColor SteelBlue
+    ParticipantBackgroundColor LightBlue
+}
+skinparam note {
+    BackgroundColor LightYellow
+    BorderColor Orange
+}
+' Block: ЭКСПОРТ ПРЕЗЕНТАЦИИ (WEB → PPTX)
+
+' 2. ЭКСПОРТ ПРЕЗЕНТАЦИИ (WEB → PPTX)
+' =============================================================================
+title Экспорт презентации в PPTX
+
+actor User
+participant "Editor\n(React/MobX)" as Editor
+participant "Backend\n(flask-slider-web)" as Backend
+participant "S3 Storage" as S3
+participant "FileSystem" as FS
+
+User -> Editor : Нажать "Скачать" → PPTX
+Editor -> Backend : GET /api/slider_web/export\n?id_pres={id}&action=download&type=pptx
+
+Backend -> Backend : Проверка лицензии\nFree: только save\nStandard+: можно скачать
+
+Backend -> Backend : SliderWebExport.private_web_to_pptx(id_pres)
+Backend -> Backend : Прочитать api_rest JSON\n(структура слайдов)
+
+loop Для каждого слайда
+    Backend -> S3 : Скачать cover-изображение\nslide-XX.png
+    S3 --> Backend : PNG-файл слайда
+    Backend -> FS : Сгенерировать слайд в PPTX\n(python-pptx или аналог)
+end
+
+Backend -> FS : Сохранить {id}.pptx\nstatic/cloud/presentation/user{uid}/presentation{id}/
+FS --> Backend : Файл сохранён
+
+Backend --> Editor : send_file() — поток PPTX-файла\nContent-Type: application/vnd.openxmlformats...
+Editor --> User : Браузер скачивает файл
+
+note right of Backend
+    Free-пользователи: только save на сервере
+    Standard+: могут скачать PPTX
+    Business+: дополнительные опции экспорта
+end note
+
+note over User, FS
+    **Покрытие сценария 2 — 6/8 шагов (75%)** <<P1>>
+    ✅ POST /api/v1/presentation/{id}/export — test_presentation_export.py
+       (test_export_to_pptx, test_export_to_pdf, test_export_pdf_large,
+        test_export_to_png, test_export_invalid_format,
+        test_export_empty_presentation, test_export_nonexistent)
+    ✅ GET /api/v1/presentation/export/{uid}/status (polling)
+       — test_export_pptx_status
+    ✅ GET /api/v1/presentation/export/{uid}/download
+       — test_export_download
+    ✅ POST /api/v1/presentation/export/{uid}/cancel
+       — test_export_cancel
+    ✅ Авторизация на экспорт — test_export_unauthorized
+    ✅ /api/pptx_to_pdf конверсия — test_pptx_convert.py (3 valid + 1 invalid),
+       test_pptx_convert_extended.py (8), test_pptx_convert_boundary.py (2)
+    ❌ Проверка лицензии Free vs Standard+ на скачивание
+       — НЕТ дифф-теста по тарифам <<P1>>
+    ❌ S3 download covers + python-pptx генерация (worker internal)
+       — НЕТ unit-теста SliderWebExport.private_web_to_pptx <<P2>>
+end note
+
+@enduml
+@startuml
+' =============================================================================
+' Slider AI — Sequence Diagrams (ключевые сценарии)
+' =============================================================================
+' Date: 2026-05-21 source-audit refresh (baseline model from 2026-05-12)
+
+skinparam backgroundColor white
+skinparam sequence {
+    ArrowColor Black
+    ActorBorderColor Black
+    LifeLineBorderColor SteelBlue
+    ParticipantBackgroundColor LightBlue
+}
+skinparam note {
+    BackgroundColor LightYellow
+    BorderColor Orange
+}
+' Block: ОБРАБОТКА ПЛАТЕЖА (TINKOFF)
+
+' 3. ОБРАБОТКА ПЛАТЕЖА (TINKOFF)
+' =============================================================================
+title Обработка платежа через Tinkoff
+
+actor User
+participant "Landing\n(Astro)" as Landing
+participant "Backend\n(flask-slider-web)" as Backend
+participant "Tinkoff API" as Tinkoff
+participant "PostgreSQL" as DB
+participant "Telegram" as Telegram
+
+User -> Landing : Выбрать тариф → "Оплатить"
+Landing -> Backend : GET /api/v1/payment/price\nПолучить цены подписок
+Backend --> Landing : Список тарифов и цен
+Landing --> User : Форма оплаты (лицензия, промокод)
+
+User -> Landing : Ввести промокод (опционально)\nНажать "Оплатить"
+
+alt С промокодом
+    Landing -> Backend : POST /api/v1/promocode\n{code}
+    Backend --> Landing : Скидка применена
+end
+
+Landing -> Backend : GET /api/pay_link_creditcard\n(Bearer token)
+Backend -> Tinkoff : POST /v2/Init\n{TerminalKey, Amount, OrderId,\nRecurrent: "Y", DATA}
+Tinkoff --> Backend : {Success: true, PaymentURL}
+Backend --> Landing : PaymentURL
+Landing --> User : Редирект на страницу оплаты Tinkoff
+
+User -> Tinkoff : Ввести данные карты\nПодтвердить оплату
+
+Tinkoff -> Backend : POST /api/ipn_get_tinkoff\n(IPN-уведомление: OrderId, Status,\nPaymentId, Amount, RebillId)
+
+alt Status = "AUTHORIZED"
+    Backend -> DB : UPDATE Transaction SET\npayment_status = "AUTHORIZED"
+    Backend -> DB : INSERT/UPDATE SubscriptionPayment\n(payer_id, cardId, RebillId)
+    Backend -> Telegram : Алерт: "Платеж AUTHORIZED"
+end
+
+alt Status = "CONFIRMED"
+    Backend -> DB : UPDATE Transaction SET\npayment_status = "CONFIRMED"
+    Backend -> DB : UPDATE Users SET\naccount_type = новый уровень,\nvalid_until = дата окончания
+    Backend -> DB : INSERT INTO History\n"Payment status: CONFIRMED"
+    Backend -> DB : Statistic_license_up ++
+    Backend -> Telegram : Алерт: "Платеж CONFIRMED"
+end
+
+note over Tinkoff, DB
+    Рекуррентные платежи:
+    - Tinkoff автоматически списывает по RebillId
+    - При ошибе — fixation_fail_response
+    - При trial — refund части суммы
+end note
+
+note over User, Telegram
+    **Покрытие сценария 3 — 4/10 шагов (40%)** <<P1>>
+    ✅ GET /api/v1/payment/price
+       — test_payments_basic.py::test_get_payment_prices
+    ✅ POST /api/v1/promocode (валидация)
+       — test_payments_basic (invalid, empty),
+       — test_payments_extended (very_long, special_chars, by_url)
+    ✅ GET /api/v1/pay_link_creditcard (Init к Tinkoff)
+       — test_payments_extended (with_auth, business, invalid_license, no_license)
+    ✅ Авторизация на оплату — test_payment_unauthorized
+    ✅ POST /api/v1/subscription/cancel
+       — test_payments_extended (cancel_subscription, unauthorized)
+    ❌ POST /api/ipn_get_tinkoff (IPN webhook AUTHORIZED/CONFIRMED) <<P0>>
+       — НЕТ теста (внешний webhook не мокается)
+    ❌ UPDATE Users.account_type, valid_until после CONFIRMED <<P0>>
+       — НЕТ интеграционного теста изменения тарифа
+    ❌ Telegram алерты после AUTHORIZED/CONFIRMED <<P3>>
+       — НЕТ теста уведомления
+    ❌ Рекуррентное списание по RebillId <<P1>>
+       — НЕТ теста recurrent payment cycle
+    ❌ INSERT INTO History "Payment status" + Statistic_license_up <<P2>>
+       — НЕТ теста БД-эффектов
+end note
+
+@enduml
+@startuml
+' =============================================================================
+' Slider AI — Sequence Diagrams (ключевые сценарии)
+' =============================================================================
+' Date: 2026-05-21 source-audit refresh (baseline model from 2026-05-12)
+
+skinparam backgroundColor white
+skinparam sequence {
+    ArrowColor Black
+    ActorBorderColor Black
+    LifeLineBorderColor SteelBlue
+    ParticipantBackgroundColor LightBlue
+}
+skinparam note {
+    BackgroundColor LightYellow
+    BorderColor Orange
+}
+' Block: КОПИРОВАНИЕ ПРЕЗЕНТАЦИИ МЕЖДУ СЕРВЕРАМИ
+
+' 4. КОПИРОВАНИЕ ПРЕЗЕНТАЦИИ МЕЖДУ СЕРВЕРАМИ
+' =============================================================================
+title Межсерверное копирование презентации
+
+participant "Source Server\n(flask-slider-web)" as Source
+participant "Target Server\n(flask-slider-web)" as Target
+participant "Source S3" as SourceS3
+participant "Target S3" as TargetS3
+participant "Target DB" as TargetDB
+
+Source -> Target : POST /api/v1/presentation/copy\n{id, domen, port, secret, is_template}
+
+Target -> Target : Проверка SECRET_GET_PRESENTATION\n(авторизация запроса)
+
+alt Секрет неверный
+    Target --> Source : 403 Forbidden
+end
+
+Target -> Source : GET /api/v1/presentation\n?id={id} (с секретом)
+Source -> Source : Получить презентацию из БД
+Source --> Target : JSON презентации (api_rest)
+
+Target -> Target : Создать SliderPresentation\n- user_id = получатель\n- api_rest = скопированный JSON
+Target -> TargetDB : INSERT INTO slider_presentation
+TargetDB --> Target : Создана
+
+Target -> SourceS3 : Скачать cover-файлы\nslides/*.png, mini_slides/
+SourceS3 --> Target : Файлы слайдов
+
+Target -> TargetS3 : Загрузить cover-файлы\npresentation/user{uid}/presentation{id}/covers/
+TargetS3 --> Target : Файлы загружены
+
+Target -> SourceS3 : Скачать библиотеку изображений\n(UsersFiles связанные)
+SourceS3 --> Target : Файлы библиотеки
+
+Target -> TargetS3 : Загрузить файлы библиотеки\nusers/{user_id}/files/
+TargetS3 --> Target : Файлы загружены
+
+Target --> Source : {success: true, id, name, cover}
+
+note over Source, TargetS3
+    Используется для:
+    - Переноса презентаций между средами
+    - Копирования шаблонов на prod
+    - Резервного копирования
+end note
+
+note over Source, TargetS3
+    **Покрытие сценария 4 — 0/8 шагов (0%)** <<NONE>>
+    ❌ POST /api/v1/presentation/copy (с domen/port/secret) <<P1>>
+       — НЕТ теста (требует двух серверов)
+    ❌ Проверка SECRET_GET_PRESENTATION (403 на неверный секрет) <<P1>>
+       — НЕТ теста авторизации запроса
+    ❌ GET /api/v1/presentation?id={id} с секретом (Source-side) <<P1>>
+       — НЕТ теста выдачи презентации с секретом
+    ❌ S3 cross-server копирование covers + library <<P2>>
+       — НЕТ теста переноса файлов
+    ❌ INSERT в Target slider_presentation с user_id получателя <<P2>>
+       — НЕТ теста результата копирования
+    ⚠️ Сценарий не покрыт автотестами; тестируется только вручную
+       при миграции/release. Рекомендуется mock-сервер на pytest-httpserver.
+end note
+
+@enduml
+@startuml
+' =============================================================================
+' Slider AI — Sequence Diagrams (ключевые сценарии)
+' =============================================================================
+' Date: 2026-05-21 source-audit refresh (baseline model from 2026-05-12)
+
+skinparam backgroundColor white
+skinparam sequence {
+    ArrowColor Black
+    ActorBorderColor Black
+    LifeLineBorderColor SteelBlue
+    ParticipantBackgroundColor LightBlue
+}
+skinparam note {
+    BackgroundColor LightYellow
+    BorderColor Orange
+}
+' Block: ВЕБ-ПОИСК ЧЕРЕЗ YANDEX GPT (web_search_yandex)
+
+' 5. ВЕБ-ПОИСК ЧЕРЕЗ YANDEX GPT (web_search_yandex)
+' =============================================================================
+title Веб-поиск через Yandex GPT Assistant
+
+actor User
+participant "SliderWeb\n(flask-slider-web)" as SliderWeb
+participant "WebSearch\n(FastAPI)" as WebSearch
+participant "Redis" as Redis
+participant "Yandex Cloud API" as Yandex
+
+User -> SliderWeb : Запрос: "Найти информацию о..."
+SliderWeb -> WebSearch : POST /websearch/api/v1/ask\n{question, model, instruction, description}
+
+WebSearch -> Redis : GET IAM_TOKEN
+alt Токен есть в Redis
+    Redis --> WebSearch : IAM Token
+else Токена нет
+    WebSearch -> Yandex : POST /iam/v1/tokens\n(JWT PS256 от Service Account)
+    Yandex --> WebSearch : IAM Token
+    WebSearch -> Redis : SET IAM_TOKEN (без TTL, ~12ч жизни)
+end
+
+WebSearch -> Yandex : POST /assistants/v1/assistants\nСоздать ассистента с genSearch tool
+Yandex --> WebSearch : assistant_id
+
+WebSearch -> Yandex : POST /assistants/v1/threads\nСоздать тред (сессию диалога)
+Yandex --> WebSearch : thread_id
+
+WebSearch -> Yandex : POST /assistants/v1/messages\nОтправить вопрос в тред
+WebSearch -> Yandex : POST /assistants/v1/runs\nЗапустить ассистента
+Yandex --> WebSearch : run_id
+
+WebSearch --> SliderWeb : {run_id, status: "in_progress"}
+
+note over SliderWeb
+    Клиент должен polling'ить:\nPOST /ask {run_id: "..."}\nдо статуса "COMPLETED"
+end note
+
+SliderWeb -> WebSearch : POST /websearch/api/v1/ask\n{run_id} (polling)
+WebSearch -> Yandex : GET /assistants/v1/runs/{run_id}
+Yandex --> WebSearch : {status: "COMPLETED", response}
+
+alt 401 от Yandex
+    WebSearch -> Yandex : Перегенерировать IAM Token\n(is_reset_token=True)
+    WebSearch -> Yandex : Retry запроса
+end
+
+WebSearch --> SliderWeb : {status: "COMPLETED",\nresponse: "Ответ от genSearch"}
+SliderWeb --> User : Отобразить результат поиска
+
+note over Yandex
+    genSearch — инструмент веб-поиска\nYandex GPT. Сам ищет в интернете,\nранжирует и формирует ответ.
+end note
+
+note over User, Yandex
+    **Покрытие сценария 5 — 4/9 шагов (44%)** <<P2>>
+    ✅ POST /websearch/api/v1/ask (минимальный + invalid)
+       — test_critical14_audit.py::test_websearch_v1_ask_minimal
+       — test_critical14_audit.py::test_websearch_v1_ask_invalid
+    ✅ POST /websearch/api/v1/responses (minimal + invalid)
+       — test_critical14_audit.py::test_websearch_v1_responses_api_minimal
+       — test_critical14_audit.py::test_websearch_v1_responses_api_invalid
+    ✅ POST /websearch/api/v2/responses (XSS-safe + invalid)
+       — test_critical14_audit.py (3 теста v2)
+    ✅ GET /websearch/health
+       — test_critical14_audit.py::test_websearch_health
+    ❌ Polling run_id до COMPLETED <<P2>>
+       — НЕТ теста цикла polling (тесты не ждут завершения)
+    ❌ Кеш IAM Token в Redis (GET/SET без TTL ~12ч) <<P2>>
+       — НЕТ теста стратегии кеширования
+    ❌ Yandex /iam/v1/tokens (генерация JWT PS256) <<P1>>
+       — НЕТ теста IAM-генератора
+    ❌ Retry при 401 от Yandex (is_reset_token=True) <<P2>>
+       — НЕТ теста ретрая
+    ❌ assistants/threads/messages/runs full lifecycle <<P2>>
+       — НЕТ end-to-end теста
+end note
+
+@enduml
+@startuml
+' =============================================================================
+' Slider AI — Sequence Diagrams (ключевые сценарии)
+' =============================================================================
+' Date: 2026-05-21 source-audit refresh (baseline model from 2026-05-12)
+
+skinparam backgroundColor white
+skinparam sequence {
+    ArrowColor Black
+    ActorBorderColor Black
+    LifeLineBorderColor SteelBlue
+    ParticipantBackgroundColor LightBlue
+}
+skinparam note {
+    BackgroundColor LightYellow
+    BorderColor Orange
+}
+' Block: ИСТОРИЯ ДЕЙСТВИЙ ПОЛЬЗОВАТЕЛЯ
+
+' 6. ИСТОРИЯ ДЕЙСТВИЙ ПОЛЬЗОВАТЕЛЯ
+' =============================================================================
+title История действий пользователя
+
+actor User
+participant "Dashboard" as Dash
+participant "Flask Backend" as Backend
+participant "PostgreSQL" as DB
+
+User -> Dash : Открыть историю действий
+Dash -> Backend : GET /api/v1/history/user
+Backend -> DB : SELECT * FROM history_user_presentation\nWHERE user_id = {user_id}
+DB --> Backend : Записи истории (login, IP, date)
+Backend --> Dash : CSV файл с историей
+Dash --> User : Скачать/отобразить CSV
+
+User -> Backend : GET /api/v1/history/presentations/{id}
+Backend -> DB : SELECT версии презентации
+DB --> Backend : Список версий
+Backend --> Dash : JSON версий
+
+User -> Backend : POST /api/v1/history/create\n{action, presentation_id}
+Backend -> DB : INSERT INTO history_user_presentation
+DB --> Backend : Запись создана
+Backend --> Dash : {success: true}
+
+note over Backend
+    **Покрытие сценария 6 — 4/4 шагов (100%)** <<P2>>
+    ✅ GET /api/v1/history/user (CSV) — test_get_user_history_csv
+       + test_get_user_history_unauthorized
+    ✅ GET /api/v1/history/user/presentations
+       — test_get_user_presentations_history
+       + test_get_presentations_history_unauthorized
+    ✅ POST /api/v1/presentation/history (create open/save)
+       — test_create_history_open, test_create_history_save,
+         test_create_history_nonexistent, test_create_history_empty_body,
+         test_create_history_unauthorized
+    ✅ Авто-логирование при login/rename/delete/create
+       — покрыто косвенно через test_auth.py + test_rename_presentation.py
+    История логируется автоматически при login, rename, delete, create.
+end note
+
+@enduml
+@startuml
+' =============================================================================
+' Slider AI — Sequence Diagrams (ключевые сценарии)
+' =============================================================================
+' Date: 2026-05-21 source-audit refresh (baseline model from 2026-05-12)
+
+skinparam backgroundColor white
+skinparam sequence {
+    ArrowColor Black
+    ActorBorderColor Black
+    LifeLineBorderColor SteelBlue
+    ParticipantBackgroundColor LightBlue
+}
+skinparam note {
+    BackgroundColor LightYellow
+    BorderColor Orange
+}
+' Block: ЗАГРУЗКА ФАЙЛА В БИБЛИОТЕКУ
+
+' 7. ЗАГРУЗКА ФАЙЛА В БИБЛИОТЕКУ
+' =============================================================================
+title Загрузка файла в библиотеку пользователя
+
+actor User
+participant "Editor" as Editor
+participant "Flask Backend" as Backend
+participant "S3 Storage" as S3
+participant "PostgreSQL" as DB
+
+User -> Editor : Загрузить изображение в библиотеку
+Editor -> Backend : POST /library\nmultipart/form-data: file, path
+Backend -> S3 : Сохранить файл\nstatic/cloud/library/{user_id}/{path}
+S3 --> Backend : Файл сохранён
+Backend -> DB : INSERT INTO users_files\n(user_id, file_path, file_name)
+DB --> Backend : Запись создана
+Backend --> Editor : {file_url, file_id}
+Editor --> User : Файл отображается в библиотеке
+
+note over S3
+    **Покрытие сценария 7 — 4/5 шагов (80%)** <<P1>>
+    ✅ GET /library (list) — test_library_list, test_library_list_unauthorized
+    ✅ POST /library (add) — test_library_add_no_body (валидация)
+    ✅ DELETE /library — test_library_del_no_body (валидация)
+    ✅ GET /api/library/tree — test_library_tree
+    ✅ GET /api/library/explorer (публичный!)
+       — test_library_explorer_list, test_library_explorer_unauthorized
+    ❌ multipart/form-data upload реального файла + S3 INSERT users_files <<P1>>
+       — НЕТ позитивного теста с реальным файлом (только no_body 400/422)
+    Дерево файлов: GET /api/library/tree
+    Проводник: GET /api/library/explorer (публичный!)
+end note
+
+@enduml
+@startuml
+' =============================================================================
+' Slider AI — Sequence Diagrams (ключевые сценарии)
+' =============================================================================
+' Date: 2026-05-21 source-audit refresh (baseline model from 2026-05-12)
+
+skinparam backgroundColor white
+skinparam sequence {
+    ArrowColor Black
+    ActorBorderColor Black
+    LifeLineBorderColor SteelBlue
+    ParticipantBackgroundColor LightBlue
+}
+skinparam note {
+    BackgroundColor LightYellow
+    BorderColor Orange
+}
+' Block: GIGACHAT: ГЕНЕРАЦИЯ ТЕКСТА
+
+' 8. GIGACHAT: ГЕНЕРАЦИЯ ТЕКСТА
+' =============================================================================
+title GigaChat AI — генерация текста
+
+actor User
+participant "Editor" as Editor
+participant "Flask Backend" as Backend
+participant "GigaChat API" as GigaChat
+participant "PostgreSQL" as DB
+
+User -> Editor : AI-команда: "Сгенерируй текст о..."
+Editor -> Backend : GET /api/v2/gigachat/token/balance
+Backend --> Editor : {balance: 150}
+
+alt Баланс > 0
+    Editor -> Backend : POST /api/v2/gigachat/chat\n{prompt, model, streaming}
+    Backend -> GigaChat : POST /chat/completions\n{messages: [{role: user, content: prompt}]}
+    GigaChat --> Backend : {choices: [{message: {content: "..."}}]}
+    Backend --> Editor : {text: "...", tokens_used: N}
+    Editor --> User : Отобразить сгенерированный текст
+
+    Backend -> DB : UPDATE keys_users\nSET used_tokens = used_tokens + N
+end
+
+note over GigaChat
+    **Покрытие сценария 8 — 5/6 шагов (83%)** <<P1>>
+    ✅ GET /api/v2/gigachat/token/balance
+       — test_gigachat_ai.py::test_get_ai_token_balance
+       — test_get_token_balance_unauthorized
+       — test_ai_basic.py::test_get_ai_tokens_balance
+       — test_ai_endpoint_contracts.py::test_ai_tokens_balance
+    ✅ POST /api/v2/gigachat (chat completions)
+       — test_gigachat_valid_prompt, test_gigachat_empty_prompt,
+         test_gigachat_unauthorized
+       — test_ai_new_api.py (v2/v3/v4 success, no_tokens, no_auth)
+       — test_critical14_audit.py (deprecated stub /api/gigachat → 403)
+    ✅ Yandex Art generate
+       — test_yandex_art_generate, test_yandex_art_generate_endpoint_exists
+    ✅ /api/v1/llm chat completions
+       — test_llm_chat_completions, test_llm_api.py (5)
+    ✅ GigaChat файлы: list, info, delete (валидация, auth)
+       — test_gigachat_list_files, test_gigachat_file_info_no_id,
+         test_gigachat_delete_file_no_id, test_gigachat_files_unauthorized
+    ❌ UPDATE keys_users SET used_tokens (списание) <<P1>>
+       — НЕТ теста на инкремент used_tokens после chat
+    ⚠️ Пустой промпт → 200 (генерирует по умолчанию, не 400)
+end note
+
+@enduml
+@startuml
+' =============================================================================
+' Slider AI — Sequence Diagrams (ключевые сценарии)
+' =============================================================================
+' Date: 2026-05-21 source-audit refresh (baseline model from 2026-05-12)
+
+skinparam backgroundColor white
+skinparam sequence {
+    ArrowColor Black
+    ActorBorderColor Black
+    LifeLineBorderColor SteelBlue
+    ParticipantBackgroundColor LightBlue
+}
+skinparam note {
+    BackgroundColor LightYellow
+    BorderColor Orange
+}
+' Block: ADMIN: БЛОКИРОВКА ПОЛЬЗОВАТЕЛЯ
+
+' 9. ADMIN: БЛОКИРОВКА ПОЛЬЗОВАТЕЛЯ
+' =============================================================================
+title Admin API — блокировка пользователя
+
+actor Admin
+participant "Admin Panel" as AdminUI
+participant "Flask Backend" as Backend
+participant "PostgreSQL" as DB
+
+Admin -> AdminUI : Открыть управление пользователями
+AdminUI -> Backend : GET /admin/users_list\nAuthorization: Bearer {admin_token}
+Backend -> DB : SELECT * FROM users
+DB --> Backend : Список пользователей
+Backend --> AdminUI : JSON пользователей
+
+Admin -> AdminUI : Выбрать пользователя → Заблокировать
+AdminUI -> Backend : POST /api/v1/admin/blocked_users\n{email: "user@example.com", action: "block"}
+
+alt Пользователь найден
+    Backend -> DB : UPDATE users SET blocked = true\nWHERE email = "user@example.com"
+    DB --> Backend : Обновлено
+    Backend --> AdminUI : {success: true}
+    AdminUI --> Admin : Пользователь заблокирован
+else Пользователь не найден
+    Backend --> AdminUI : 404 Not Found
+    AdminUI --> Admin : Пользователь не найден
+end
+
+note over Backend
+    **Покрытие сценария 9 — 6/6 шагов (100%)** <<P1>>
+    ✅ GET /admin/users_list (Bearer admin token)
+       — test_admin_api.py::test_admin_get_users_list
+       — test_admin_new_api.py::test_admin_users_list,
+         test_admin_users_no_admin, test_admin_users_no_auth
+    ✅ POST /api/v1/admin/blocked_users (block/unblock)
+       — test_admin_block_user, test_admin_unblock_user,
+         test_admin_blocked_users_no_rights
+    ✅ Admin activate-account
+       — test_admin_activate_account, test_admin_activate_account_no_rights
+    ✅ /api/v1/admin/create-fix-page
+       — test_admin_create_fix_page, test_admin_create_fix_page_no_rights
+    ✅ Admin restore + versions search/list
+       — test_admin_restore_presentations, test_admin_versions_search,
+         test_admin_versions_list
+    ✅ Subscriptions + statistics + upload pptx/pdf ready
+       — test_admin_subscription_detail, test_admin_subscriptions_summary,
+         test_admin_statistics, test_admin_upload_pptx_ready,
+         test_admin_upload_pdf_ready
+    ✅ 401 на admin без авторизации
+       — test_admin_endpoints_unauthorized, test_admin_access_denied
+    Итого: 25 admin-тестов (test_admin_api 18 + test_admin_new_api 7)
+    ⚠️ blocked_users не реализован на stage (404)
+end note
+
+@enduml
+@startuml
+' =============================================================================
+' Slider AI — Sequence Diagrams (ключевые сценарии)
+' =============================================================================
+' Date: 2026-05-21 source-audit refresh (baseline model from 2026-05-12)
+
+skinparam backgroundColor white
+skinparam sequence {
+    ArrowColor Black
+    ActorBorderColor Black
+    LifeLineBorderColor SteelBlue
+    ParticipantBackgroundColor LightBlue
+}
+skinparam note {
+    BackgroundColor LightYellow
+    BorderColor Orange
+}
+' Block: UTILS: СОХРАНЕНИЕ ИЗОБРАЖЕНИЯ ИЗ ВИДЕО
+
+' 10. UTILS: СОХРАНЕНИЕ ИЗОБРАЖЕНИЯ ИЗ ВИДЕО
+' =============================================================================
+title Utils API — сохранение изображения из видео
+
+actor User
+participant "Editor" as Editor
+participant "Flask Backend" as Backend
+participant "Video Service" as VideoSvc
+participant "S3 Storage" as S3
+
+User -> Editor : Вставить видео из VIMEO/RUTUBE
+Editor -> Backend : POST /utils/v1/image\n{id: "video_id", service: "vimeo"}
+Backend -> VideoSvc : GetImageForUrlVideo(video_id, service)
+VideoSvc --> Backend : URL изображения (thumbnail URL)
+
+Backend -> Backend : chunk_download_file(image_url)
+
+alt Загрузка успешна
+    Backend -> S3 : save_image_user_library(image_data)
+    S3 --> Backend : Файл сохранён
+    Backend --> Editor : {file_url: "..."}
+    Editor --> User : Отобразить изображение
+else Ошибка загрузки
+    Backend -> Backend : delete from DB (cleanup)
+    Backend --> Editor : {error: "FILE_DOWNLOAD_ERROR"}
+    Editor --> User : Ошибка загрузки изображения
+end
+
+note over Backend
+    **Покрытие сценария 10 — 5/6 шагов (83%)** <<P2>>
+    ✅ POST /utils/v1/image (vimeo)
+       — test_utils_api.py::test_save_image_vimeo
+    ✅ POST /utils/v1/image (rutube)
+       — test_save_image_rutube
+    ✅ Валидация unsupported service
+       — test_save_image_unsupported_service
+    ✅ Валидация empty body + unauthorized
+       — test_save_image_empty_body, test_save_image_unauthorized
+    ✅ POST /utils/v1/session (публичный)
+       — test_save_session_save_action, test_save_session_no_id_pres,
+         test_save_session_empty_body, test_save_session_invalid_action
+    ❌ chunk_download_file errors → cleanup из БД <<P2>>
+       — НЕТ теста ветки FILE_DOWNLOAD_ERROR
+    Поддерживаемые сервисы: vimeo, rutube
+end note
+
+@enduml
+@startuml
+' =============================================================================
+' Slider AI — Sequence Diagrams (ключевые сценарии)
+' =============================================================================
+' Date: 2026-05-21 source-audit refresh (baseline model from 2026-05-12)
+
+skinparam backgroundColor white
+skinparam sequence {
+    ArrowColor Black
+    ActorBorderColor Black
+    LifeLineBorderColor SteelBlue
+    ParticipantBackgroundColor LightBlue
+}
+skinparam note {
+    BackgroundColor LightYellow
+    BorderColor Orange
+}
+' Block: MULTI-ACTION UNDO
+
+' 11. MULTI-ACTION UNDO
+' =============================================================================
+title Multi-action Undo — групповое изменение и откат
+
+actor User
+participant "Editor UI\n(React+MobX)" as UI
+participant "SideEditMenu\n(ColorOption.tsx)" as Menu
+participant "ItemStore" as IS
+participant "ActionRegisterStore" as ARS
+participant "SelectHelperStore" as SHS
+
+User -> UI : Выделяет 3 фигуры (рамкой)
+UI -> SHS : setSelectedItemsArr([item1, item2, item3])
+
+User -> Menu : Изменяет цвет заливки на красный
+Menu -> IS : groupOperation(\n    ['updateShapeColor'],\n    [[[id1, 'bg', '#FF0000']], [[id2, 'bg', '#FF0000']], [[id3, 'bg', '#FF0000']]],\n    isHistory=true\n)
+
+loop Для каждого элемента (id1, id2, id3)
+    IS -> ARS : toggleLockActions(true)\n→ isLockActions = true
+    IS -> IS : this.updateShapeColor(id, 'bg', '#FF0000')
+
+    note right of IS
+        Внутри updateShapeColor:
+        this.addToActionRegister(..., 'shapeColor')
+        → ARS.addAction() проверяет isLockActions
+        → isLockActions===true, ничего не делает
+    end note
+
+    IS -> ARS : toggleLockActions(false)\n→ isLockActions = false
+end
+
+IS -> ARS : addAction('updateShapeColor')\n→ ОДНА запись в истории\n(isLockActions=false, addAction работает)
+ARS --> UI : triggerAction++ (observer triggered)
+UI --> User : Все 3 фигуры красные
+
+' --- UNDO ---
+
+User -> UI : Ctrl+Z
+UI -> ARS : undo()
+ARS -> ARS : internal_undo()\n→ currentAction-- (одна запись)
+ARS -> IS : actionsHandler(prevAction)\n→ восстановить items
+IS -> IS : setItems(prev_state)\n→ все 3 элемента в исходные цвета одновременно
+IS --> UI : items updated (observer)
+UI --> User : Все 3 фигуры вернулись в исходный цвет\n**за ОДНО нажатие Ctrl+Z**
+
+note over User, SHS
+    **Ожидаемое поведение:**
+    До фикса: 3 элемента → 3 записи в истории → 3× Ctrl+Z
+    После фикса: 3 элемента → 1 запись → 1× Ctrl+Z
+
+    **Unit-тесты:** SideEditMenu.test.tsx (11 тестов)
+    **Manual TC:** TC-EDIT-019..023
+end note
+
+@enduml
+@startuml
+' =============================================================================
+' Slider AI — Sequence Diagrams (ключевые сценарии)
+' =============================================================================
+' Date: 2026-05-21 source-audit refresh (baseline model from 2026-05-12)
+
+skinparam backgroundColor white
+skinparam sequence {
+    ArrowColor Black
+    ActorBorderColor Black
+    LifeLineBorderColor SteelBlue
+    ParticipantBackgroundColor LightBlue
+}
+skinparam note {
+    BackgroundColor LightYellow
+    BorderColor Orange
+}
+' Block: RECENT FONTS — сохранение и восстановление
+
+' 12. RECENT FONTS — сохранение и восстановление
+' =============================================================================
+title Recent fonts — сохранение порядка использования
+
+actor User
+participant "Editor UI" as UI
+participant "FontSelect\n(компонент)" as Font
+participant "GlobalSettingsStore" as GSS
+participant "useSavePresentation\n(hook)" as USP
+participant "Backend\n(flask)" as BE
+participant "PostgreSQL" as DB
+
+User -> UI : Выбирает шрифт "Roboto"\n(не был в recentlyUsedFontFamilies)
+UI -> Font : onChange('Roboto')
+Font -> GSS : addRecentlyUsedFontFamily('Roboto')
+
+note right of GSS
+    this.recentlyUsedFontFamilies = \n    this.recentlyUsedFontFamilies\n        .filter(f => f !== 'Roboto')
+    this.recentlyUsedFontFamilies.unshift('Roboto')
+    if (length > 3) this.recentlyUsedFontFamilies.splice(3)
+end note
+
+GSS --> Font : recentlyUsedFontFamilies = ['Roboto']
+
+User -> UI : Выбирает "Arial"
+UI -> GSS : addRecentlyUsedFontFamily('Arial')
+GSS --> Font : ['Arial', 'Roboto']
+
+User -> UI : Выбирает "Open Sans"
+UI -> GSS : addRecentlyUsedFontFamily('Open Sans')
+GSS --> Font : ['Open Sans', 'Arial', 'Roboto']
+
+User -> UI : Выбирает "Montserrat"\n(будет 4-й, нужно обрезать)
+UI -> GSS : addRecentlyUsedFontFamily('Montserrat')
+GSS --> Font : ['Montserrat', 'Open Sans', 'Arial']\n(Roboto вытеснен, max 3)
+
+' --- Save ---
+
+UI -> USP : Триггер автосохранения
+USP -> GSS : getAll(false)\n→ {..., recentlyUsedFontFamilies: [...]}
+USP -> BE : POST /api/rest_presentation\n{mode: 'set', api: {...}}
+BE -> DB : UPDATE slider_presentation\nSET api_rest = {...}
+DB --> BE : OK
+BE --> USP : {success: true}
+
+' --- Reload ---
+
+User -> UI : Перезагрузка страницы
+UI -> BE : POST /api/rest_presentation {mode: 'get'}
+BE -> DB : SELECT api_rest
+DB --> BE : api_rest JSON
+BE --> UI : api.recentlyUsedFontFamilies = ['Montserrat', 'Open Sans', 'Arial']
+UI -> GSS : recentlyUsedFontFamilies = [...]
+
+User -> UI : Снова выбирает "Arial"\n(уже есть в recent)
+UI -> GSS : addRecentlyUsedFontFamily('Arial')
+GSS --> Font : ['Arial', 'Montserrat', 'Open Sans']\n(Arial перемещён на 1 позицию)
+
+note over User, DB
+    **Критерии приёмки функции:**
+    1. Пустой список при первом использовании ✅
+    2. Добавление в массив при выборе ✅
+    3. LIFO: последний выбранный → первый ✅
+    4. Максимум 3 шрифта ✅
+    5. Повторный выбор → перемещение на 1 позицию ✅
+    6. Сохранение между сессиями ✅ (через present JSON)
+
+    **Тесты:** test_recent_fonts.py (9)
+    **TC:** TC-FONT-011..015
+end note
+
+@enduml

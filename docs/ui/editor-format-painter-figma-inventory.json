@@ -1,0 +1,34 @@
+{
+  "schema_version": 2,
+  "figma": {
+    "file_key": "example-figma-file-key",
+    "parent_node_id": "11039:245257",
+    "captured_at": "2026-09-02T06:00:00Z",
+    "capture_channel": "Figma MCP get_metadata + get_screenshot",
+    "version_status": "EXACT_NODE_BASELINE_VERSION_ID_UNAVAILABLE",
+    "child_node_status": "RESOLVED_FIGMA_MCP",
+    "source_manifest": "tests/ui/figma_baselines/task_24182_format_painter/manifest.json"
+  },
+  "coverage": {
+    "shape": {"frames_total":6,"classified":6,"automated":6,"manual_with_reason":0,"blocked":0,"unclassified":0},
+    "text": {"frames_total":8,"classified":8,"automated":8,"manual_with_reason":0,"blocked":0,"unclassified":0},
+    "figma_frames_exported_and_hash_bound": 14,
+    "note": "Каждый frame имеет собственный runtime screenshot baseline и проверку состояния. Semantic/persistence assertions дополнительно доказывают переходы и сохранение."
+  },
+  "frames": [
+    {"group":"shape","frame_name":"Edit / Shape / Two / 8","node_id":"11039:245264","theme":"light","state":"source-selected","source_file":"shape-8-11039-245264.png","execution_status":"EXACT_VISUAL_AUTOMATED","test_ids":["test_figma_format_painter_shape_frame_states","FIGMA-24182-VIS-01","FIGMA-24182-GEO-01","FIGMA-24182-A11Y-01"]},
+    {"group":"shape","frame_name":"Edit / Shape / Two / 9","node_id":"11039:245276","theme":"light","state":"active-target","source_file":"shape-9-11039-245276.png","execution_status":"EXACT_VISUAL_AUTOMATED","test_ids":["test_figma_format_painter_shape_frame_states","AUTO-EDITOR-FORMAT-PAINTER-SHAPE-TO-SHAPE-001","FIGMA-24182-GEO-01"]},
+    {"group":"shape","frame_name":"Edit / Shape / Two / 10","node_id":"11039:245287","theme":"light","state":"applied","source_file":"shape-10-11039-245287.png","execution_status":"EXACT_VISUAL_AUTOMATED","test_ids":["test_figma_format_painter_shape_frame_states","AUTO-EDITOR-FORMAT-PAINTER-SHAPE-TO-SHAPE-001"]},
+    {"group":"shape","frame_name":"Edit / Shape / Two / 11","node_id":"11039:245957","theme":"dark","state":"source-selected","source_file":"shape-11-11039-245957.png","execution_status":"EXACT_VISUAL_AUTOMATED","test_ids":["test_figma_format_painter_shape_frame_states","FIGMA-24182-VIS-01","FIGMA-24182-GEO-01","FIGMA-24182-A11Y-01"]},
+    {"group":"shape","frame_name":"Edit / Shape / Two / 12","node_id":"11039:245971","theme":"dark","state":"active-target","source_file":"shape-12-11039-245971.png","execution_status":"EXACT_VISUAL_AUTOMATED","test_ids":["test_figma_format_painter_shape_frame_states","AUTO-EDITOR-FORMAT-PAINTER-SHAPE-TO-SHAPE-001","FIGMA-24182-GEO-01"]},
+    {"group":"shape","frame_name":"Edit / Shape / Two / 13","node_id":"11039:245984","theme":"dark","state":"applied","source_file":"shape-13-11039-245984.png","execution_status":"EXACT_VISUAL_AUTOMATED","test_ids":["test_figma_format_painter_shape_frame_states","AUTO-EDITOR-FORMAT-PAINTER-SHAPE-TO-SHAPE-001"]},
+    {"group":"text","frame_name":"Edit / Text / 45","node_id":"11039:246595","theme":"light","state":"source-block-selected","source_file":"text-45-11039-246595.png","execution_status":"EXACT_VISUAL_AUTOMATED","test_ids":["test_figma_format_painter_text_frame_states","EDITOR-FORMAT-PAINTER-CURSOR-SCOPE-001","FIGMA-24182-GEO-01"]},
+    {"group":"text","frame_name":"Edit / Text / 46","node_id":"11039:246607","theme":"light","state":"source-range-active","source_file":"text-46-11039-246607.png","execution_status":"EXACT_VISUAL_AUTOMATED","test_ids":["test_figma_format_painter_text_frame_states","FIGMA-24182-VIS-01","ATOM-STYLE-04"]},
+    {"group":"text","frame_name":"Edit / Text / 47","node_id":"11039:246619","theme":"light","state":"applied-long-text","source_file":"text-47-11039-246619.png","execution_status":"EXACT_VISUAL_AUTOMATED","test_ids":["test_figma_format_painter_text_frame_states","AUTO-EDITOR-FORMAT-PAINTER-TEXT-TO-TEXT-001","ATOM-STYLE-07"]},
+    {"group":"text","frame_name":"Edit / Text / 48","node_id":"11039:247284","theme":"dark","state":"source-block-selected","source_file":"text-48-11039-247284.png","execution_status":"EXACT_VISUAL_AUTOMATED","test_ids":["test_figma_format_painter_text_frame_states","EDITOR-FORMAT-PAINTER-CURSOR-SCOPE-001","FIGMA-24182-GEO-01"]},
+    {"group":"text","frame_name":"Edit / Text / 49","node_id":"11039:247299","theme":"dark","state":"source-range-active","source_file":"text-49-11039-247299.png","execution_status":"EXACT_VISUAL_AUTOMATED","test_ids":["test_figma_format_painter_text_frame_states","FIGMA-24182-VIS-01","ATOM-STYLE-04"]},
+    {"group":"text","frame_name":"Edit / Text / 50","node_id":"11039:247314","theme":"dark","state":"applied-long-text","source_file":"text-50-11039-247314.png","execution_status":"EXACT_VISUAL_AUTOMATED","test_ids":["test_figma_format_painter_text_frame_states","AUTO-EDITOR-FORMAT-PAINTER-TEXT-TO-TEXT-001","ATOM-STYLE-07"]},
+    {"group":"text","frame_name":"Edit / Text / 51","node_id":"13193:26168","theme":"light","state":"target-range-selected","source_file":"text-51-13193-26168.png","execution_status":"EXACT_VISUAL_AUTOMATED","test_ids":["test_figma_format_painter_text_frame_states","ATOM-STYLE-02","AUTO-EDITOR-FORMAT-PAINTER-TEXT-TO-TEXT-001"]},
+    {"group":"text","frame_name":"Edit / Text / 52","node_id":"13193:26183","theme":"dark","state":"target-range-selected","source_file":"text-52-13193-26183.png","execution_status":"EXACT_VISUAL_AUTOMATED","test_ids":["test_figma_format_painter_text_frame_states","ATOM-STYLE-02","AUTO-EDITOR-FORMAT-PAINTER-TEXT-TO-TEXT-001"]}
+  ]
+}

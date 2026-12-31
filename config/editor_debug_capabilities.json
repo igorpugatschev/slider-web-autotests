@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "guide": "docs/editor-debug.md",
+  "fixtures_dir": "data/editor_debug",
+  "modules": {
+    "DebugPanel": "utils.editor_debug.panel",
+    "prepare": "utils.editor_debug.fixtures",
+    "legacy_fixture": "utils.editor_debug.fixtures",
+    "modify_fixture": "utils.editor_debug.fixtures",
+    "group_changes": "utils.editor_debug.diff",
+    "save_fixture": "utils.editor_debug.fixtures",
+    "compare": "utils.editor_debug.diff",
+    "assert_changes": "utils.editor_debug.diff"
+  },
+  "variants": {
+    "legacy-width-missing": {"source": "shapes", "change": {"slide_id": 1, "item_id": 1000, "field": "stroke.width"}},
+    "legacy-width-null": {"source": "shapes", "change": {"slide_id": 1, "item_id": 1000, "field": "stroke.width", "value": null}},
+    "legacy-width-zero": {"source": "shapes", "change": {"slide_id": 1, "item_id": 1000, "field": "stroke.width", "value": 0}},
+    "legacy-no-stroke": {"source": "shapes", "change": {"slide_id": 1, "item_id": 1000, "field": "stroke"}}
+  },
+  "risks": {
+    "legacy": {
+      "when": "Старые структуры объектов, неполная граница, различия отсутствующего ключа, null и нуля",
+      "fixtures": ["shapes"],
+      "variants": ["legacy-width-missing", "legacy-width-null", "legacy-width-zero", "legacy-no-stroke"],
+      "tools": ["legacy_fixture", "modify_fixture", "prepare", "DebugPanel.restore", "DebugPanel.snapshot", "compare", "group_changes", "assert_changes"],
+      "checks": ["Подтвердить состояние до действия, исключить нормализацию при импорте", "Сверить соседей и сохранённый объект"],
+      "independent": "Проверить вид без выделения и повторное открытие. Подлинный старый документ проверять отдельно."
+    },
+    "layers": {
+      "when": "Перекрытие, выбор, изменение порядка объектов и группировка",
+      "fixtures": ["overlap", "shapes", "mixed"],
+      "tools": ["DebugPanel.restore", "DebugPanel.layers", "DebugPanel.select_layer", "DebugPanel.labels", "DebugPanel.snapshot", "compare", "assert_changes"],
+      "checks": ["Относительный порядок по zIndex", "Геометрия и оформление соседей", "Принадлежность группе"],
+      "independent": "Перекрытие на холсте и выбор мышью, затем повторное открытие"
+    },
+    "appearance": {
+      "when": "Смена темы, панели, цвет, границы, тени и прозрачность",
+      "fixtures": ["shapes", "text", "mixed"],
+      "tools": ["DebugPanel.theme", "DebugPanel.labels", "DebugPanel.snapshot", "assert_changes"],
+      "checks": ["Обе темы по применимости", "Смена темы интерфейса сохраняет свойства объектов"],
+      "independent": "Читаемость и видимость контролов при закрытой панели, скриншоты"
+    },
+    "text": {
+      "when": "Форматирование, переносы, подсказки и переполнение",
+      "fixtures": ["text", "templates"],
+      "tools": ["DebugPanel.restore", "DebugPanel.labels", "DebugPanel.snapshot", "compare"],
+      "checks": ["Содержание и стили", "Размеры блока и число видимых строк"],
+      "independent": "Сравнить ввод, текст на холсте и повторно открытый документ"
+    },
+    "charts": {
+      "when": "Изменение данных и типа диаграммы, соседние таблицы и изображения",
+      "fixtures": ["charts", "mixed"],
+      "tools": ["prepare", "DebugPanel.snapshot", "compare"],
+      "checks": ["Ряды и подписи", "Сохранность соседних объектов"],
+      "independent": "Сверить с исходными значениями и видимой диаграммой после открытия"
+    },
+    "templates": {
+      "when": "Заполнение макетов и связи между объектами",
+      "fixtures": ["templates", "broken"],
+      "tools": ["prepare", "DebugPanel.restore", "DebugPanel.snapshot", "compare"],
+      "checks": ["Состав слайдов и привязки", "Поведение при отсутствующем объекте"],
+      "independent": "Открытие и редактирование слайда через интерфейс"
+    },
+    "copy": {
+      "when": "Подготовка собственной копии презентации или шаблона",
+      "fixtures": [],
+      "tools": ["DebugPanel.copy_on_olddev", "DebugPanel.snapshot", "save_fixture", "DebugPanel.restore"],
+      "checks": ["Различать локальный GET и серверную копию", "Для шаблона нужен внутренний id, не web_id"],
+      "independent": "Проверить новый ID и содержимое в библиотеке, сохранность оригинала и удаление только своей копии"
+    },
+    "history": {
+      "when": "Отмена, повтор действия, автосохранение и повторное открытие",
+      "fixtures": ["overlap", "mixed", "text"],
+      "tools": ["DebugPanel.snapshot", "compare", "assert_changes"],
+      "checks": ["Undo возвращает исходное состояние", "Redo восстанавливает изменение", "Сравнить сохранённое состояние"],
+      "independent": "Проверить результат на холсте, чтением сохранённых данных и после перезагрузки"
+    }
+  }
+}

@@ -1,0 +1,119 @@
+version: 1
+rules:
+  - selector: tests/ui/test_editor_quick_menu_anchors.py
+    layer: ui
+  - selector: framework_tests/test_owned_presentations.py::test_all_38_existing_nodes_collect_with_real_ownership_fixture_closures
+    layer: component
+  - selector: framework_tests/test_concurrent_runs.py::test_real_browser_matrix_against_loopback
+    layer: component
+  - selector: framework_tests/test_voice_model_contract.py
+    layer: component
+  - selector: framework_tests/
+    layer: unit
+  - selector: framework_tests/test_suite_isolation.py::test_loopback_connection_can_exchange_local_test_data
+    layer: component
+  # Product API tests. More specific framework and browser rules below win.
+  - selector: tests/
+    layer: api
+  - selector: tests/ui/
+    layer: ui
+
+  # Самопроверки классифицируются отдельно от продуктового API.
+  - selector: framework_tests/test_build_impact_mapping.py
+    layer: unit
+  - selector: framework_tests/test_verify_portability.py
+    layer: unit
+  - selector: framework_tests/test_editor_offline_media_contract.py
+    layer: unit
+  - selector: framework_tests/test_verify_state_machine_coverage.py
+    layer: unit
+  - selector: framework_tests/test_api_client_safety.py
+    layer: unit
+  - selector: framework_tests/test_runtime_environment.py
+    layer: unit
+  - selector: framework_tests/test_ui_runtime_contract.py
+    layer: unit
+  - selector: framework_tests/test_runtime_output_redaction.py
+    layer: component
+  - selector: framework_tests/test_editor_regression_helpers.py
+    layer: unit
+  - selector: framework_tests/test_git_hooks_venv_policy.py
+    layer: component
+  - selector: framework_tests/test_boolean_operations_runner.py
+    layer: component
+  - selector: framework_tests/test_allure_runtime_contract.py
+    layer: component
+  - selector: framework_tests/test_repository_venv_resolver.py
+    layer: component
+  - selector: framework_tests/test_runtime_probe_runner.py
+    layer: component
+  - selector: framework_tests/test_team_lifecycle_contract.py
+    layer: unit
+  - selector: framework_tests/test_team_safe_projections.py
+    layer: unit
+  - selector: framework_tests/test_test_inventory.py
+    layer: unit
+  - selector: framework_tests/test_test_layer_inventory.py
+    layer: component
+  - selector: framework_tests/test_run_test_layer.py
+    layer: component
+  - selector: framework_tests/test_pytest_test_layers.py
+    layer: unit
+  - selector: framework_tests/test_mutation_pilot.py
+    layer: component
+  - selector: framework_tests/test_regression_neutrality.py
+    layer: component
+  - selector: framework_tests/test_accepted_coverage_selector.py
+    layer: unit
+  - selector: framework_tests/test_targeted_profiles.py
+    layer: unit
+  - selector: framework_tests/test_quality_coverage_matrix.py
+    layer: unit
+  - selector: framework_tests/test_qa_readiness.py
+    layer: unit
+  - selector: framework_tests/test_check_secrets.py
+    layer: component
+
+  # Framework contracts that exercise real browser-facing integration remain UI.
+  - selector: framework_tests/test_actionable_locator.py
+    layer: ui
+  - selector: tests/ui/test_editor_overlay_lifecycle.py
+    layer: ui
+
+  - selector: tests/ui/test_editor_rotated_text_resize.py
+    layer: ui
+
+  # Cross-boundary journeys with browser actions and independent persistence/export oracles.
+  - selector: tests/ui/test_editor_access_paths.py
+    layer: e2e
+  - selector: tests/ui/test_storybook_rotation_angle.py
+    layer: component
+  - selector: tests/ui/test_editor_generation_input.py
+    layer: e2e
+  - selector: tests/ui/test_editor_slide_generation_result.py
+    layer: e2e
+  - selector: tests/ui/test_editor_voice_model.py
+    layer: e2e
+  - selector: tests/ui/test_editor_fill_independence.py
+    layer: e2e
+  - selector: tests/ui/test_editor_rotation_angle.py
+    layer: e2e
+  - selector: tests/ui/test_editor_export_roundtrip.py
+    layer: e2e
+  - selector: tests/ui/test_bug004_crosstab.py
+    layer: e2e
+  - selector: tests/ui/test_editor_offline_media_persistence.py
+    layer: e2e
+  - selector: tests/ui/test_dashboard_presentation_contracts.py
+    layer: e2e
+  - selector: tests/ui/test_editor_dashboard_ai_layer.py
+    layer: e2e
+
+  - selector: tests/unit/test_editor_style_settings_contract.py
+    layer: unit
+  - selector: tests/ui/test_editor_font_variants_regression.py
+    layer: e2e
+  - selector: tests/test_editor_font_face_variants.py
+    layer: unit
+  - selector: tests/ui/test_editor_slide_background_picker.py
+    layer: e2e

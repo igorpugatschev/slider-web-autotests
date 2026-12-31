@@ -1,0 +1,1014 @@
+{
+  "source": "Полный каталог собственной UI-подготовки olddev 5d8a75167250ac5ba3b0654a55c909bd85847c03: служебный макет 0 и рабочий макет 1; без изменения источника",
+  "source_count": 3,
+  "configured_min": 1,
+  "configured_max": 5,
+  "catalog": [
+    {
+      "id": 0,
+      "items": [],
+      "width": 1920,
+      "height": 1080,
+      "bgImage": null,
+      "bgMode": "color",
+      "backgroundColor": "#FFFFFF"
+    },
+    {
+      "id": 1,
+      "slideId": 1,
+      "backgroundColor": "#FFFFFF",
+      "bgMode": "color",
+      "bgImage": null,
+      "gradientStart": "accent1",
+      "gradientEnd": "accent5",
+      "gradientAngle": "45",
+      "aiInstruction": "",
+      "width": 1920,
+      "height": 1080,
+      "items": [
+        {
+          "angle": 0,
+          "borderGradient": {
+            "angle": 180,
+            "endColor": "",
+            "isGradient": false,
+            "startColor": ""
+          },
+          "color": "text",
+          "fontFamily": "Montserrat",
+          "fontSize": 48,
+          "fontWeight": "400",
+          "gradient": {
+            "angle": 180,
+            "endColor": "",
+            "isGradient": false,
+            "startColor": ""
+          },
+          "groupId": null,
+          "height": 58,
+          "id": 11001,
+          "isClickToEdit": false,
+          "isEditable": true,
+          "isTextToLorem": "temp_original",
+          "left": 120,
+          "letterSpacing": 0,
+          "lineHeight": 1.2,
+          "newItem": false,
+          "offset": {},
+          "opacity": 1,
+          "options": [
+            "font",
+            "textAlign",
+            "bold",
+            "opacity",
+            "shadow"
+          ],
+          "parentId": null,
+          "placeholder": {
+            "type": "doc",
+            "attrs": {
+              "textType": "title"
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Проверки качества"
+                  }
+                ]
+              }
+            ]
+          },
+          "resize": {
+            "sides": "side",
+            "type": "ordinary"
+          },
+          "shadow": {
+            "opacity": 0.2,
+            "type": "none",
+            "value": "unset"
+          },
+          "slideId": 1,
+          "stroke": {
+            "color": "transparent",
+            "width": 0
+          },
+          "textAlign": "left",
+          "textType": "title",
+          "top": 100,
+          "transform": "rotate(0deg)",
+          "type": "text",
+          "value": {
+            "type": "doc",
+            "attrs": {
+              "textType": "title"
+            },
+            "content": []
+          },
+          "width": 1600,
+          "zIndex": 2,
+          "marginData": {
+            "marginBottom": 0,
+            "marginLeft": 0,
+            "marginRight": 0,
+            "marginTop": 0
+          },
+          "layerNumber": 2,
+          "isTemp": true,
+          "isGeneratedLorem": false
+        },
+        {
+          "angle": 0,
+          "borderGradient": {
+            "angle": 180,
+            "endColor": "",
+            "isGradient": false,
+            "startColor": ""
+          },
+          "color": "text",
+          "fontFamily": "Montserrat",
+          "fontSize": 24,
+          "fontWeight": "400",
+          "gradient": {
+            "angle": 180,
+            "endColor": "",
+            "isGradient": false,
+            "startColor": ""
+          },
+          "groupId": null,
+          "height": 29,
+          "id": 11002,
+          "isClickToEdit": false,
+          "isEditable": true,
+          "isTextToLorem": "original",
+          "left": 120,
+          "letterSpacing": 0,
+          "lineHeight": 1.2,
+          "newItem": false,
+          "offset": {},
+          "opacity": 1,
+          "options": [
+            "font",
+            "textAlign",
+            "bold",
+            "opacity",
+            "shadow"
+          ],
+          "parentId": null,
+          "placeholder": {
+            "type": "doc",
+            "attrs": {
+              "textType": "main"
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Введите текст"
+                  }
+                ]
+              }
+            ]
+          },
+          "resize": {
+            "sides": "side",
+            "type": "ordinary"
+          },
+          "shadow": {
+            "opacity": 0.2,
+            "type": "none",
+            "value": "unset"
+          },
+          "slideId": 1,
+          "stroke": {
+            "color": "transparent",
+            "width": 0
+          },
+          "textAlign": "left",
+          "textType": "main",
+          "top": 900,
+          "transform": "rotate(0deg)",
+          "type": "text",
+          "value": {
+            "type": "doc",
+            "attrs": {
+              "textType": "main"
+            },
+            "content": [
+              {
+                "type": "paragraph",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "QA ORIGINAL 28010 — оставить без изменений"
+                  }
+                ]
+              }
+            ]
+          },
+          "width": 1600,
+          "zIndex": 1,
+          "marginData": {
+            "marginBottom": 0,
+            "marginLeft": 0,
+            "marginRight": 0,
+            "marginTop": 0
+          },
+          "layerNumber": 1,
+          "isTemp": true,
+          "isGeneratedLorem": false
+        },
+        {
+          "id": 11015,
+          "parentId": null,
+          "slideId": 1,
+          "type": "msoGroup",
+          "shapeType": "msoGroup",
+          "top": 350,
+          "left": 180,
+          "newItem": false,
+          "shape_container": [
+            {
+              "angle": 0,
+              "borderGradient": {
+                "angle": 180,
+                "endColor": "",
+                "isGradient": false,
+                "startColor": ""
+              },
+              "color": "text",
+              "fontFamily": "Montserrat",
+              "fontSize": 24,
+              "fontWeight": "400",
+              "gradient": {
+                "angle": 180,
+                "endColor": "",
+                "isGradient": false,
+                "startColor": ""
+              },
+              "groupId": null,
+              "height": 58,
+              "id": 11010,
+              "isClickToEdit": false,
+              "isEditable": true,
+              "isTextToLorem": "temp_original",
+              "left": 0,
+              "letterSpacing": 0,
+              "lineHeight": 1.2,
+              "newItem": false,
+              "offset": {},
+              "opacity": 1,
+              "options": [
+                "font",
+                "textAlign",
+                "bold",
+                "opacity",
+                "shadow"
+              ],
+              "parentId": 1015,
+              "placeholder": {
+                "type": "doc",
+                "attrs": {
+                  "textType": "main"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Карточка 1. Пример описания проверки качества."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "resize": {
+                "sides": "side",
+                "type": "ordinary"
+              },
+              "shadow": {
+                "opacity": 0.2,
+                "type": "none",
+                "value": "unset"
+              },
+              "slideId": 1,
+              "stroke": {
+                "color": "transparent",
+                "width": 0
+              },
+              "textAlign": "left",
+              "textType": "main",
+              "top": 0,
+              "transform": "rotate(0deg)",
+              "type": "text",
+              "value": {
+                "type": "doc",
+                "attrs": {
+                  "textType": "main"
+                },
+                "content": []
+              },
+              "width": 400,
+              "zIndex": 0,
+              "marginData": {
+                "marginBottom": 0,
+                "marginLeft": 0,
+                "marginRight": 0,
+                "marginTop": 0
+              },
+              "layerNumber": 3,
+              "propWidth": 0.2777777777777778,
+              "propHeight": 0.38666666666666666,
+              "propTop": 0,
+              "propLeft": 0,
+              "referenceId": 1010,
+              "isTemp": true,
+              "isGeneratedLorem": false
+            },
+            {
+              "angle": 0,
+              "borderGradient": {
+                "angle": 180,
+                "endColor": "",
+                "isGradient": false,
+                "startColor": ""
+              },
+              "color": "text",
+              "fontFamily": "Montserrat",
+              "fontSize": 24,
+              "fontWeight": "400",
+              "gradient": {
+                "angle": 180,
+                "endColor": "",
+                "isGradient": false,
+                "startColor": ""
+              },
+              "groupId": null,
+              "height": 58,
+              "id": 11011,
+              "isClickToEdit": false,
+              "isEditable": true,
+              "isTextToLorem": "temp_original",
+              "left": 520,
+              "letterSpacing": 0,
+              "lineHeight": 1.2,
+              "newItem": false,
+              "offset": {},
+              "opacity": 1,
+              "options": [
+                "font",
+                "textAlign",
+                "bold",
+                "opacity",
+                "shadow"
+              ],
+              "parentId": 1015,
+              "placeholder": {
+                "type": "doc",
+                "attrs": {
+                  "textType": "main"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Карточка 2. Пример описания проверки качества."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "resize": {
+                "sides": "side",
+                "type": "ordinary"
+              },
+              "shadow": {
+                "opacity": 0.2,
+                "type": "none",
+                "value": "unset"
+              },
+              "slideId": 1,
+              "stroke": {
+                "color": "transparent",
+                "width": 0
+              },
+              "textAlign": "left",
+              "textType": "main",
+              "top": 0,
+              "transform": "rotate(0deg)",
+              "type": "text",
+              "value": {
+                "type": "doc",
+                "attrs": {
+                  "textType": "main"
+                },
+                "content": []
+              },
+              "width": 400,
+              "zIndex": 1,
+              "marginData": {
+                "marginBottom": 0,
+                "marginLeft": 0,
+                "marginRight": 0,
+                "marginTop": 0
+              },
+              "layerNumber": 4,
+              "propWidth": 0.2777777777777778,
+              "propHeight": 0.38666666666666666,
+              "propTop": 0,
+              "propLeft": 0.3611111111111111,
+              "referenceId": 1011,
+              "isTemp": true,
+              "isGeneratedLorem": false
+            },
+            {
+              "angle": 0,
+              "borderGradient": {
+                "angle": 180,
+                "endColor": "",
+                "isGradient": false,
+                "startColor": ""
+              },
+              "color": "text",
+              "fontFamily": "Montserrat",
+              "fontSize": 24,
+              "fontWeight": "400",
+              "gradient": {
+                "angle": 180,
+                "endColor": "",
+                "isGradient": false,
+                "startColor": ""
+              },
+              "groupId": null,
+              "height": 58,
+              "id": 11012,
+              "isClickToEdit": false,
+              "isEditable": true,
+              "isTextToLorem": "temp_original",
+              "left": 1040,
+              "letterSpacing": 0,
+              "lineHeight": 1.2,
+              "newItem": false,
+              "offset": {},
+              "opacity": 1,
+              "options": [
+                "font",
+                "textAlign",
+                "bold",
+                "opacity",
+                "shadow"
+              ],
+              "parentId": 1015,
+              "placeholder": {
+                "type": "doc",
+                "attrs": {
+                  "textType": "main"
+                },
+                "content": [
+                  {
+                    "type": "paragraph",
+                    "content": [
+                      {
+                        "type": "text",
+                        "text": "Карточка 3. Пример описания проверки качества."
+                      }
+                    ]
+                  }
+                ]
+              },
+              "resize": {
+                "sides": "side",
+                "type": "ordinary"
+              },
+              "shadow": {
+                "opacity": 0.2,
+                "type": "none",
+                "value": "unset"
+              },
+              "slideId": 1,
+              "stroke": {
+                "color": "transparent",
+                "width": 0
+              },
+              "textAlign": "left",
+              "textType": "main",
+              "top": 0,
+              "transform": "rotate(0deg)",
+              "type": "text",
+              "value": {
+                "type": "doc",
+                "attrs": {
+                  "textType": "main"
+                },
+                "content": []
+              },
+              "width": 400,
+              "zIndex": 2,
+              "marginData": {
+                "marginBottom": 0,
+                "marginLeft": 0,
+                "marginRight": 0,
+                "marginTop": 0
+              },
+              "layerNumber": 5,
+              "propWidth": 0.2777777777777778,
+              "propHeight": 0.38666666666666666,
+              "propTop": 0,
+              "propLeft": 0.7222222222222222,
+              "referenceId": 1012,
+              "isTemp": true,
+              "isGeneratedLorem": false
+            }
+          ],
+          "width": 1440,
+          "height": 150,
+          "groupId": null,
+          "isEditable": false,
+          "transform": "rotate(0deg)",
+          "angle": 0,
+          "opacity": 1,
+          "shadow": {
+            "type": "none",
+            "opacity": 0.2,
+            "value": "unset"
+          },
+          "stroke": {
+            "color": "accent1",
+            "width": 0,
+            "opacity": 1
+          },
+          "radius": 25,
+          "offset": {},
+          "zIndex": 4,
+          "resize": {
+            "sides": "all",
+            "type": "ordinary"
+          },
+          "options": [],
+          "layerNumber": 1,
+          "smartRepeat": {
+            "version": 1,
+            "source": "linked",
+            "count": 3,
+            "minCount": 1,
+            "maxCount": 5,
+            "layoutMode": "horizontal",
+            "detectedLayoutMode": "horizontal",
+            "crossAxisAlign": "start",
+            "gap": 120,
+            "patternCells": [
+              {
+                "id": 1016,
+                "parentId": null,
+                "slideId": 1,
+                "type": "msoGroup",
+                "shapeType": "msoGroup",
+                "top": 0,
+                "left": 0,
+                "newItem": false,
+                "shape_container": [
+                  {
+                    "angle": 0,
+                    "borderGradient": {
+                      "angle": 180,
+                      "endColor": "",
+                      "isGradient": false,
+                      "startColor": ""
+                    },
+                    "color": "text",
+                    "fontFamily": "Montserrat",
+                    "fontSize": 24,
+                    "fontWeight": "400",
+                    "gradient": {
+                      "angle": 180,
+                      "endColor": "",
+                      "isGradient": false,
+                      "startColor": ""
+                    },
+                    "groupId": null,
+                    "height": 58,
+                    "id": 1010,
+                    "isClickToEdit": false,
+                    "isEditable": true,
+                    "isTextToLorem": "temp_original",
+                    "left": 0,
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "newItem": false,
+                    "offset": {},
+                    "opacity": 1,
+                    "options": [
+                      "font",
+                      "textAlign",
+                      "bold",
+                      "opacity",
+                      "shadow"
+                    ],
+                    "parentId": 1016,
+                    "placeholder": {
+                      "type": "doc",
+                      "attrs": {
+                        "textType": "main"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Карточка 1. Пример описания проверки качества."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "resize": {
+                      "sides": "side",
+                      "type": "ordinary"
+                    },
+                    "shadow": {
+                      "opacity": 0.2,
+                      "type": "none",
+                      "value": "unset"
+                    },
+                    "slideId": 1,
+                    "stroke": {
+                      "color": "transparent",
+                      "width": 0
+                    },
+                    "textAlign": "left",
+                    "textType": "main",
+                    "top": 0,
+                    "transform": "rotate(0deg)",
+                    "type": "text",
+                    "value": {
+                      "type": "doc",
+                      "attrs": {
+                        "textType": "main"
+                      },
+                      "content": []
+                    },
+                    "width": 400,
+                    "zIndex": 4,
+                    "marginData": {
+                      "marginBottom": 0,
+                      "marginLeft": 0,
+                      "marginRight": 0,
+                      "marginTop": 0
+                    },
+                    "layerNumber": 3,
+                    "propWidth": 1,
+                    "propHeight": 1,
+                    "propLeft": 0,
+                    "propTop": 0,
+                    "isTemp": true,
+                    "isGeneratedLorem": false
+                  }
+                ],
+                "width": 400,
+                "height": 58,
+                "groupId": null,
+                "isEditable": false,
+                "transform": "rotate(0deg)",
+                "angle": 0,
+                "opacity": 1,
+                "shadow": {
+                  "type": "none",
+                  "opacity": 0.2,
+                  "value": "unset"
+                },
+                "stroke": {
+                  "color": "accent1",
+                  "width": 0,
+                  "opacity": 1
+                },
+                "radius": 25,
+                "offset": {},
+                "zIndex": 1016,
+                "resize": {
+                  "sides": "all",
+                  "type": "ordinary"
+                },
+                "options": []
+              },
+              {
+                "id": 1017,
+                "parentId": null,
+                "slideId": 1,
+                "type": "msoGroup",
+                "shapeType": "msoGroup",
+                "top": 0,
+                "left": 520,
+                "newItem": false,
+                "shape_container": [
+                  {
+                    "angle": 0,
+                    "borderGradient": {
+                      "angle": 180,
+                      "endColor": "",
+                      "isGradient": false,
+                      "startColor": ""
+                    },
+                    "color": "text",
+                    "fontFamily": "Montserrat",
+                    "fontSize": 24,
+                    "fontWeight": "400",
+                    "gradient": {
+                      "angle": 180,
+                      "endColor": "",
+                      "isGradient": false,
+                      "startColor": ""
+                    },
+                    "groupId": null,
+                    "height": 150,
+                    "id": 1011,
+                    "isClickToEdit": false,
+                    "isEditable": true,
+                    "isTextToLorem": "temp_original",
+                    "left": 0,
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "newItem": false,
+                    "offset": {},
+                    "opacity": 1,
+                    "options": [
+                      "font",
+                      "textAlign",
+                      "bold",
+                      "opacity",
+                      "shadow"
+                    ],
+                    "parentId": 1017,
+                    "placeholder": {
+                      "type": "doc",
+                      "attrs": {
+                        "textType": "main"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Карточка 2. Пример описания проверки качества."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "resize": {
+                      "sides": "side",
+                      "type": "ordinary"
+                    },
+                    "shadow": {
+                      "opacity": 0.2,
+                      "type": "none",
+                      "value": "unset"
+                    },
+                    "slideId": 1,
+                    "stroke": {
+                      "color": "transparent",
+                      "width": 0
+                    },
+                    "textAlign": "left",
+                    "textType": "main",
+                    "top": 0,
+                    "transform": "rotate(0deg)",
+                    "type": "text",
+                    "value": {
+                      "type": "doc",
+                      "attrs": {
+                        "textType": "main"
+                      },
+                      "content": []
+                    },
+                    "width": 400,
+                    "zIndex": 5,
+                    "marginData": {
+                      "marginBottom": 0,
+                      "marginLeft": 0,
+                      "marginRight": 0,
+                      "marginTop": 0
+                    },
+                    "layerNumber": 4,
+                    "propWidth": 1,
+                    "propHeight": 1,
+                    "propLeft": 0,
+                    "propTop": 0,
+                    "isTemp": true,
+                    "isGeneratedLorem": false
+                  }
+                ],
+                "width": 400,
+                "height": 150,
+                "groupId": null,
+                "isEditable": false,
+                "transform": "rotate(0deg)",
+                "angle": 0,
+                "opacity": 1,
+                "shadow": {
+                  "type": "none",
+                  "opacity": 0.2,
+                  "value": "unset"
+                },
+                "stroke": {
+                  "color": "accent1",
+                  "width": 0,
+                  "opacity": 1
+                },
+                "radius": 25,
+                "offset": {},
+                "zIndex": 1017,
+                "resize": {
+                  "sides": "all",
+                  "type": "ordinary"
+                },
+                "options": []
+              },
+              {
+                "id": 1018,
+                "parentId": null,
+                "slideId": 1,
+                "type": "msoGroup",
+                "shapeType": "msoGroup",
+                "top": 0,
+                "left": 1040,
+                "newItem": false,
+                "shape_container": [
+                  {
+                    "angle": 0,
+                    "borderGradient": {
+                      "angle": 180,
+                      "endColor": "",
+                      "isGradient": false,
+                      "startColor": ""
+                    },
+                    "color": "text",
+                    "fontFamily": "Montserrat",
+                    "fontSize": 24,
+                    "fontWeight": "400",
+                    "gradient": {
+                      "angle": 180,
+                      "endColor": "",
+                      "isGradient": false,
+                      "startColor": ""
+                    },
+                    "groupId": null,
+                    "height": 150,
+                    "id": 1012,
+                    "isClickToEdit": false,
+                    "isEditable": true,
+                    "isTextToLorem": "temp_original",
+                    "left": 0,
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "newItem": false,
+                    "offset": {},
+                    "opacity": 1,
+                    "options": [
+                      "font",
+                      "textAlign",
+                      "bold",
+                      "opacity",
+                      "shadow"
+                    ],
+                    "parentId": 1018,
+                    "placeholder": {
+                      "type": "doc",
+                      "attrs": {
+                        "textType": "main"
+                      },
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Карточка 3. Пример описания проверки качества."
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "resize": {
+                      "sides": "side",
+                      "type": "ordinary"
+                    },
+                    "shadow": {
+                      "opacity": 0.2,
+                      "type": "none",
+                      "value": "unset"
+                    },
+                    "slideId": 1,
+                    "stroke": {
+                      "color": "transparent",
+                      "width": 0
+                    },
+                    "textAlign": "left",
+                    "textType": "main",
+                    "top": 0,
+                    "transform": "rotate(0deg)",
+                    "type": "text",
+                    "value": {
+                      "type": "doc",
+                      "attrs": {
+                        "textType": "main"
+                      },
+                      "content": []
+                    },
+                    "width": 400,
+                    "zIndex": 6,
+                    "marginData": {
+                      "marginBottom": 0,
+                      "marginLeft": 0,
+                      "marginRight": 0,
+                      "marginTop": 0
+                    },
+                    "layerNumber": 5,
+                    "propWidth": 1,
+                    "propHeight": 1,
+                    "propLeft": 0,
+                    "propTop": 0,
+                    "isTemp": true,
+                    "isGeneratedLorem": false
+                  }
+                ],
+                "width": 400,
+                "height": 150,
+                "groupId": null,
+                "isEditable": false,
+                "transform": "rotate(0deg)",
+                "angle": 0,
+                "opacity": 1,
+                "shadow": {
+                  "type": "none",
+                  "opacity": 0.2,
+                  "value": "unset"
+                },
+                "stroke": {
+                  "color": "accent1",
+                  "width": 0,
+                  "opacity": 1
+                },
+                "radius": 25,
+                "offset": {},
+                "zIndex": 1018,
+                "resize": {
+                  "sides": "all",
+                  "type": "ordinary"
+                },
+                "options": []
+              }
+            ],
+            "cellBounds": {
+              "width": 400,
+              "height": 150
+            },
+            "fixedBounds": {
+              "width": 1440,
+              "height": 150
+            },
+            "liveCellIds": [
+              [
+                1010
+              ],
+              [
+                1011
+              ],
+              [
+                1012
+              ]
+            ],
+            "liveCellBounds": [
+              {
+                "left": 0,
+                "top": 0,
+                "width": 400,
+                "height": 58
+              },
+              {
+                "left": 520,
+                "top": 0,
+                "width": 400,
+                "height": 150
+              },
+              {
+                "left": 1040,
+                "top": 0,
+                "width": 400,
+                "height": 150
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

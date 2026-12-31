@@ -1,0 +1,39 @@
+{
+  "artifacts": [
+    {
+      "name": "slider-autotests-readme",
+      "path": "./README.md",
+      "description": "Framework-facing описание запуска, структуры, CI и текущего test inventory slider-autotests."
+    },
+    {
+      "name": "slider-autotests-pyproject",
+      "path": "./pyproject.toml",
+      "description": "Техническая конфигурация pytest, зависимостей, markers и testpaths."
+    },
+    {
+      "name": "slider-autotests-impact-mapping",
+      "path": "./impact_mapping.json",
+      "description": "Связь endpoint/domain с test-файлами и risk impact для QA impact analysis."
+    },
+    {
+      "name": "slider-autotests-test-inventory",
+      "path": "./docs/analysis/test_inventory.md",
+      "description": "Автоотчёт pytest inventory: collected nodes, test files, functions и subset counts."
+    },
+    {
+      "name": "slider-autotests-dev-guide",
+      "path": "./docs/dev_guide",
+      "description": "Технические инструкции framework: fixtures, запуск, окружения, tooling и troubleshooting."
+    },
+    {
+      "name": "slider-autotests-ui-docs",
+      "path": "./docs/ui",
+      "description": "Технические UI/Playwright runner notes и framework-facing UI/MCP docs."
+    },
+    {
+      "name": "slider-autotests-ci",
+      "path": "./.gitlab-ci.yml",
+      "description": "GitLab CI gate для collect-only, P0 checks, supply-chain scan и UI MCP smoke."
+    }
+  ]
+}

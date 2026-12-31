@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://slider-ai.local/schemas/targeted-profiles.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "profiles"],
+  "properties": {
+    "version": {"const": 1},
+    "functional_components_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/profile"}
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {"type": "string", "minLength": 1},
+    "positiveSeconds": {"type": "number", "exclusiveMinimum": 0},
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "applicability",
+        "capabilities",
+        "oracles",
+        "cleanup",
+        "time_budgets",
+        "selectors",
+        "functional"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+        },
+        "version": {"type": "integer", "minimum": 1},
+        "applicability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["environments", "not_applicable_capabilities"],
+          "properties": {
+            "environments": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {"$ref": "#/$defs/nonEmptyString"}
+            },
+            "not_applicable_capabilities": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"$ref": "#/$defs/nonEmptyString"}
+            }
+          }
+        },
+        "capabilities": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required", "optional"],
+          "properties": {
+            "required": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {"$ref": "#/$defs/nonEmptyString"}
+            },
+            "optional": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"$ref": "#/$defs/nonEmptyString"}
+            }
+          }
+        },
+        "oracles": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required"],
+          "properties": {
+            "required": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {"$ref": "#/$defs/nonEmptyString"}
+            }
+          }
+        },
+        "functional": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["requirements", "components", "risks"],
+          "properties": {
+            "requirements": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^REQ-[A-Z0-9]+(?:-[A-Z0-9]+)+$"
+              }
+            },
+            "components": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {"$ref": "#/$defs/nonEmptyString"}
+            },
+            "risks": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {"enum": ["p0", "p1", "p2", "p3", "p4"]}
+            }
+          }
+        },
+        "cleanup": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required", "owner", "idempotent", "continuation"],
+          "properties": {
+            "required": {"type": "boolean"},
+            "owner": {"$ref": "#/$defs/nonEmptyString"},
+            "idempotent": {"type": "boolean"},
+            "continuation": {"enum": ["block_mutating", "not_required"]}
+          }
+        },
+        "time_budgets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["readiness_seconds", "micro_oracle_seconds", "cleanup_seconds"],
+          "properties": {
+            "readiness_seconds": {"$ref": "#/$defs/positiveSeconds"},
+            "micro_oracle_seconds": {"$ref": "#/$defs/positiveSeconds"},
+            "cleanup_seconds": {"$ref": "#/$defs/positiveSeconds"}
+          }
+        },
+        "selectors": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/nonEmptyString"}
+        }
+      }
+    }
+  }
+}

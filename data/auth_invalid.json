@@ -1,0 +1,22 @@
+[
+  {
+    "email": "",
+    "password": "123456",
+    "expected_error": "Неверный email или пароль"
+  },
+  {
+    "email": "dev@dev.com",
+    "password": "",
+    "expected_error": "Неверный email или пароль"
+  },
+  {
+    "email": "fake@example.com",
+    "password": "wrong",
+    "expected_error": "Неверный email или пароль"
+  },
+  {
+    "email": "dev@dev.com",
+    "password": "wrongpass",
+    "expected_error": "Неверный email или пароль"
+  }
+]

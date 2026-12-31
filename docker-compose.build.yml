@@ -1,0 +1,16 @@
+services:
+  build:
+    build:
+      context: .
+      dockerfile: Dockerfile.build
+      args:
+        - COMMIT_HASH=${COMMIT_HASH:-unknown}
+        - BUILD_OUT_DIR=${BUILD_OUT_DIR}
+    env_file:
+      - .env.local
+    environment:
+      - VITE_OUT_DIR=/app/dist
+      - BUILD_OUT_DIR=${BUILD_OUT_DIR}
+      - CLEAN_OUTPUT=false
+    volumes:
+      - "${BUILD_OUT_DIR}:/app/dist"

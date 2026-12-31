@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv
+.venv/
+venv/
+/slider_autotests.egg-info/
+
+# Pytest / Allure
+.pytest_cache/
+allure-results/
+allure-report/
+reports/
+
+# Playwright (UI tests)
+playwright-report/
+test-results/
+videos/
+tests/ui/screenshots/
+/tests/ui/.runtime-probes/
+
+# IDE
+.idea/
+
+# OS
+.DS_Store
+
+# Environment and secrets
+.env
+/data/*.env
+/data/auth_valid.json
+**/*.secret
+**/secrets.json
+
+# Logs and temporary files
+*.log
+# Временные файлы блокировки открытых тестовых презентаций PowerPoint
+~$*.pptx
+.chrome-temp/
+.o11y/
+.worktrees/
+worktrees/
+
+# Data cache
+/data/pptx_test_files/
+/data/template_json_cache/
+
+# Local QA reports (local-only artifacts)
+/.reports/
+
+# k6 performance reports
+!performance/reports/
+performance/reports/*
+!performance/reports/.gitkeep
+
+# Local tool configs
+.mcp.json
+.last-commits.json
+.snapshot-baseline.json
+/node_modules/
+/package.json
+/package-lock.json
+
+# Гейт качества кода: внешние инструменты и их метрики
+.quality-tools/
+.metrics/
+target/
+.coverage
+.coverage.*
+htmlcov/

@@ -1,0 +1,85 @@
+{
+  "meta": {
+    "version": "1.0",
+    "owner_write": "ui-test-author",
+    "owner_run": "ui-tester",
+    "base_url_env": "BASE_URL",
+    "default_timeout_ms": 10000
+  },
+  "thresholds": {
+    "max_console_errors": 0,
+    "max_network_5xx": 0,
+    "lcp_ms": 2500,
+    "cls": 0.1,
+    "inp_ms": 200
+  },
+  "cases": [
+    {
+      "id": "public_landing_runtime",
+      "priority": "P1",
+      "path": "/",
+      "goal": "Публичный landing olddev рендерится через CDP без критичных console errors и network 5xx",
+      "steps": [
+        "navigate_page",
+        "wait_for(hero_heading_or_cta)",
+        "take_snapshot",
+        "list_console_messages",
+        "list_network_requests"
+      ],
+      "checks": [
+        "document_status == 200",
+        "hero_heading_visible == true",
+        "console_errors == 0",
+        "network_5xx == 0"
+      ]
+    },
+    {
+      "id": "auth_login",
+      "priority": "P0",
+      "path": "/auth/login",
+      "goal": "Пользователь успешно логинится и переходит в dashboard",
+      "steps": [
+        "navigate_page",
+        "take_snapshot",
+        "fill_form(email,password)",
+        "click(login_button)",
+        "wait_for(dashboard)"
+      ],
+      "checks": [
+        "console_errors == 0",
+        "network_5xx == 0"
+      ]
+    },
+    {
+      "id": "dashboard_load",
+      "priority": "P0",
+      "path": "/dashboard",
+      "goal": "Дашборд загружается без ошибок консоли/сети",
+      "steps": [
+        "navigate_page",
+        "take_snapshot",
+        "wait_for(presentation_list)"
+      ],
+      "checks": [
+        "console_errors == 0",
+        "network_5xx == 0"
+      ]
+    },
+    {
+      "id": "editor_open_first_presentation",
+      "priority": "P1",
+      "path": "/dashboard",
+      "goal": "Открытие первой презентации в редакторе",
+      "steps": [
+        "navigate_page",
+        "take_snapshot",
+        "click(first_presentation)",
+        "wait_for(editor_canvas)"
+      ],
+      "checks": [
+        "console_errors == 0",
+        "network_5xx == 0"
+      ]
+    }
+  ]
+}

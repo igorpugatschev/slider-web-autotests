@@ -1,0 +1,61 @@
+version: 1
+# Реестр AI-возможностей Slider AI, для которых оценивается качество ответа.
+# endpoint — продуктовый маршрут, который использует Editor/Dashboard.
+# prompt — hash-encoded промпт из libs/prompts/hash_prompt.py (flask-slider-webeditor).
+# blocking: true  — детерминированные инварианты участвуют в релизном решении.
+# blocking: false — оценка только накапливается в scorecard (advisory).
+capabilities:
+  - id: text_generation
+    title: Генерация текста по запросу
+    endpoint: /ai/v4/gigachat
+    owner: Editor
+    blocking: true
+    invariants:
+      - non_empty
+      - language
+      - word_limit
+      - no_prompt_echo
+    rubric: text_generation
+
+  - id: rewrite
+    title: Рерайт текста
+    endpoint: /ai/v4/gigachat
+    owner: Editor
+    blocking: true
+    invariants:
+      - non_empty
+      - language
+      - not_identical
+      - length_ratio
+    rubric: rewrite
+
+  - id: shorten
+    title: Сокращение текста на 50-70%
+    endpoint: /ai/v4/gigachat
+    owner: Editor
+    blocking: true
+    invariants:
+      - non_empty
+      - language
+      - compression_ratio
+      - entities_preserved
+    rubric: shorten
+
+  - id: translation
+    title: Перевод текста
+    endpoint: /ai/v4/gigachat
+    owner: Editor
+    blocking: true
+    invariants:
+      - non_empty
+      - target_language
+    rubric: translation
+
+  - id: websearch_answer
+    title: Ответ веб-поиска (web_search_yandex)
+    endpoint: /websearch/api/v2/responses_api
+    owner: web_search_yandex
+    blocking: false
+    invariants:
+      - non_empty
+    rubric: null

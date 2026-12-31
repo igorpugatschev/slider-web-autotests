@@ -1,0 +1,656 @@
+@startmindmap
+<style>
+mindmapDiagram {
+  .center { BackgroundColor #4A90D9; FontColor white; FontStyle bold; FontSize 16 }
+  .auth { BackgroundColor #FFE0B2 }
+  .dashboard { BackgroundColor #C8E6C9 }
+  .editor { BackgroundColor #BBDEFB }
+  .templates { BackgroundColor #F8BBD0 }
+  .team { BackgroundColor #D1C4E9 }
+  .settings { BackgroundColor #FFF9C4 }
+  .ai { BackgroundColor #FFCDD2 }
+  .payment { BackgroundColor #B2EBF2 }
+  .landing { BackgroundColor #E0F2F1 }
+  .search { BackgroundColor #F3E5F5 }
+  .covered { FontColor #2E7D32; FontStyle bold }
+  .uncovered { FontColor #C62828 }
+}
+</style>
+
+* Slider AI Platform 🧪 <<center>>
+*:**Покрытие per-node (baseline 2026-05-12, source-audit 2026-05-21)**
+Всего листьев: 387 | Покрыто: 255 (65.9%) | Не покрыто: 132 (34.1%)
+Тестов: 1336 collected; coverage script: 72 tracked files / 160 endpoints
+Источники: /tmp/pytest_full_collection.txt, /tmp/test_endpoint_map.txt
+Топ-3 дыры: Редактор (22%), Лендинг (24%), Корпоративные/Публичный просмотр (0%);
+
+** Авторизация и аккаунт <<auth>>
+***:**Покрытие: 28/34 (82%) <<P0>>**
+✅ tests/test_auth.py (3), test_auth_extended.py (9)
+✅ tests/test_auth_refresh.py (1), test_auth_verify_logout.py (9)
+✅ tests/test_stage_actualization_flow.py (5)
+✅ tests/test_user.py (1), test_user_extended.py (8)
+✅ tests/ui/test_auth_flow.py (2)
+❌ Не покрыто (6): капча регистрации, OAuth (Google/Yandex/VK login),
+восстановление пароля (3 шага), сброс пароля;
+*** Регистрация
+**** Email + пароль <<covered>> ::TC-AUTH-015::
+**** Через Google <<covered>> ::TC-AUTH-015::
+**** Через Yandex <<covered>> ::TC-AUTH-015::
+**** Через VK <<covered>> ::TC-AUTH-015::
+**** Капча при регистрации <<uncovered>> ::— нет TC —::
+*** Вход
+**** Email + пароль <<covered>> ::TC-AUTH-001::
+**** Через соцсети (Google/Yandex/VK) <<uncovered>> ::— нет TC —::
+**** Запомнить сессию (JWT-токен) <<covered>> ::TC-AUTH-012::
+*** Восстановление пароля
+**** Запрос по email <<uncovered>> ::— нет TC —::
+**** Код подтверждения <<uncovered>> ::— нет TC —::
+**** Установка нового пароля <<uncovered>> ::— нет TC —::
+*** Профиль пользователя
+**** Имя и email <<covered>> ::TC-USER-001, TC-USER-003::
+**** Аватар (загрузка файла) <<covered>> ::TC-USER-007::
+**** Баланс AI-токенов <<covered>> ::TC-USER-001::
+**** Тип лицензии (Free/Pro/Business) <<covered>> ::TC-USER-001::
+**** Дата окончания подписки <<covered>> ::TC-USER-001::
+**** Привязанные карты <<covered>> ::TC-USER-001::
+*** Безопасность
+**** Сброс пароля <<uncovered>> ::— нет TC —::
+**** Удаление аккаунта <<covered>> ::TC-USER-008::
+**** Выход из аккаунта <<covered>> ::TC-AUTH-013::
+*** Негативные сценарии входа
+**** Неверный пароль <<covered>> ::TC-AUTH-002::
+**** Несуществующий email <<covered>> ::TC-AUTH-003::
+**** Невалидный формат email <<covered>> ::TC-AUTH-004::
+**** Пустой пароль <<covered>> ::TC-AUTH-005::
+**** Без поля password <<covered>> ::TC-AUTH-006::
+**** Без поля email <<covered>> ::TC-AUTH-007::
+**** Пустое тело запроса <<covered>> ::TC-AUTH-008::
+*** Refresh Token
+**** Успешное обновление <<covered>> ::TC-AUTH-009::
+**** Невалидный токен <<covered>> ::TC-AUTH-010::
+**** Истекший токен <<covered>> ::TC-AUTH-011::
+*** JWT проверка
+**** Валидный токен <<covered>> ::TC-AUTH-012::
+**** Без заголовка Authorization <<covered>> ::TC-AUTH-013::
+**** Повреждённый токен <<covered>> ::TC-AUTH-014::
+**** Legacy verify endpoint `/api/v1/auth` возвращает 404 (stage-контракт) <<covered>> ::TC-STAGE-005::
+*** Регистрация дубликат email <<covered>> ::TC-AUTH-016::
+
+** Дашборд — Управление <<dashboard>>
+***:**Покрытие: 26/30 (87%) <<P0>>**
+✅ tests/test_dashboard.py (9), test_dashboard_extended.py (7)
+✅ tests/test_analytics.py (4), test_notifications.py (4)
+✅ tests/test_characterization.py (частично), test_create_presentation.py (1)
+✅ tests/test_delete_presentation.py (1), test_rename_presentation.py (1)
+✅ tests/test_presentation_duplicate.py (8), test_presentation_export.py (11)
+❌ Не покрыто (4): создание с ИИ из промпта, длительность/размеры экрана
+в детальной аналитике, просмотр ответов поддержки;
+*** Мои презентации
+**** Список (бесконечная прокрутка, по 12) <<covered>> ::TC-DASH-001::
+**** Карточка: обложка, название, дата, просмотры <<covered>> ::TC-DASH-001::
+**** Переименование (inline) <<covered>> ::TC-DASH-009, TC-DASH-010, TC-DASH-011::
+**** Предпросмотр (публичная ссылка /s/[id]) <<covered>> ::TC-DASH-023::
+**** Дублирование (копия с суффиксом) <<covered>> ::TC-DASH-015, TC-DASH-016::
+**** Удаление → в корзину (30 дней) <<covered>> ::TC-DASH-021::
+*** Создание презентации
+**** Выбрать шаблон (каталог анимированных) <<covered>> ::TC-DASH-006, TC-DASH-007, TC-DASH-008::
+**** Создать с ИИ (промпт → генерация → выбор шаблона) <<uncovered>> ::— нет TC —::
+**** Импорт PPTX (до 60 МБ, до 200 слайдов) <<covered>> ::TC-PPTX-001::
+*** Корзина
+**** Удалённые презентации <<covered>> ::TC-DASH-003::
+**** Восстановление <<covered>> ::TC-DASH-022::
+**** Предпросмотр <<covered>> ::TC-DASH-023::
+**** Автоочистка через 30 дней <<covered>> ::TC-CRON-001 (cron/delete)::
+*** Аналитика презентации
+**** Общее количество просмотров <<covered>> ::TC-ANLYT-001::
+**** Среднее время просмотра <<covered>> ::TC-ANLYT-002::
+**** График просмотров (7 дней) <<covered>> ::TC-ANLYT-003::
+**** Таблица по слайдам <<covered>> ::TC-ANLYT-004::
+**** Детальная аналитика слайда
+***** Путь пользователя <<covered>> ::TC-ANLYT-005::
+***** Процент просмотренных <<covered>> ::TC-ANLYT-006::
+***** Длительность <<uncovered>> ::— нет TC —::
+***** Размеры экрана <<uncovered>> ::— нет TC —::
+*** Уведомления
+**** Непрочитанные (счётчик) <<covered>> ::TC-NOTIF-001::
+**** Прочитанные <<covered>> ::TC-NOTIF-002::
+**** Типы: система, команда, поддержка <<covered>> ::TC-NOTIF-003, TC-NOTIF-004::
+*** Поддержка
+**** Отправить обращение <<covered>> ::TC-DASH-026::
+**** Просмотр ответов <<uncovered>> ::— нет TC —::
+*** Пагинация
+**** Вторая страница <<covered>> ::TC-DASH-004::
+**** Лимит 1 запись <<covered>> ::TC-DASH-005::
+*** Командные презентации <<covered>> ::TC-DASH-002::
+*** Доступ без авторизации <<covered>> ::TC-DASH-025::
+*** Превью несуществующей презентации <<covered>> ::TC-DASH-024::
+
+** Шаблоны <<templates>>
+***:**Покрытие: 9/19 (47%) <<P1>>**
+✅ tests/test_templates.py (6), test_templates_extended.py (6)
+❌ Не покрыто (10): поиск, фильтр по категориям, миниатюры v3,
+редактирование своего шаблона в редакторе, отправка команде,
+шаблоны по категориям, транскрипция, авторы шаблонов (3 листа);
+*** Каталог шаблонов Slider
+**** Пагинация <<covered>> ::TC-TMPL-008::
+**** Поиск <<uncovered>> ::— нет TC —::
+**** Фильтр по категориям <<uncovered>> ::— нет TC —::
+**** Обложка + превью <<covered>> ::TC-TMPL-001::
+**** Миниатюры слайдов (v3) <<uncovered>> ::— нет TC —::
+*** Мои шаблоны
+**** Созданные пользователем <<covered>> ::TC-TMPL-004::
+**** Переименование <<covered>> ::TC-TMPL-005::
+**** Редактирование (открыть в редакторе) <<uncovered>> ::— нет TC —::
+**** Отправка команде <<uncovered>> ::— нет TC —::
+**** Удаление <<covered>> ::TC-TMPL-006::
+*** Публичный каталог
+**** Страница /templates <<covered>> ::TC-TMPL-001::
+**** Шаблоны по категориям <<uncovered>> ::— нет TC —::
+**** Страница конкретного шаблона <<covered>> ::TC-TMPL-002::
+**** Транскрипция презентации <<uncovered>> ::— нет TC —::
+*** Авторы шаблонов
+**** Профиль автора <<uncovered>> ::— нет TC —::
+**** Список шаблонов автора <<uncovered>> ::— нет TC —::
+**** Соцсети автора <<uncovered>> ::— нет TC —::
+*** Несуществующий шаблон <<covered>> ::TC-TMPL-003::
+*** Шаблоны без авторизации <<covered>> ::TC-TMPL-007::
+
+** Редактор презентаций <<editor>>
+***:**Покрытие: 33/72 (46%) <<P0 — частично закрыто, остаются gaps strict read-back>>**
+✅ tests/ui/test_editor_smoke.py (3), test_bug004_crosstab.py (3)
+✅ tests/ui/test_editor_singletab.py (3), test_html_table_paste.py (1)
+✅ tests/ui/test_editor_content_creation.py (6), test_editor_stable_contracts.py (11)
+✅ tests/ui/test_ai_contracts.py (9), test_editor_dashboard_ai_layer.py (2 реальных AI smoke)
+✅ tests/test_slide_management.py (11), test_presentation_export.py (11)
+✅ tests/test_presentation_versions.py (14), test_presentation_sharing.py (11)
+⚠️ BUG-004 safe save/load и strict links/settings — AUTO-097/AUTO-099 gaps
+❌ ОСТАЁТСЯ (P0, strict gaps): read-back созданных элементов, drag/resize/rotate,
+визуальный oracle для save/autosave/export, positive-сценарии видео/3D, часть canvas operations
+частично покрыто: структура, базовое создание text/media/shape/table/chart,
+CSS/XPath/testid контракты, AI меню и transport smoke.
+❌ ЗАБЛОКИРОВАНО/ЧАСТИЧНО (39 листьев): структура (partial), текстовые элементы,
+изображения (partial), фигуры (partial), таблицы (partial), диаграммы (partial), видео (3),
+3D-модели (3), группировка (3), связи Chain (3), операции с элементами (5),
+навигация по холсту (4), горячие клавиши (3), ZIP-экспорт, режим
+read-only, оффлайн-режим
+Причина: часть UI всё ещё без стабильных item-level локаторов/read-back oracle
+(см. Frontend_Locators_Audit_2026-04-25.md и QA gaps 2026-06-11);
+*** Структура
+**** Левая панель: список слайдов (drag-and-drop) <<uncovered>> ::TC-EDIT-001::
+**** Центр: холст 1920×1080 <<uncovered>> ::TC-EDIT-002::
+**** Правая панель: контекстное меню <<uncovered>> ::TC-EDIT-003::
+**** Верх: Header с инструментами <<covered>> ::tests/ui/test_editor_stable_contracts.py::
+*** Слайды
+**** Добавить (из шаблона) <<covered>> ::TC-SLD-001, TC-SLD-002::
+**** Удалить <<covered>> ::TC-SLD-004::
+**** Дублировать <<covered>> ::TC-SLD-005::
+**** Переместить (drag-and-drop) <<covered>> ::TC-SLD-006::
+**** Сменить макет <<uncovered>> ::— нет TC —::
+**** Морфинг-переходы <<uncovered>> ::— нет TC —::
+**** Переименование <<covered>> ::TC-DASH-012::
+*** Текстовые элементы
+**** Заголовок <<covered>> ::tests/ui/test_editor_content_creation.py (smoke создания)::
+**** Основной текст <<covered>> ::tests/ui/test_editor_content_creation.py (smoke создания)::
+**** Маркированный список <<uncovered>> ::TC-EDIT-005::
+**** Нумерованный список <<uncovered>> ::TC-EDIT-005::
+**** Inline-редактирование (двойной клик) <<uncovered>> ::TC-EDIT-006::
+*** Изображения
+**** Загрузка с компьютера <<covered>> ::tests/ui/test_editor_content_creation.py::test_editor_uploads_local_image_without_crash::
+**** Библиотека изображений <<uncovered>> ::— нет TC —::
+**** Unsplash (стоковые) <<uncovered>> ::— нет TC —::
+**** AI-генерация (Stable Diffusion) <<covered>> ::TC-AI-005::
+**** Giphy стикеры <<uncovered>> ::— нет TC —::
+**** Flaticon иконки <<uncovered>> ::— нет TC —::
+**** Замена изображения <<partial>> ::ручная проверка::
+**** Обрезка (crop) <<partial>> ::ручная проверка::
+**** Масштабирование <<uncovered>> ::— нет TC —::
+**** Прозрачность <<covered>> ::TC-EDIT-020::
+**** Тень <<covered>> ::TC-EDIT-021::
+**** Радиус углов <<covered>> ::TC-EDITOR-VIDEO-RADIUS-CONTROLS-001 / tests/ui/test_editor_video_radius.py::
+**** Заливка фигуры изображением (fill) <<partial>> ::ручная проверка::
+**** Переключение fill↔crop сохраняет размеры <<partial>> ::ручная проверка::
+*** Фигуры (19 видов)
+**** Квадрат, круг, треугольник, ромб <<covered>> ::tests/ui/test_editor_content_creation.py + стабильные контракты::
+**** Стрелка, линия <<covered>> ::tests/ui/test_editor_stable_contracts.py (контракты shape/3D/menu)::
+**** Рисование произвольных кривых <<uncovered>> ::— нет TC —::
+**** Рисование линий и стрелок <<uncovered>> ::— нет TC —::
+**** Цвет фона / градиент <<covered>> ::TC-EDIT-019 (multi-action undo для shapeColor)::
+**** Граница (цвет, ширина, прозрачность, градиент) <<covered>> ::TC-EDIT-022 (stroke width/color/mode)::
+**** Тень (soft, regular, retro, none) <<covered>> ::TC-EDIT-021 (shadow type/value/opacity)::
+**** Текст внутри фигур <<uncovered>> ::— нет TC —::
+**** ✅ Редактирование узлов векторов <<covered>> ::stage 1e1cc464::
+*** Таблицы
+**** Создание (выбор rowCount × columnCount) <<covered>> ::tests/ui/test_editor_content_creation.py::test_editor_creates_table_without_crash::
+**** Inline-редактирование ячеек <<uncovered>> ::TC-EDIT-009::
+**** Объединение ячеек (colSpan, rowSpan) <<uncovered>> ::— нет TC —::
+**** AI-заполнение (SheetsGPT) <<covered>> ::TC-AI-006::
+*** Диаграммы (20 типов)
+**** Столбчатая, линейная, круговая <<covered>> ::tests/ui/test_editor_content_creation.py::test_editor_creates_chart_without_crash::
+**** AI-заполнение (GigaChat) <<covered>> ::TC-AI-007::
+**** Скруглённые углы <<uncovered>> ::— нет TC —::
+**** Градиентный стиль <<uncovered>> ::— нет TC —::
+**** Подписи данных <<uncovered>> ::— нет TC —::
+*** Видео
+**** YouTube, RuTube, Vimeo <<uncovered>> ::— нет TC —::
+**** Локальные файлы (.mp4, .webm, .mov — до 50 МБ) <<uncovered>> ::— нет TC —::
+**** Loop, autoplay <<uncovered>> ::— нет TC —::
+*** 3D-модели
+**** Sketchfab <<uncovered>> ::— нет TC —::
+**** Three.js рендеринг <<uncovered>> ::— нет TC —::
+**** Настраиваемая камера <<uncovered>> ::— нет TC —::
+*** Группировка элементов
+**** Сгруппировать <<uncovered>> ::TC-EDIT-011::
+**** Разгруппировать <<uncovered>> ::TC-EDIT-011::
+**** Вложенные группы <<uncovered>> ::— нет TC —::
+*** Связи элементов (Chain)
+**** Родитель-потомок <<uncovered>> ::— нет TC —::
+**** Визуализация связей <<uncovered>> ::— нет TC —::
+**** Режим редактирования <<uncovered>> ::— нет TC —::
+*** Операции с элементами
+**** Перемещение (drag / стрелки / AI) <<uncovered>> ::TC-EDIT-012::
+**** Изменение размера (handles) <<uncovered>> ::— нет TC —::
+**** Поворот (угол) <<uncovered>> ::— нет TC —::
+**** Промежуточные слои (вверх, вниз, наверх, вниз) <<uncovered>> ::— нет TC —::
+**** Прозрачность (0..1) <<covered>> ::TC-EDIT-020 (multi-action opacity)::
+**** Удаление <<uncovered>> ::TC-EDIT-012::
+**** Multi-action изменения (color/opacity/shadow/stroke) <<covered>> ::TC-EDIT-019..023::
+*** Навигация по холсту
+**** Масштабирование (колёсико мыши) <<uncovered>> ::— нет TC —::
+**** Панорамирование (Space + drag) <<uncovered>> ::— нет TC —::
+**** Умные направляющие <<uncovered>> ::— нет TC —::
+**** Выделение области (несколько элементов) <<uncovered>> ::— нет TC —::
+*** Горячие клавиши
+**** Undo / Redo (Ctrl+Z / Ctrl+Y) <<covered>> ::TC-EDIT-019..023 (multi-action undo), TC-EDIT-009::
+**** Copy / Paste (Ctrl+C / Ctrl+V) <<covered>> ::tests/ui/test_editor_singletab.py, test_html_table_paste.py, test_bug004_crosstab.py::
+**** Удаление (Delete) <<uncovered>> ::TC-EDIT-013::
+**** Стрелки — перемещение элементов <<uncovered>> ::TC-EDIT-013::
+*** Экспорт из редактора
+**** Ссылка для просмотра <<covered>> ::TC-SHR-001::
+**** PDF (Pro) <<covered>> ::TC-EXP-002::
+**** PPTX (Pro) <<covered>> ::TC-EXP-001::
+**** PNG (Pro) <<covered>> ::TC-EXP-003::
+**** ZIP <<uncovered>> ::— нет TC —::
+*** Сохранение через REST API <<covered>> ::TC-DASH-012::
+*** Режим только для чтения <<uncovered>> ::— нет TC —::
+*** Оффлайн-режим <<uncovered>> ::— нет TC —::
+
+** AI-ассистент <<ai>>
+***:**Покрытие: 25/31 (81%) <<P1; transport smoke автоматизирован, quality-eval ожидает реализации>>**
+✅ tests/test_ai_basic.py (6), test_ai_new_api.py (8)
+✅ tests/test_gigachat_ai.py (9), test_llm_api.py (5)
+✅ tests/test_critical14_audit.py (14), test_auth_token_contracts.py (3), test_ai_endpoint_contracts.py (5)
+✅ tests/ui/test_ai_contracts.py (9), test_editor_dashboard_ai_layer.py (2 реальных AI smoke)
+✅ tests/test_ai_prompt_decode_contract.py (2)
+❌ Не покрыто (6): перетаскиваемый микрофон, ~80 системных промптов,
+баланс токенов в Header, пополнение пакетов, расход при AI-действиях,
+evaluator/rubric для семантического качества;
+*** Голосовое управление
+**** Распознавание речи (ru-RU) <<covered>> ::TC-AI-001::
+**** Запись аудио-команд <<covered>> ::TC-AI-002::
+**** Перетаскиваемый микрофон <<uncovered>> ::— нет TC —::
+*** Текстовые AI-команды
+**** Управление элементами <<covered>> ::TC-AI-003::
+**** Создание элементов <<covered>> ::TC-AI-004::
+**** Управление слайдами <<covered>> ::TC-AI-004::
+*** Генерация контента
+**** Изображения (Stable Diffusion) <<covered>> ::TC-AI-005::
+**** Текст (Llama) <<covered>> ::TC-AI-008::
+**** Данные диаграмм (GigaChat) <<covered>> ::TC-AI-007::
+**** Таблицы (SheetsGPT) <<covered>> ::TC-AI-006::
+*** AI-действия с элементами
+**** Добавить фигуру/изображение/текст/таблицу/диаграмму <<covered>> ::TC-AI-004::
+**** Удалить выбранный элемент <<covered>> ::TC-AI-003::
+**** Переместить элемент (координаты) <<covered>> ::TC-AI-003::
+**** Обновить стиль (цвет, шрифт, тень, градиент) <<covered>> ::TC-AI-003::
+**** Обновить данные (текст, таблица, диаграмма) <<covered>> ::TC-AI-003::
+*** AI-действия со слайдами
+**** Добавить слайд <<covered>> ::TC-AI-004::
+**** Сгенерировать слайд из промпта <<covered>> ::TC-AI-004::
+**** Заполнить текущий слайд AI-контентом <<covered>> ::TC-AI-004::
+**** Сгенерировать презентацию целиком <<covered>> ::TC-AI-009::
+**** Переместить слайд <<covered>> ::TC-AI-004::
+**** Удалить слайд <<covered>> ::TC-AI-004::
+*** AI-перевод содержимого <<covered>> ::TC-AI-010::
+*** AI-преобразование презентации <<covered>> ::TC-AI-011::
+*** Веб-поиск (Yandex GPT)
+**** Поиск с актуальными данными <<covered>> ::TC-AI-012::
+**** Ответы на вопросы <<covered>> ::TC-AI-012::
+**** Системные промпты для презентаций (~80 шаблонов) <<uncovered>> ::— нет TC —::
+*** Баланс токенов
+**** Отображение в Header <<uncovered>> ::— нет TC —::
+**** Пополнение (пакеты: 200/500/1000) <<uncovered>> ::— нет TC —::
+**** Расход при AI-действиях <<uncovered>> ::— нет TC —::
+
+** Командная работа <<team>>
+***:**Покрытие: 12/16 (75%) <<P1>>**
+✅ tests/test_team.py (10), test_team_pptx_health_new.py (16)
+❌ Не покрыто (4): просмотр профиля участника, отправка шаблона команде,
+массовое вступление (ADMIN), приглашение существующего участника;
+*** Моя команда
+**** Вкладка «Участники» <<covered>> ::TC-TEAM-001::
+**** Текущий пользователь <<covered>> ::TC-TEAM-001::
+**** Активные участники (REDACTOR) <<covered>> ::TC-TEAM-001::
+**** Администраторы (ADMIN) <<covered>> ::TC-TEAM-001::
+**** Ожидающие подтверждения (PENDING) <<covered>> ::TC-TEAM-001::
+**** Пагинация (8 на страницу) <<covered>> ::TC-TEAM-001::
+**** Роли: ADMIN, REDACTOR, PENDING <<covered>> ::TC-TEAM-001::
+*** Управление командой
+**** Пригласить участника (по email) <<covered>> ::TC-TEAM-002::
+**** Удалить участника <<covered>> ::TC-TEAM-005::
+**** Просмотр профиля участника <<uncovered>> ::— нет TC —::
+**** Презентации участника <<covered>> ::TC-TEAM-006::
+**** Шаблоны участника <<covered>> ::TC-TEAM-007::
+*** Командные ресурсы
+**** Командные презентации <<covered>> ::TC-DASH-002::
+**** Командные шаблоны <<covered>> ::TC-TMPL-004::
+**** Отправка презентации команде <<covered>> ::TC-TEAM-008::
+**** Отправка шаблона команде <<uncovered>> ::— нет TC —::
+*** Приглашения
+**** По токену (/team/sign_in_team) <<covered>> ::TC-TEAM-004::
+**** Массовое вступление (ADMIN) <<uncovered>> ::— нет TC —::
+*** Негативные сценарии
+**** Приглашение с невалидным email <<covered>> ::TC-TEAM-003::
+**** Самоприглашение <<covered>> ::TC-TEAM-004::
+**** Приглашение существующего участника <<uncovered>> ::— нет TC —::
+
+** Настройки аккаунта <<settings>>
+***:**Покрытие: 24/27 (89%) <<P2>>**
+✅ tests/test_user.py (1), test_user_extended.py (8)
+✅ tests/test_fonts.py (8), test_recent_fonts.py (9)
+✅ tests/test_payments_basic.py (6), test_payments_extended.py (9)
+❌ Не покрыто (3): повышение лицензии, отмена подписки (4 шага),
+объём хранилища (использовано/доступно);
+*** Профиль
+**** Имя <<covered>> ::TC-USER-003::
+**** Email <<covered>> ::TC-USER-006::
+**** Аватар <<covered>> ::TC-USER-007::
+*** Лицензия
+**** Текущий тариф (Free/Pro/Business) <<covered>> ::TC-USER-001::
+**** Срок действия <<covered>> ::TC-USER-001::
+**** Дата следующего списания <<covered>> ::TC-USER-001::
+**** Повысить лицензию <<uncovered>> ::— нет TC —::
+**** Отменить подписку (4 шага) <<uncovered>> ::— нет TC —::
+*** Промокод
+**** Ввод и активация <<covered>> ::TC-PAY-007::
+*** Карты
+**** Привязанные карты (маскирование) <<covered>> ::TC-PAY-006::
+**** Добавление новой карты <<covered>> ::TC-PAY-006::
+*** Токены
+**** Баланс текущий <<covered>> ::TC-USER-001::
+**** Покупка пакетов (200/500/1000) <<covered>> ::TC-PAY-008::
+*** Объём хранилища
+**** Использовано / доступно <<uncovered>> ::— нет TC —::
+*** Шрифты
+**** Глобальные шрифты <<covered>> ::TC-FONT-001::
+**** Пользовательские шрифты (.ttf/.woff/.woff2/.otf) <<covered>> ::TC-FONT-002::
+**** Загрузка нового шрифта <<covered>> ::TC-FONT-003::
+**** Привязка к аккаунту <<covered>> ::TC-FONT-005::
+**** Открепление шрифта <<covered>> ::TC-FONT-006::
+**** Шрифт по умолчанию для презентации <<covered>> ::TC-FONT-007::
+**** XSS в названии шрифта <<covered>> ::TC-FONT-008::
+**** Файл шрифта без авторизации <<covered>> ::TC-FONT-009::
+**** Несуществующий шрифт <<covered>> ::TC-FONT-010::
+**** Недавно использованные (recentlyUsedFontFamilies) <<covered>> ::TC-FONT-011..015::
+***** Пустой список при первом использовании <<covered>> ::TC-FONT-011::
+***** LIFO порядок (последний → первый) <<covered>> ::TC-FONT-012::
+***** Максимум 3 в списке <<covered>> ::TC-FONT-013::
+***** Перемещение на 1 позицию при повторе <<covered>> ::TC-FONT-014::
+***** Сохранение между сессиями через present JSON <<covered>> ::TC-FONT-015::
+
+** Тарифы и оплата <<payment>>
+***:**Покрытие: 8/17 (47%) <<P1>>**
+✅ tests/test_payments_basic.py (6), test_payments_extended.py (9)
+✅ tests/test_history_api.py (9, частично — история платежей)
+❌ Не покрыто (9): тариф Corporation, сравнение лимитов (5 листьев),
+согласие с офертой, IPN-уведомления Tinkoff;
+*** Тарифные планы
+**** Free — бесплатно <<covered>> ::TC-PAY-001::
+**** Pro — 399₽/мес <<covered>> ::TC-PAY-002::
+**** Business — 1195₽/мес <<covered>> ::TC-PAY-003::
+**** Corporation — индивидуально <<uncovered>> ::— нет TC —::
+*** Сравнение тарифов
+**** Лимиты презентаций <<uncovered>> ::— нет TC —::
+**** Лимиты шаблонов <<uncovered>> ::— нет TC —::
+**** Лимиты PDF <<uncovered>> ::— нет TC —::
+**** AI-токены <<uncovered>> ::— нет TC —::
+**** Командные функции <<uncovered>> ::— нет TC —::
+*** Оплата
+**** Tinkoff (Visa, MasterCard, Maestro) <<covered>> ::TC-PAY-004::
+**** Рекуррентные списания <<covered>> ::TC-PAY-005::
+**** Промокод (скидка) <<covered>> ::TC-PAY-007::
+**** Согласие с офертой <<uncovered>> ::— нет TC —::
+*** История платежей <<covered>> ::TC-HIST-001, TC-HIST-002, TC-HIST-003::
+*** IPN-уведомления (Tinkoff) <<uncovered>> ::— нет TC —::
+
+** Лендинг — Главная страница <<landing>>
+***:**Покрытие: 7/29 (24%) <<P2>>**
+✅ tests/ui/test_public_smoke.py (6), test_responsive_public.py (3)
+✅ tests/test_blog_news_misc.py (14, превью блога/навигация)
+✅ tests/test_health.py (2, 404/500)
+❌ Не покрыто (22): Hero (3), возможности AI, morph-анимация,
+оформление, AI-функции, превью шаблонов, интеграции, bento-сет,
+отзывы карусель, FAQ, корпоративная модалка, навигация (#reviews/#faq),
+футер целиком (6 листьев);
+*** Hero-секция
+**** Заголовок «Профессиональные презентации с нейросетями» <<uncovered>> ::TC-LAND-001::
+**** CTA «Попробовать» <<uncovered>> ::TC-LAND-002::
+**** Анимированный редактор с шаблонами <<uncovered>> ::TC-LAND-003::
+*** Возможности AI
+**** Гистограммы, изображения, текст <<uncovered>> ::TC-LAND-004::
+*** Смена макета (morph-анимация) <<uncovered>> ::— нет TC —::
+*** Настройка оформления
+**** Цвета, шрифты, фирменный стиль <<uncovered>> ::TC-LAND-005::
+*** Функции с AI
+**** Генерация текста, изображений, перевод <<uncovered>> ::TC-LAND-006::
+*** Превью шаблонов <<uncovered>> ::TC-LAND-007::
+*** Интеграции (табы с видео) <<uncovered>> ::— нет TC —::
+*** Ключевые возможности (bento-сет) <<uncovered>> ::TC-LAND-008::
+*** Отзывы пользователей (карусель) <<uncovered>> ::TC-LAND-009::
+*** Превью блога (последние новости) <<covered>> ::TC-NEWS-001, TC-NEWS-002::
+*** FAQ (5 вопросов, аккордеон) <<uncovered>> ::TC-LAND-010::
+*** CTA «Внедрить в компанию» (модалка) <<uncovered>> ::— нет TC —::
+*** Навигация
+**** Шаблоны → /templates <<covered>> ::TC-TMPL-001::
+**** Блог → /blog <<covered>> ::TC-BLOG-001::
+**** Лицензии → /plans <<covered>> ::TC-PAY-001::
+**** Отзывы → #reviews <<uncovered>> ::— нет TC —::
+**** Вопросы → #faq <<uncovered>> ::— нет TC —::
+**** Попробовать → Dashboard <<covered>> ::TC-DASH-001::
+*** Футер
+**** Карта сайта <<uncovered>> ::— нет TC —::
+**** Контакты: info@example.com, VK, Telegram, RuTube <<uncovered>> ::— нет TC —::
+**** Адрес: Тюмень, ул. Циолковского, д. 9 <<uncovered>> ::— нет TC —::
+**** Юр. информация: ИНН 7203518506, Сколково <<uncovered>> ::— нет TC —::
+**** Политика конфиденциальности <<uncovered>> ::— нет TC —::
+**** Согласие на обработку данных <<uncovered>> ::— нет TC —::
+*** Страница ошибок
+**** 404 <<covered>> ::TC-HLTH-006::
+**** 500 <<covered>> ::TC-HLTH-007::
+
+** Блог и новости <<landing>>
+***:**Покрытие: 4/6 (67%) <<P2>>**
+✅ tests/test_blog_news_misc.py (14)
+❌ Не покрыто (2): соцсети статьи, похожие статьи;
+*** Список статей
+**** Фильтр по типам <<covered>> ::TC-BLOG-003::
+**** Пагинация <<covered>> ::TC-BLOG-004::
+*** Конкретная статья
+**** Контент <<covered>> ::TC-BLOG-002::
+**** Соцсети <<uncovered>> ::— нет TC —::
+**** Похожие статьи <<uncovered>> ::— нет TC —::
+*** Типы блогов <<covered>> ::TC-NEWS-001::
+
+** Публичный просмотр презентации <<landing>>
+***:**Покрытие: 0/5 (0%) <<P1 — дыра>>**
+❌ ЗАБЛОКИРОВАНО (5): /s/[id] iframe, авторизация для числовых slug,
+/presentation-[id] транскрипция/iframe/CTA «Использовать»
+Косвенно: tests/ui/test_responsive_public.py (3) — проверяет адаптив,
+но не функционал публичного просмотра;
+*** Страница /s/[id]
+**** Iframe-превью <<uncovered>> ::— нет TC —::
+**** Требуется авторизация (для числовых slug) <<uncovered>> ::— нет TC —::
+*** Страница /presentation-[id]
+**** Транскрипция <<uncovered>> ::— нет TC —::
+**** Iframe-превью <<uncovered>> ::— нет TC —::
+**** CTA «Использовать» <<uncovered>> ::— нет TC —::
+
+** Корпоративные функции <<team>>
+***:**Покрытие: 0/5 (0%) <<P3 — дыра>>**
+❌ Не покрыто (5): форма корпоративного оффера, валидация стоп-слов
+(школа/вуз/университет), интеграция с Bitrix24, popup командного
+шаблона, переход на /corporateoffer
+Зависимость: требует backend-эндпоинт + Bitrix24 sandbox;
+*** Корпоративный оффер
+**** Форма: имя, компания, email, телефон, комментарий <<uncovered>> ::— нет TC —::
+**** Валидация (стоп-слова: школа, вуз, университет) <<uncovered>> ::— нет TC —::
+**** Интеграция с Bitrix24 <<uncovered>> ::— нет TC —::
+*** Командный шаблон (бесплатно)
+**** Popup на лендинге <<uncovered>> ::— нет TC —::
+**** Переход на /corporateoffer <<uncovered>> ::— нет TC —::
+
+** Безопасность <<search>>
+***:**Покрытие: 10/12 (83%) <<P1>>**
+✅ tests/test_security_xss.py (3), test_security_sql_injection.py (2)
+✅ tests/test_security_extended.py (5), test_idor.py (10)
+✅ tests/test_db_admin_bypass.py (13), test_db_privilege_escalation.py (8)
+✅ tests/test_db_debug_endpoints.py (9), test_db_smoke.py (5)
+✅ tests/test_sharing_cross_account.py (9)
+❌ Не покрыто (2): CSRF, Rate Limiting;
+*** XSS-инъекции
+**** XSS в имени презентации (дашборд) <<covered>> ::TC-DASH-013, TC-SEC-001::
+**** XSS в имени презентации (редактор) <<covered>> ::TC-DASH-014, TC-SEC-002::
+**** XSS в поддержке <<covered>> ::TC-SEC-003::
+**** XSS в шаблоне <<covered>> ::TC-SEC-004::
+*** SQL-инъекции
+**** SQLi в переименовании <<covered>> ::TC-SEC-005::
+**** SQLi в поиске шаблонов <<covered>> ::TC-SEC-006::
+**** SQLi в поддержке <<covered>> ::TC-SEC-007::
+*** IDOR
+**** IDOR к чужой презентации <<covered>> ::TC-SEC-008::
+**** IDOR к чужой команде <<covered>> ::TC-SEC-009::
+**** IDOR к чужим данным через PPTX <<covered>> ::TC-SEC-010::
+*** CSRF <<uncovered>> ::— нет TC —::
+*** Rate Limiting <<uncovered>> ::— нет TC —::
+
+** Dashboard UI <<search>>
+***:**Покрытие: 10/10 (100%) <<P0>>**
+✅ tests/test_dashboard.py (9), test_dashboard_extended.py (7);
+*** Боковое меню навигации <<covered>> ::TC-DASHUI-001::
+*** Кнопка «Создать» в хедере <<covered>> ::TC-DASHUI-002::
+*** Уведомления дропдаун <<covered>> ::TC-DASHUI-003::
+*** Профиль пользователя дропдаун <<covered>> ::TC-DASHUI-004::
+*** Переключатель темы <<covered>> ::TC-DASHUI-005::
+*** Карточки презентаций <<covered>> ::TC-DASHUI-006::
+*** Бесконечная прокрутка <<covered>> ::TC-DASHUI-007::
+*** Страница команды <<covered>> ::TC-DASHUI-008::
+*** Страница настроек <<covered>> ::TC-DASHUI-009::
+*** Корзина UI <<covered>> ::TC-DASHUI-010::
+
+** E2E Сквозные сценарии <<search>>
+***:**Покрытие: 3/3 (100%) <<P0>>**
+✅ tests/test_characterization.py (42)
+✅ tests/test_expectations.py (16);
+*** Логин → Дашборд → Презентации <<covered>> ::TC-E2E-001::
+*** Создание из шаблона → Редактор → Сохранение <<covered>> ::TC-E2E-002::
+*** Логин → Создание → Шеринг → Просмотр <<covered>> ::TC-E2E-003::
+
+** История и аудит <<search>>
+***:**Покрытие: 4/4 (100%) <<P2>>**
+✅ tests/test_history_api.py (9);
+*** CSV экспорт истории <<covered>> ::TC-HIST-001::
+*** История презентаций <<covered>> ::TC-HIST-004::
+*** Создание записи истории <<covered>> ::TC-HIST-005::
+*** Без авторизации → 401 <<covered>> ::TC-HIST-002::
+
+** Библиотека <<search>>
+***:**Покрытие: 7/7 (100%) <<P2>>**
+✅ tests/test_library_api.py (7)
+⚠️ Включает SEC-002 (Explorer публичный) и BUG-007 (POST 500 на пустой body);
+*** Список файлов <<covered>> ::TC-LIB-002::
+*** Добавление файлов <<covered>> ::TC-LIB-001::
+*** Удаление файлов <<covered>> ::TC-LIB-003::
+*** Проводник библиотеки <<covered>> ::TC-LIB-004::
+*** Дерево файлов <<covered>> ::TC-LIB-005::
+*** ⚠️ SEC-002: Explorer публичный <<covered>> ::TC-LIB-007::
+*** ⚠️ BUG-007: POST → 500 на пустой body <<covered>> ::TC-LIB-008::
+
+** Cron задачи <<search>>
+***:**Покрытие: 6/6 (100%) <<P2>>**
+✅ tests/test_cron_api.py (5)
+⚠️ Включает SEC-001 (Cron API без защиты) и JWT-сравнение;
+*** Удаление данных <<covered>> ::TC-CRON-001::
+*** Мини-слайды <<covered>> ::TC-CRON-002::
+*** Размер библиотеки <<covered>> ::TC-CRON-003::
+*** Обложки шаблонов <<covered>> ::TC-CRON-004::
+*** ⚠️ SEC-001: Cron БЕЗ защиты <<covered>> ::TC-CRON-005::
+*** JWT сравнение (с секретом / без) <<covered>> ::TC-CRON-006::
+
+** Admin API <<search>>
+***:**Покрытие: 14/14 (100%) <<P1>>**
+✅ tests/test_admin_api.py (18), test_admin_new_api.py (7)
+✅ tests/test_db_admin_bypass.py (13);
+*** Список пользователей <<covered>> ::TC-ADM-001::
+*** Команды пользователей <<covered>> ::TC-ADM-002::
+*** Восстановление презентаций <<covered>> ::TC-ADM-003::
+*** Сводка подписок <<covered>> ::TC-ADM-004::
+*** Активация аккаунта <<covered>> ::TC-ADM-005::
+*** Поиск версий презентаций <<covered>> ::TC-ADM-006::
+*** Список версий презентаций <<covered>> ::TC-ADM-007::
+*** Детали подписки <<covered>> ::TC-ADM-008::
+*** Блокировка/разблокировка <<covered>> ::TC-ADM-009::
+*** Создание фикс-страницы <<covered>> ::TC-ADM-010::
+*** Загрузка PPTX <<covered>> ::TC-ADM-011::
+*** Загрузка PDF <<covered>> ::TC-ADM-012::
+*** Обычный пользователь → 403 <<covered>> ::TC-ADM-013::
+*** Без авторизации → 401 <<covered>> ::TC-ADM-014::
+
+** Utils API <<search>>
+***:**Покрытие: 9/9 (100%) <<P2>>**
+✅ tests/test_utils_api.py (9);
+*** Сохранение изображения VIMEO <<covered>> ::TC-UTILS-001::
+*** Сохранение изображения RUTUBE <<covered>> ::TC-UTILS-002::
+*** Неподдерживаемый сервис → 422 <<covered>> ::TC-UTILS-003::
+*** Пустой body → 422 <<covered>> ::TC-UTILS-004::
+*** Без авторизации → 401 <<covered>> ::TC-UTILS-005::
+*** Сохранение сессии (SAVE) <<covered>> ::TC-UTILS-006::
+*** Сессия без id_pres <<covered>> ::TC-UTILS-007::
+*** Пустой body сессии → 422 <<covered>> ::TC-UTILS-008::
+*** Невалидный action → 422 <<covered>> ::TC-UTILS-009::
+
+** Roles API <<search>>
+***:**Покрытие: 3/3 (100%) <<P3>>**
+✅ tests/test_roles_api.py (4);
+*** Назначение роли (admin) <<covered>> ::TC-ROLE-001::
+*** Обычный пользователь → 403 <<covered>> ::TC-ROLE-002::
+*** Без авторизации → 401 <<covered>> ::TC-ROLE-003::
+
+** GigaChat AI <<search>>
+***:**Покрытие: 7/7 (100%) <<P1>>**
+✅ tests/test_gigachat_ai.py (9), test_critical14_audit.py (14, частично);
+*** Баланс токенов <<covered>> ::TC-GIGA-001::
+*** Генерация текста <<covered>> ::TC-GIGA-002::
+*** ⚠️ Пустой промпт → 200 <<covered>> ::TC-GIGA-003::
+*** Загрузка файла <<covered>> ::TC-GIGA-004::
+*** Список файлов <<covered>> ::TC-GIGA-005::
+*** Удаление файла <<covered>> ::TC-GIGA-006::
+*** Без авторизации → 401 <<covered>> ::TC-GIGA-007::
+
+** LLM API <<search>>
+***:**Покрытие: 4/4 (100%) <<P2>>**
+✅ tests/test_llm_api.py (5);
+*** ⚠️ Пустой промпт → 200 <<covered>> ::TC-AI-008::
+*** Валидный промпт <<covered>> ::TC-AI-009::
+*** Prompt decode <<covered>> ::TC-AI-010::
+*** Без авторизации → 401 <<covered>> ::TC-AI-011::
+
+** Безопасность — новые уязвимости <<search>>
+***:**Покрытие: 3/3 (100%) <<P0 — security>>**
+✅ tests/test_cron_api.py (5, SEC-001)
+✅ tests/test_library_api.py (7, SEC-002)
+✅ tests/test_payments_extended.py (9, SEC-003);
+*** ⚠️ SEC-001: Cron API БЕЗ защиты (200 без секрета) <<covered>> ::TC-CRON-005::
+*** ⚠️ SEC-002: Library Explorer публичный <<covered>> ::TC-LIB-007::
+*** ⚠️ SEC-003: Promocode не валидирует длину/содержимое <<covered>> ::TC-PAY-010::
+
+@endmindmap

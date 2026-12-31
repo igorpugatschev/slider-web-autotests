@@ -1,0 +1,1661 @@
+{
+  "version": 1,
+  "generated_at": "2026-10-29T05:07:09+00:00",
+  "metric": "crap",
+  "thresholds": {
+    "max_complexity": 10,
+    "max_crap": 10.0,
+    "duplication_threshold": 0.8
+  },
+  "complexity": [
+    {
+      "namespace": "scripts.test_grader",
+      "name": "grade_file",
+      "complexity": 66,
+      "crap": 4422.0
+    },
+    {
+      "namespace": "scripts.test_grader",
+      "name": "main",
+      "complexity": 35,
+      "crap": 1260.0
+    },
+    {
+      "namespace": "scripts.codemap-generate",
+      "name": "collect",
+      "complexity": 29,
+      "crap": 870.0
+    },
+    {
+      "namespace": "scripts.test_grader",
+      "name": "apply_fixes",
+      "complexity": 27,
+      "crap": 756.0
+    },
+    {
+      "namespace": "utils.runtime_intelligence.ChromiumRuntimeIntelligence",
+      "name": "_summarize_coverage",
+      "complexity": 20,
+      "crap": 420.0
+    },
+    {
+      "namespace": "scripts.pr_impact_report",
+      "name": "generate_report",
+      "complexity": 16,
+      "crap": 272.0
+    },
+    {
+      "namespace": "clients.db_client.DBClient",
+      "name": "qualified_table",
+      "complexity": 14,
+      "crap": 210.0
+    },
+    {
+      "namespace": "scripts.ui_mcp_runner",
+      "name": "run",
+      "complexity": 14,
+      "crap": 210.0
+    },
+    {
+      "namespace": "scripts.analyze_flaky",
+      "name": "main",
+      "complexity": 13,
+      "crap": 182.0
+    },
+    {
+      "namespace": "scripts.test_grader",
+      "name": "format_sarif",
+      "complexity": 12,
+      "crap": 156.0
+    },
+    {
+      "namespace": "utils.wait_for_status",
+      "name": "wait_for_conversion_complete",
+      "complexity": 12,
+      "crap": 156.0
+    },
+    {
+      "namespace": "scripts.pr_impact_report",
+      "name": "classify_file",
+      "complexity": 11,
+      "crap": 132.0
+    },
+    {
+      "namespace": "scripts.regression_neutrality_audit",
+      "name": "promotion_report",
+      "complexity": 11,
+      "crap": 132.0
+    },
+    {
+      "namespace": "scripts.supply_chain_scan",
+      "name": "get_dependencies",
+      "complexity": 11,
+      "crap": 132.0
+    },
+    {
+      "namespace": "utils.ai_quality.capture",
+      "name": "decode_entry_prompt",
+      "complexity": 11,
+      "crap": 132.0
+    },
+    {
+      "namespace": "utils.ai_quality.network_capture.AINetworkCapture",
+      "name": "_on_response",
+      "complexity": 11,
+      "crap": 132.0
+    },
+    {
+      "namespace": "scripts.coverage_report",
+      "name": "main",
+      "complexity": 10,
+      "crap": 110.0
+    },
+    {
+      "namespace": "scripts.export_allure_to_xlsx",
+      "name": "main",
+      "complexity": 10,
+      "crap": 110.0
+    },
+    {
+      "namespace": "scripts.regression_neutrality_audit",
+      "name": "main",
+      "complexity": 10,
+      "crap": 110.0
+    },
+    {
+      "namespace": "scripts.test_grader",
+      "name": "format_text",
+      "complexity": 10,
+      "crap": 110.0
+    },
+    {
+      "namespace": "utils.ai_quality.dataset",
+      "name": "load_cases",
+      "complexity": 10,
+      "crap": 110.0
+    },
+    {
+      "namespace": "utils.pytest_browser_matrix",
+      "name": "pytest_collection_modifyitems",
+      "complexity": 10,
+      "crap": 110.0
+    },
+    {
+      "namespace": "scripts.functional_test_selector",
+      "name": "select_nodes",
+      "complexity": 26,
+      "crap": 93.7
+    },
+    {
+      "namespace": "scripts.pr_impact_report",
+      "name": "main",
+      "complexity": 9,
+      "crap": 90.0
+    },
+    {
+      "namespace": "scripts.runtime_probe_runner",
+      "name": "main",
+      "complexity": 9,
+      "crap": 90.0
+    },
+    {
+      "namespace": "scripts.setup_pptx_test_files",
+      "name": "setup",
+      "complexity": 9,
+      "crap": 90.0
+    },
+    {
+      "namespace": "scripts.test_inventory",
+      "name": "main",
+      "complexity": 9,
+      "crap": 90.0
+    },
+    {
+      "namespace": "utils.ai_quality.catalog",
+      "name": "load_capabilities",
+      "complexity": 9,
+      "crap": 90.0
+    },
+    {
+      "namespace": "scripts.functional_catalog",
+      "name": "validate_requirement_history",
+      "complexity": 28,
+      "crap": 75.5
+    },
+    {
+      "namespace": "scripts.security_headers_check",
+      "name": "main",
+      "complexity": 8,
+      "crap": 72.0
+    },
+    {
+      "namespace": "scripts.setup_quality_tooling",
+      "name": "main",
+      "complexity": 8,
+      "crap": 72.0
+    },
+    {
+      "namespace": "utils.runtime_intelligence.ChromiumRuntimeIntelligence",
+      "name": "capture_library_tree_summary",
+      "complexity": 18,
+      "crap": 58.5
+    },
+    {
+      "namespace": "utils.ephemeral_lifecycle",
+      "name": "load_ephemeral_envelope",
+      "complexity": 41,
+      "crap": 56.2
+    },
+    {
+      "namespace": "scripts.check_secrets",
+      "name": "format_findings",
+      "complexity": 7,
+      "crap": 56.0
+    },
+    {
+      "namespace": "scripts.check_secrets",
+      "name": "main",
+      "complexity": 7,
+      "crap": 56.0
+    },
+    {
+      "namespace": "scripts.check_test_naming",
+      "name": "violations",
+      "complexity": 7,
+      "crap": 56.0
+    },
+    {
+      "namespace": "scripts.run_browser_matrix",
+      "name": "main",
+      "complexity": 7,
+      "crap": 56.0
+    },
+    {
+      "namespace": "scripts.security_headers_check",
+      "name": "check_url",
+      "complexity": 7,
+      "crap": 56.0
+    },
+    {
+      "namespace": "scripts.setup_quality_tooling",
+      "name": "_state",
+      "complexity": 7,
+      "crap": 56.0
+    },
+    {
+      "namespace": "scripts.supply_chain_scan",
+      "name": "format_text",
+      "complexity": 7,
+      "crap": 56.0
+    },
+    {
+      "namespace": "scripts.test_inventory",
+      "name": "update_docs",
+      "complexity": 7,
+      "crap": 56.0
+    },
+    {
+      "namespace": "utils.runtime_intelligence.ChromiumRuntimeIntelligence",
+      "name": "read_selector_state",
+      "complexity": 17,
+      "crap": 53.1
+    },
+    {
+      "namespace": "scripts.functional_test_selector",
+      "name": "generate_node_catalog",
+      "complexity": 29,
+      "crap": 53.0
+    },
+    {
+      "namespace": "utils.team_lifecycle",
+      "name": "project_complete_notification_pages",
+      "complexity": 30,
+      "crap": 51.0
+    },
+    {
+      "namespace": "scripts.test_layer_inventory",
+      "name": "build_inventory_report",
+      "complexity": 31,
+      "crap": 51.0
+    },
+    {
+      "namespace": "utils.ephemeral_lifecycle",
+      "name": "validate_runner_receipt",
+      "complexity": 25,
+      "crap": 48.1
+    },
+    {
+      "namespace": "utils.team_lifecycle",
+      "name": "_validate_ledger",
+      "complexity": 16,
+      "crap": 48.0
+    },
+    {
+      "namespace": "scripts.run_mutation_pilot",
+      "name": "write_json_output",
+      "complexity": 37,
+      "crap": 43.3
+    },
+    {
+      "namespace": "scripts.qa_readiness",
+      "name": "run_cleanup",
+      "complexity": 17,
+      "crap": 43.3
+    },
+    {
+      "namespace": "utils.ai_quality.capture",
+      "name": "response_text",
+      "complexity": 15,
+      "crap": 43.1
+    },
+    {
+      "namespace": "scripts.analyze_flaky",
+      "name": "parse_junit",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "scripts.cleanup_old_artifacts",
+      "name": "clean_dir",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "scripts.functional_test_selector",
+      "name": "load_catalog",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "scripts.pr_impact_report",
+      "name": "post_to_gitlab",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "scripts.qa_readiness",
+      "name": "_run_cleanup_with_thread_deadline",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "scripts.run_boolean_operations",
+      "name": "execute_background",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "scripts.run_code_quality_gate",
+      "name": "main",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "scripts.setup_quality_tooling",
+      "name": "_apply",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "scripts.supply_chain_scan",
+      "name": "format_sarif",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "scripts.supply_chain_scan",
+      "name": "main",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "scripts.test_grader",
+      "name": "format_mr_comment",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "scripts.test_grader",
+      "name": "post_to_gitlab",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "utils.ai_quality.gateway.AIGateway",
+      "name": "extract_text",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "utils.ai_quality.judge.Judge",
+      "name": "_loads",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "utils.ui_overlay",
+      "name": "reconcile_public_overlay",
+      "complexity": 6,
+      "crap": 42.0
+    },
+    {
+      "namespace": "utils.pytest_test_layers",
+      "name": "pytest_collection_modifyitems",
+      "complexity": 35,
+      "crap": 39.1
+    },
+    {
+      "namespace": "utils.runtime_execution_evidence",
+      "name": "tee_stream",
+      "complexity": 14,
+      "crap": 38.5
+    },
+    {
+      "namespace": "scripts.quality_catalog",
+      "name": "validate_performance_artifact",
+      "complexity": 21,
+      "crap": 37.3
+    },
+    {
+      "namespace": "utils.runtime_intelligence",
+      "name": "_build_library_file_source",
+      "complexity": 11,
+      "crap": 37.1
+    },
+    {
+      "namespace": "scripts.run_browser_matrix",
+      "name": "validate_plan",
+      "complexity": 31,
+      "crap": 36.5
+    },
+    {
+      "namespace": "utils.team_lifecycle",
+      "name": "_collect_pages",
+      "complexity": 18,
+      "crap": 36.4
+    },
+    {
+      "namespace": "utils.team_lifecycle",
+      "name": "project_complete_team_pages",
+      "complexity": 28,
+      "crap": 35.1
+    },
+    {
+      "namespace": "utils.pytest_test_layers",
+      "name": "load_layer_rules",
+      "complexity": 17,
+      "crap": 34.0
+    },
+    {
+      "namespace": "scripts.accepted_coverage_selector",
+      "name": "load_coverage_ledger",
+      "complexity": 19,
+      "crap": 34.0
+    },
+    {
+      "namespace": "scripts.run_mutation_pilot",
+      "name": "load_manifest",
+      "complexity": 19,
+      "crap": 34.0
+    },
+    {
+      "namespace": "scripts.regression_neutrality_audit",
+      "name": "validate_node_migration_manifest",
+      "complexity": 23,
+      "crap": 32.8
+    },
+    {
+      "namespace": "utils.ephemeral_lifecycle",
+      "name": "read_regular_owned_file",
+      "complexity": 30,
+      "crap": 32.4
+    },
+    {
+      "namespace": "scripts.test_layer_inventory",
+      "name": "main",
+      "complexity": 10,
+      "crap": 31.6
+    },
+    {
+      "namespace": "scripts.regression_neutrality_audit",
+      "name": "_collect_nodeids",
+      "complexity": 5,
+      "crap": 30.0
+    },
+    {
+      "namespace": "scripts.run_boolean_operations",
+      "name": "main",
+      "complexity": 5,
+      "crap": 30.0
+    },
+    {
+      "namespace": "scripts.run_boolean_operations",
+      "name": "start_background",
+      "complexity": 5,
+      "crap": 30.0
+    },
+    {
+      "namespace": "scripts.run_code_quality_gate",
+      "name": "_baseline_entry",
+      "complexity": 5,
+      "crap": 30.0
+    },
+    {
+      "namespace": "scripts.run_code_quality_gate",
+      "name": "_update_baseline",
+      "complexity": 5,
+      "crap": 30.0
+    },
+    {
+      "namespace": "scripts.setup_quality_tooling",
+      "name": "_checkout",
+      "complexity": 5,
+      "crap": 30.0
+    },
+    {
+      "namespace": "scripts.supply_chain_scan",
+      "name": "run_pip_audit",
+      "complexity": 5,
+      "crap": 30.0
+    },
+    {
+      "namespace": "scripts.test_grader",
+      "name": "find_config",
+      "complexity": 5,
+      "crap": 30.0
+    },
+    {
+      "namespace": "scripts.test_grader",
+      "name": "get_function_bodies",
+      "complexity": 5,
+      "crap": 30.0
+    },
+    {
+      "namespace": "scripts.test_grader",
+      "name": "grade_scale",
+      "complexity": 5,
+      "crap": 30.0
+    },
+    {
+      "namespace": "scripts.verify_state_machine_coverage",
+      "name": "load_state_machines",
+      "complexity": 5,
+      "crap": 30.0
+    },
+    {
+      "namespace": "utils.ai_quality.gateway.AIGateway",
+      "name": "_post",
+      "complexity": 5,
+      "crap": 30.0
+    },
+    {
+      "namespace": "utils.ai_quality.prompts",
+      "name": "build_payload",
+      "complexity": 5,
+      "crap": 30.0
+    },
+    {
+      "namespace": "scripts.run_test_layer",
+      "name": "main",
+      "complexity": 24,
+      "crap": 29.2
+    },
+    {
+      "namespace": "utils.team_lifecycle.TaskOwnedTeamLifecycle",
+      "name": "run",
+      "complexity": 23,
+      "crap": 27.2
+    },
+    {
+      "namespace": "utils.runtime_execution_evidence",
+      "name": "pytest_runtest_makereport",
+      "complexity": 6,
+      "crap": 26.8
+    },
+    {
+      "namespace": "utils.ai_quality.capture",
+      "name": "render_messages",
+      "complexity": 13,
+      "crap": 26.3
+    },
+    {
+      "namespace": "utils.ephemeral_lifecycle",
+      "name": "write_new_owned_file",
+      "complexity": 16,
+      "crap": 25.5
+    },
+    {
+      "namespace": "utils.ai_quality.capture",
+      "name": "function_name",
+      "complexity": 19,
+      "crap": 24.6
+    },
+    {
+      "namespace": "scripts.lifecycle_decisions",
+      "name": "decide_lifecycle",
+      "complexity": 24,
+      "crap": 24.3
+    },
+    {
+      "namespace": "scripts.targeted_profiles",
+      "name": "_validate_functional_metadata",
+      "complexity": 13,
+      "crap": 23.8
+    },
+    {
+      "namespace": "scripts.test_layer_inventory",
+      "name": "collect_layer_inventory",
+      "complexity": 8,
+      "crap": 23.6
+    },
+    {
+      "namespace": "utils.auth",
+      "name": "login_access_token",
+      "complexity": 10,
+      "crap": 22.5
+    },
+    {
+      "namespace": "scripts.regression_neutrality_audit",
+      "name": "_validate_code_equivalence",
+      "complexity": 16,
+      "crap": 22.4
+    },
+    {
+      "namespace": "scripts.build_impact_mapping",
+      "name": "build",
+      "complexity": 22,
+      "crap": 22.2
+    },
+    {
+      "namespace": "scripts.run_test_layer",
+      "name": "reject_parallel_args",
+      "complexity": 22,
+      "crap": 22.0
+    },
+    {
+      "namespace": "utils.framework_isolation",
+      "name": "pytest_load_initial_conftests",
+      "complexity": 8,
+      "crap": 21.8
+    },
+    {
+      "namespace": "scripts.functional_test_selector",
+      "name": "validate_promotion_catalog",
+      "complexity": 21,
+      "crap": 21.7
+    },
+    {
+      "namespace": "utils.runtime_execution_evidence",
+      "name": "pytest_configure",
+      "complexity": 6,
+      "crap": 21.2
+    },
+    {
+      "namespace": "clients.db_client.DBClient",
+      "name": "_check_read_only",
+      "complexity": 11,
+      "crap": 21.1
+    },
+    {
+      "namespace": "scripts.regression_neutrality_audit",
+      "name": "validate_historical_migration",
+      "complexity": 13,
+      "crap": 20.7
+    },
+    {
+      "namespace": "config.settings",
+      "name": "get_db_config",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "scripts.build_impact_mapping",
+      "name": "main",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "scripts.build_source_slide_fixture",
+      "name": "build",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "scripts.check_test_naming",
+      "name": "main",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "scripts.cleanup_old_artifacts",
+      "name": "clean_glob",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "scripts.codemap-generate",
+      "name": "resolveImport",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "scripts.run_boolean_operations",
+      "name": "_pid_matches_run",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "scripts.run_mutation_pilot",
+      "name": "copy_tracked_snapshot",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "scripts.runtime_probe_runner",
+      "name": "repository_head_sha",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "scripts.setup_pptx_test_files",
+      "name": "_make_valid_pptx",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "scripts.setup_quality_tooling",
+      "name": "_head_commit",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "scripts.setup_quality_tooling",
+      "name": "_print_rows",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "scripts.test_grader",
+      "name": "format_json",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "scripts.test_grader",
+      "name": "parse_cli_arg",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "scripts.ui_mcp_runner",
+      "name": "_run_case",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "utils.ai_quality.catalog",
+      "name": "_read_yaml",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "utils.ai_quality.invariants",
+      "name": "check_no_prompt_echo",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "utils.ai_quality.judge",
+      "name": "aggregate",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "utils.ai_quality.judge.Judge",
+      "name": "parse",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "utils.pytest_browser_matrix",
+      "name": "matrix_browser_readiness",
+      "complexity": 4,
+      "crap": 20.0
+    },
+    {
+      "namespace": "utils.runtime_intelligence.ChromiumRuntimeIntelligence",
+      "name": "_summarize_library_tree",
+      "complexity": 17,
+      "crap": 19.8
+    },
+    {
+      "namespace": "scripts.quality_coverage_matrix",
+      "name": "build_quality_coverage_matrix",
+      "complexity": 12,
+      "crap": 19.6
+    },
+    {
+      "namespace": "utils.runtime_intelligence",
+      "name": "_normalize_json_path",
+      "complexity": 12,
+      "crap": 19.6
+    },
+    {
+      "namespace": "utils.runtime_intelligence.ChromiumRuntimeIntelligence",
+      "name": "_on_response_received",
+      "complexity": 12,
+      "crap": 19.6
+    },
+    {
+      "namespace": "scripts.regression_neutrality_audit",
+      "name": "_scan_python",
+      "complexity": 19,
+      "crap": 19.4
+    },
+    {
+      "namespace": "scripts.accepted_coverage_selector",
+      "name": "select_accepted_coverage",
+      "complexity": 17,
+      "crap": 19.3
+    },
+    {
+      "namespace": "utils.ephemeral_lifecycle",
+      "name": "validate_child_attestation",
+      "complexity": 15,
+      "crap": 18.5
+    },
+    {
+      "namespace": "utils.runtime_execution_evidence",
+      "name": "load_attestation",
+      "complexity": 15,
+      "crap": 18.5
+    },
+    {
+      "namespace": "scripts.qa_readiness.CapabilityEvidence",
+      "name": "__post_init__",
+      "complexity": 14,
+      "crap": 18.2
+    },
+    {
+      "namespace": "scripts.run_test_layer",
+      "name": "build_run_spec",
+      "complexity": 18,
+      "crap": 18.1
+    },
+    {
+      "namespace": "utils.concurrent_runs",
+      "name": "summarize",
+      "complexity": 18,
+      "crap": 18.0
+    },
+    {
+      "namespace": "utils.pytest_test_layers",
+      "name": "_validate_adversarial_runtime_request",
+      "complexity": 17,
+      "crap": 17.6
+    },
+    {
+      "namespace": "scripts.regression_neutrality_audit",
+      "name": "_compile_time_string",
+      "complexity": 16,
+      "crap": 16.7
+    },
+    {
+      "namespace": "utils.framework_isolation",
+      "name": "install_guard",
+      "complexity": 15,
+      "crap": 16.5
+    },
+    {
+      "namespace": "utils.runtime_intelligence",
+      "name": "_safe_http_url",
+      "complexity": 10,
+      "crap": 16.4
+    },
+    {
+      "namespace": "scripts.verify_portability",
+      "name": "_dependency_check",
+      "complexity": 8,
+      "crap": 16.0
+    },
+    {
+      "namespace": "utils.runtime_output_redaction",
+      "name": "_sanitize_allure_model",
+      "complexity": 13,
+      "crap": 15.6
+    },
+    {
+      "namespace": "scripts.run_boolean_operations",
+      "name": "stop_background",
+      "complexity": 6,
+      "crap": 14.8
+    },
+    {
+      "namespace": "scripts.quality_catalog",
+      "name": "load_quality_domains",
+      "complexity": 11,
+      "crap": 14.7
+    },
+    {
+      "namespace": "scripts.editor_assets_audit",
+      "name": "audit_assets",
+      "complexity": 14,
+      "crap": 14.3
+    },
+    {
+      "namespace": "scripts.run_mutation_pilot",
+      "name": "execute_pilot",
+      "complexity": 12,
+      "crap": 14.2
+    },
+    {
+      "namespace": "scripts.verify_state_machine_coverage",
+      "name": "_transition_record",
+      "complexity": 12,
+      "crap": 14.2
+    },
+    {
+      "namespace": "utils.runtime_intelligence.ChromiumRuntimeIntelligence",
+      "name": "capture_response_json",
+      "complexity": 12,
+      "crap": 14.2
+    },
+    {
+      "namespace": "scripts.build_impact_mapping",
+      "name": "scan_test_files",
+      "complexity": 14,
+      "crap": 14.0
+    },
+    {
+      "namespace": "utils.pytest_test_layers",
+      "name": "validate_adversarial_selector",
+      "complexity": 14,
+      "crap": 14.0
+    },
+    {
+      "namespace": "utils.pytest_test_layers",
+      "name": "validate_xfail_contract",
+      "complexity": 14,
+      "crap": 14.0
+    },
+    {
+      "namespace": "utils.team_lifecycle",
+      "name": "_pagination",
+      "complexity": 14,
+      "crap": 14.0
+    },
+    {
+      "namespace": "utils.team_lifecycle",
+      "name": "project_user_profile",
+      "complexity": 14,
+      "crap": 14.0
+    },
+    {
+      "namespace": "utils.ui_runtime",
+      "name": "select_empty_presentations_role",
+      "complexity": 11,
+      "crap": 13.8
+    },
+    {
+      "namespace": "utils.team_lifecycle",
+      "name": "parse_invitation_content",
+      "complexity": 13,
+      "crap": 13.8
+    },
+    {
+      "namespace": "utils.ai_quality.capture",
+      "name": "summarize_capture",
+      "complexity": 10,
+      "crap": 13.7
+    },
+    {
+      "namespace": "scripts.qa_readiness",
+      "name": "evaluate_readiness",
+      "complexity": 13,
+      "crap": 13.3
+    },
+    {
+      "namespace": "scripts.regression_neutrality_audit",
+      "name": "_fixture_body_signature",
+      "complexity": 7,
+      "crap": 13.1
+    },
+    {
+      "namespace": "utils.ui_runtime.SafePresentationInventoryProjection",
+      "name": "from_parsed_response",
+      "complexity": 7,
+      "crap": 13.1
+    },
+    {
+      "namespace": "utils.runtime_execution_evidence",
+      "name": "classify_permanent_runtime_receipt",
+      "complexity": 13,
+      "crap": 13.0
+    },
+    {
+      "namespace": "scripts.check_secrets",
+      "name": "check_text",
+      "complexity": 12,
+      "crap": 12.7
+    },
+    {
+      "namespace": "utils.runtime_execution_evidence",
+      "name": "actual_nodes_match_requested_selectors",
+      "complexity": 12,
+      "crap": 12.7
+    },
+    {
+      "namespace": "scripts.regression_neutrality_audit",
+      "name": "_yaml_scalars",
+      "complexity": 8,
+      "crap": 12.6
+    },
+    {
+      "namespace": "clients.db_client.DBClient",
+      "name": "__init__",
+      "complexity": 5,
+      "crap": 12.4
+    },
+    {
+      "namespace": "scripts.api_discovery",
+      "name": "default_output_dir",
+      "complexity": 4,
+      "crap": 12.2
+    },
+    {
+      "namespace": "scripts.api_discovery",
+      "name": "resolve_tool_dir",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.cleanup_old_artifacts",
+      "name": "main",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.editor_assets_audit",
+      "name": "summarize_sourcemap",
+      "complexity": 12,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.functional_catalog",
+      "name": "resolve_node_components",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.pr_impact_report",
+      "name": "get_affected_tests",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.pr_impact_report",
+      "name": "get_git_diff",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.pr_impact_report",
+      "name": "get_mr_from_env",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.regression_neutrality",
+      "name": "main",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.run_code_quality_gate",
+      "name": "_require_lcov",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.run_code_quality_gate",
+      "name": "_toolchain_python",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.run_mutation_pilot",
+      "name": "_tracked_files",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.setup_quality_tooling",
+      "name": "_clone",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.setup_quality_tooling",
+      "name": "_install",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.setup_quality_tooling",
+      "name": "_module_version",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.setup_quality_tooling",
+      "name": "venv_python",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.supply_chain_scan",
+      "name": "format_json",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.test_grader",
+      "name": "format_junit",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.test_grader",
+      "name": "get_mr_from_env",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.test_grader",
+      "name": "resolve_weights",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.test_inventory",
+      "name": "collect_pytest_nodes",
+      "complexity": 9,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.test_inventory",
+      "name": "expected_block",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.ui_mcp_runner",
+      "name": "_editor_open_case",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.ui_mcp_runner",
+      "name": "load_catalog",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.verify_portability",
+      "name": "main",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.verify_state_machine_coverage",
+      "name": "collect_pytest_nodes",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.verify_state_machine_coverage",
+      "name": "main",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "utils.ai_quality.capture",
+      "name": "wait_for_llm_entries",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "utils.ai_quality.catalog",
+      "name": "load_thresholds",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "utils.ai_quality.invariants",
+      "name": "check_not_identical",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "utils.ai_quality.invariants",
+      "name": "detect_language",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "utils.ai_quality.invariants",
+      "name": "language_ratio",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "utils.payload_loader",
+      "name": "load_payloads",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "utils.runtime_execution_evidence",
+      "name": "pytest_sessionfinish",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "utils.runtime_intelligence.ChromiumRuntimeIntelligence",
+      "name": "start_precise_coverage",
+      "complexity": 3,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.verify_portability",
+      "name": "_profile_check",
+      "complexity": 11,
+      "crap": 12.0
+    },
+    {
+      "namespace": "scripts.targeted_profiles",
+      "name": "validate_profile_registry",
+      "complexity": 11,
+      "crap": 11.8
+    },
+    {
+      "namespace": "scripts.quality_catalog",
+      "name": "build_quality_catalog",
+      "complexity": 8,
+      "crap": 11.4
+    },
+    {
+      "namespace": "scripts.regression_neutrality_audit",
+      "name": "_validate_evidence_refs",
+      "complexity": 11,
+      "crap": 11.2
+    },
+    {
+      "namespace": "scripts.lifecycle_decisions",
+      "name": "_conversion_evidence_blockers",
+      "complexity": 11,
+      "crap": 11.0
+    },
+    {
+      "namespace": "scripts.functional_catalog",
+      "name": "load_functional_components",
+      "complexity": 10,
+      "crap": 11.0
+    },
+    {
+      "namespace": "scripts.qa_readiness",
+      "name": "authorize_not_applicable",
+      "complexity": 4,
+      "crap": 10.8
+    },
+    {
+      "namespace": "scripts.run_mutation_pilot",
+      "name": "main",
+      "complexity": 6,
+      "crap": 10.5
+    },
+    {
+      "namespace": "scripts.setup_quality_tooling",
+      "name": "_create_venv",
+      "complexity": 6,
+      "crap": 10.5
+    },
+    {
+      "namespace": "utils.devtools_diagnostics",
+      "name": "attach_to_allure",
+      "complexity": 6,
+      "crap": 10.5
+    },
+    {
+      "namespace": "utils.pytest_browser_matrix",
+      "name": "matrix_account_lease",
+      "complexity": 6,
+      "crap": 10.5
+    },
+    {
+      "namespace": "utils.runtime_intelligence.ChromiumRuntimeIntelligence",
+      "name": "_on_script_parsed",
+      "complexity": 6,
+      "crap": 10.5
+    },
+    {
+      "namespace": "scripts.ui_mcp_runner",
+      "name": "build_summary_markdown",
+      "complexity": 10,
+      "crap": 10.5
+    },
+    {
+      "namespace": "scripts.regression_neutrality_audit",
+      "name": "_scan_generic_text",
+      "complexity": 10,
+      "crap": 10.1
+    },
+    {
+      "namespace": "scripts.build_impact_mapping",
+      "name": "test_endpoint_source_files",
+      "complexity": 10,
+      "crap": 10.1
+    },
+    {
+      "namespace": "scripts.run_test_layer",
+      "name": "_wait_and_drain_process",
+      "complexity": 10,
+      "crap": 10.1
+    }
+  ],
+  "duplication": [
+    {
+      "files": [
+        "config/settings.py",
+        "config/settings.py"
+      ],
+      "pairs": 3,
+      "max_score": 1.0
+    },
+    {
+      "files": [
+        "scripts/functional_catalog.py",
+        "scripts/quality_catalog.py"
+      ],
+      "pairs": 1,
+      "max_score": 1.0
+    },
+    {
+      "files": [
+        "scripts/functional_catalog.py",
+        "utils/pytest_test_dimensions.py"
+      ],
+      "pairs": 1,
+      "max_score": 1.0
+    },
+    {
+      "files": [
+        "scripts/pr_impact_report.py",
+        "scripts/test_grader.py"
+      ],
+      "pairs": 2,
+      "max_score": 0.96
+    },
+    {
+      "files": [
+        "scripts/regression_neutrality_audit.py",
+        "scripts/targeted_profiles.py"
+      ],
+      "pairs": 1,
+      "max_score": 1.0
+    },
+    {
+      "files": [
+        "scripts/regression_neutrality_audit.py",
+        "utils/pytest_test_layers.py"
+      ],
+      "pairs": 1,
+      "max_score": 1.0
+    },
+    {
+      "files": [
+        "scripts/targeted_profiles.py",
+        "utils/pytest_test_layers.py"
+      ],
+      "pairs": 1,
+      "max_score": 1.0
+    },
+    {
+      "files": [
+        "utils/ai_quality/invariants.py",
+        "utils/ai_quality/invariants.py"
+      ],
+      "pairs": 2,
+      "max_score": 1.0
+    },
+    {
+      "files": [
+        "utils/devtools_diagnostics.py",
+        "utils/devtools_diagnostics.py"
+      ],
+      "pairs": 1,
+      "max_score": 0.85
+    },
+    {
+      "files": [
+        "utils/pytest_test_layers.py",
+        "utils/runtime_execution_evidence.py"
+      ],
+      "pairs": 1,
+      "max_score": 0.93
+    },
+    {
+      "files": [
+        "utils/runtime_output_redaction.py",
+        "utils/runtime_output_redaction.py"
+      ],
+      "pairs": 1,
+      "max_score": 0.9
+    }
+  ],
+  "areas": {
+    "tests": {
+      "mode": "measure",
+      "thresholds": {
+        "duplication_threshold": 0.9,
+        "min_lines": 8,
+        "min_nodes": 30
+      },
+      "analyzed_files": 202,
+      "duplication": [
+        {
+          "files": [
+            "tests/test_ai_endpoint_contracts.py",
+            "tests/test_ai_endpoint_contracts.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/test_auth_extended.py",
+            "tests/test_security_extended.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/test_auth_verify_logout.py",
+            "tests/test_email_sender.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/test_blog_news_misc.py",
+            "tests/test_blog_news_misc.py"
+          ],
+          "pairs": 1,
+          "max_score": 0.9
+        },
+        {
+          "files": [
+            "tests/test_critical14_audit.py",
+            "tests/test_critical14_audit.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/test_db_admin_bypass.py",
+            "tests/test_db_privilege_escalation.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/test_history_api.py",
+            "tests/test_history_api.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/test_history_api.py",
+            "tests/test_presentation_versions.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/test_save_error.py",
+            "tests/test_save_error.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/ui/helpers/selection_geometry.py",
+            "tests/ui/test_editor_boolean_operations.py"
+          ],
+          "pairs": 1,
+          "max_score": 0.92
+        },
+        {
+          "files": [
+            "tests/ui/test_ai_contracts.py",
+            "tests/ui/test_ai_contracts.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/ui/test_dashboard_presentation_contracts.py",
+            "tests/ui/test_editor_ai_entry_guards.py"
+          ],
+          "pairs": 2,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_boolean_operations.py",
+            "tests/ui/test_editor_boolean_operations.py"
+          ],
+          "pairs": 3,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_boolean_operations.py",
+            "tests/ui/test_editor_multi_text_quick_menu.py"
+          ],
+          "pairs": 1,
+          "max_score": 0.93
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_boolean_operations.py",
+            "tests/ui/test_editor_selection_font_curve.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_bulk_shape_editing.py",
+            "tests/ui/test_editor_template_layout_add.py"
+          ],
+          "pairs": 1,
+          "max_score": 0.94
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_custom_fonts.py",
+            "tests/ui/test_editor_global_style_settings_order.py"
+          ],
+          "pairs": 1,
+          "max_score": 0.93
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_generation_custom_font.py",
+            "tests/ui/test_editor_template_custom_font_generation.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_generation_custom_font.py",
+            "tests/ui/test_editor_user_fonts.py"
+          ],
+          "pairs": 1,
+          "max_score": 0.93
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_group_line_resize.py",
+            "tests/ui/test_editor_template_layout_text_blocks.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_group_line_resize.py",
+            "tests/ui/test_editor_video_radius.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_release_candidate_features.py",
+            "tests/ui/test_editor_release_candidate_features.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_singletab.py",
+            "tests/ui/test_editor_singletab.py"
+          ],
+          "pairs": 3,
+          "max_score": 0.91
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_smart_repeat_fit_text_width.py",
+            "tests/ui/test_editor_template_capabilities.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_smoke.py",
+            "tests/ui/test_editor_table_verbatim_generation.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_tables_keyboard.py",
+            "tests/ui/test_editor_tables_keyboard.py"
+          ],
+          "pairs": 2,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_template_custom_font_generation.py",
+            "tests/ui/test_editor_user_fonts.py"
+          ],
+          "pairs": 1,
+          "max_score": 0.93
+        },
+        {
+          "files": [
+            "tests/ui/test_editor_template_layout_text_blocks.py",
+            "tests/ui/test_editor_video_radius.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        },
+        {
+          "files": [
+            "tests/ui/test_qa_content_readiness.py",
+            "tests/ui/test_qa_content_readiness.py"
+          ],
+          "pairs": 1,
+          "max_score": 1.0
+        }
+      ]
+    }
+  }
+}

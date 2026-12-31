@@ -1,0 +1,825 @@
+{
+  "schema_version": 1,
+  "source_repository": "charts-autotests",
+  "source_sha": "1e34ead5d24a5cef0e0922ea1375f8f532767eda",
+  "web_basis_sha": "38cb6ebf1548ff0fb30e6ee47858aa08ae667b04",
+  "scope": "33 сценария bar, 3 регрессии таблиц и 3 сценария table fill; не полный набор всех типов Charts",
+  "cases": [
+    {
+      "source_id": "bar.creation.up-rounded",
+      "source_features": [
+        "creation.direction.up",
+        "creation.rounded.on",
+        "creation.gradient.on",
+        "creation.axes.off",
+        "creation.embed-theme.off"
+      ],
+      "coverage": "missing",
+      "existing_nodes": [],
+      "reason": "Прямой эквивалент полного сценария пока не найден.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Полный сценарий требует rounded/gradient/axes/theme/cancel переходы source; наличие direction-node.not доказывает полного покрытия строки каталога.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [
+        "tests/ui/test_charts_reuse_async.py::test_charts_creation_direction"
+      ],
+      "candidate_feature_subset": [
+        "creation.direction.up"
+      ],
+      "subset_execution": {
+        "creation.direction.up": "Код и контрактные selfcheck подготовлены (22 PASS); продуктовый Chrome-runtime НЕ запускался — node в main не исполнен. Сволга rounded/gradient/axes/theme ЭТИМ node НЕ покрываются; только direction и (для right-cancel) штатный outside-close."
+      }
+    },
+    {
+      "source_id": "bar.creation.down-plain",
+      "source_features": [
+        "creation.direction.down",
+        "creation.rounded.off",
+        "creation.gradient.off",
+        "creation.axes.on",
+        "creation.embed-theme.on"
+      ],
+      "coverage": "missing",
+      "existing_nodes": [],
+      "reason": "Прямой эквивалент полного сценария пока не найден.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Полный сценарий требует rounded/gradient/axes/theme/cancel переходы source; наличие direction-node.not доказывает полного покрытия строки каталога.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [
+        "tests/ui/test_charts_reuse_async.py::test_charts_creation_direction"
+      ],
+      "candidate_feature_subset": [
+        "creation.direction.down"
+      ],
+      "subset_execution": {
+        "creation.direction.down": "Код и контрактные selfcheck подготовлены (22 PASS); продуктовый Chrome-runtime НЕ запускался — node в main не исполнен. Сволга rounded/gradient/axes/theme ЭТИМ node НЕ покрываются; только direction и (для right-cancel) штатный outside-close."
+      }
+    },
+    {
+      "source_id": "bar.creation.left-mixed",
+      "source_features": [
+        "creation.direction.left",
+        "creation.rounded.on",
+        "creation.gradient.off",
+        "creation.axes.on",
+        "creation.embed-theme.off",
+        "creation.persist-options"
+      ],
+      "coverage": "missing",
+      "existing_nodes": [],
+      "reason": "Прямой эквивалент полного сценария пока не найден.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Полный сценарий требует rounded/gradient/axes/theme/cancel переходы source; наличие direction-node.not доказывает полного покрытия строки каталога.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [
+        "tests/ui/test_charts_reuse_async.py::test_charts_creation_direction"
+      ],
+      "candidate_feature_subset": [
+        "creation.direction.left"
+      ],
+      "subset_execution": {
+        "creation.direction.left": "Код и контрактные selfcheck подготовлены (22 PASS); продуктовый Chrome-runtime НЕ запускался — node в main не исполнен. Сволга rounded/gradient/axes/theme ЭТИМ node НЕ покрываются; только direction и (для right-cancel) штатный outside-close."
+      }
+    },
+    {
+      "source_id": "bar.creation.right-cancel",
+      "source_features": [
+        "creation.direction.right",
+        "creation.rounded.off",
+        "creation.gradient.on",
+        "creation.axes.off",
+        "creation.embed-theme.on",
+        "creation.cancel"
+      ],
+      "coverage": "missing",
+      "existing_nodes": [],
+      "reason": "Прямой эквивалент полного сценария пока не найден.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Полный сценарий требует rounded/gradient/axes/theme/cancel переходы source; наличие direction-node.not доказывает полного покрытия строки каталога.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [
+        "tests/ui/test_charts_reuse_async.py::test_charts_creation_direction",
+        "tests/ui/test_charts_reuse_async.py::test_charts_creation_cancel"
+      ],
+      "candidate_feature_subset": [
+        "creation.direction.right",
+        "creation.cancel"
+      ],
+      "subset_execution": {
+        "creation.direction.right/.creation.cancel": "Код и контрактные selfcheck подготовлены (22 PASS); продуктовый Chrome-runtime НЕ запускался — node в main не исполнен. Сволга rounded/gradient/axes/theme ЭТИМ node НЕ покрываются; только direction и (для right-cancel) штатный outside-close."
+      }
+    },
+    {
+      "source_id": "bar.data.values",
+      "source_features": [
+        "data.category-text",
+        "data.positive",
+        "data.negative",
+        "data.zero",
+        "data.multi-series",
+        "data.multi-category"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_waterfall_edit_survives_reload"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия. Слот A подтвердил 5 числовых граничных значений; data.category-text/multi-series/multi-category остаются NOT_RUN.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [
+        "tests/ui/test_charts_reuse_async.py::test_chart_reuse_single_cell_edit_and_reopen",
+        "tests/ui/test_charts_reuse_async.py::test_charts_reuse_label_edit_and_reopen"
+      ],
+      "candidate_feature_subset": [
+        "data.positive",
+        "data.zero",
+        "data.negative",
+        "category-label-edit",
+        "series-label-edit",
+        "save-reopen"
+      ]
+    },
+    {
+      "source_id": "bar.data.structure",
+      "source_features": [
+        "data.row.add",
+        "data.row.delete",
+        "data.column.add",
+        "data.column.delete"
+      ],
+      "coverage": "missing",
+      "existing_nodes": [],
+      "reason": "Прямой эквивалент полного сценария пока не найден.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [
+        "tests/ui/test_charts_reuse_async.py::test_charts_data_row_insert_delete",
+        "tests/ui/test_charts_reuse_async.py::test_charts_data_column_insert_delete"
+      ],
+      "candidate_feature_subset": [
+        "data.row.add",
+        "data.row.delete",
+        "data.column.add",
+        "data.column.delete"
+      ],
+      "subset_execution": {
+        "data.row.add/delete": "PASS pilot 138.69s (.reports/charts-reuse-opencode/wave-d/pilot-row-path.raw.log)",
+        "data.column.add/delete": "LEDGER a61a6965 (2026-11-23T04:38Z): observe_target_save=True убрал PersistedStateTimeout; все data oracle (вставка/заполнение/reopen/удаление) ПРОШЛИ; падение только на финальном assert not console_errors — application-level сообщение \"Presentation not screenshots or presentation not user\" (OBSERVED/CAUSE UNKNOWN). Продуктовый PASS по строке не заявляется."
+      }
+    },
+    {
+      "source_id": "bar.data.transpose",
+      "source_features": [
+        "data.transpose-table",
+        "data.transpose-chart"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [],
+      "reason": "Незавершённый сценарий остался в codex/charts-python-reuse и не поставлен в main.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [
+        "tests/ui/test_charts_reuse_async.py::test_charts_reuse_transpose_and_restore",
+        "tests/ui/test_charts_reuse_async.py::test_charts_data_transpose_chart"
+      ],
+      "candidate_feature_subset": [
+        "sheet-transpose",
+        "sheet-transpose-roundtrip",
+        "data.transpose-chart"
+      ],
+      "subset_execution": {
+        "sheet-transpose-roundtrip": "Исторический PASS подтверждён resume-e/autosave-transpose-zero.raw.log (2 passed in 347.95s, snapshot 9adb6c1b4); текущий повтор FAIL, причина не установлена",
+        "chart-transpose": "FAIL OBSERVED/CAUSE UNKNOWN: mode=set slow then unfinished; PASS не подтверждён"
+      }
+    },
+    {
+      "source_id": "bar.data.total-row",
+      "source_features": [
+        "data.total-row.add",
+        "data.total-row.delete"
+      ],
+      "coverage": "missing",
+      "existing_nodes": [],
+      "reason": "Прямой эквивалент полного сценария пока не найден.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [
+        "tests/ui/test_charts_reuse_async.py::test_charts_data_total_row_toggle"
+      ],
+      "candidate_feature_subset": [
+        "data.total-row.add",
+        "data.total-row.delete"
+      ],
+      "subset_execution": {
+        "total-row show/hide persist": "FAIL OBSERVED/CAUSE UNKNOWN: mode=set slow then unfinished; no product verdict"
+      }
+    },
+    {
+      "source_id": "bar.data.boundaries",
+      "source_features": [
+        "data.long-label",
+        "data.empty-cell",
+        "data.boundary-number"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_waterfall_edit_survives_reload"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [
+        "tests/ui/test_charts_reuse_async.py::test_chart_reuse_single_cell_edit_and_reopen",
+        "tests/ui/test_charts_reuse_async.py::test_charts_data_long_label",
+        "tests/ui/test_charts_reuse_async.py::test_charts_data_clear_numeric_cell"
+      ],
+      "candidate_feature_subset": [
+        "data.boundary-number",
+        "data.long-label",
+        "data.empty-cell"
+      ],
+      "subset_execution": {
+        "data.boundary-number": "main-delivered 5 numeric cases PASS",
+        "data.long-label": "LEDGER a61a6965 (2026-11-23T04:38Z): observe_target_save=True убрал PersistedStateTimeout; 320-символьная категория и все data oracle ПРОШЛИ; падение только на финальном assert not console_errors — то же application-level сообщение (OBSERVED/CAUSE UNKNOWN). Продуктовый PASS по строке не заявляется.",
+        "data.empty-cell": "FAIL OBSERVED/CAUSE UNKNOWN + ORACLE_GAP characterization: clear UI empty, saved value 87; target-cell predicate added, no product verdict"
+      }
+    },
+    {
+      "source_id": "bar.workflow.type-theme",
+      "source_features": [
+        "workflow.change-type-return-bar",
+        "workflow.theme.light",
+        "workflow.theme.dark"
+      ],
+      "coverage": "missing",
+      "existing_nodes": [],
+      "reason": "Прямой эквивалент полного сценария пока не найден.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.workflow.history-save",
+      "source_features": [
+        "workflow.undo-redo",
+        "workflow.save",
+        "workflow.reopen-model"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_mekko_axis_label_types_can_be_changed_and_undone"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [
+        "tests/ui/test_charts_reuse_async.py::test_chart_reuse_single_cell_edit_and_reopen"
+      ],
+      "candidate_feature_subset": [
+        "workflow.save",
+        "workflow.reopen-model"
+      ]
+    },
+    {
+      "source_id": "bar.workflow.close-reedit",
+      "source_features": [
+        "workflow.close-without-save",
+        "workflow.edit-existing",
+        "workflow.thumbnail"
+      ],
+      "coverage": "missing",
+      "existing_nodes": [],
+      "reason": "Прямой эквивалент полного сценария пока не найден.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.columns.fill",
+      "source_features": [
+        "columns.fill.theme",
+        "columns.fill.custom",
+        "columns.fill.transparency",
+        "columns.fill.gradient",
+        "columns.fill.pattern"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_waterfall_segment_colors_survive_reload"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.columns.border-shadow",
+      "source_features": [
+        "columns.border",
+        "columns.shadow"
+      ],
+      "coverage": "missing",
+      "existing_nodes": [],
+      "reason": "Прямой эквивалент полного сценария пока не найден.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.columns.geometry-sort",
+      "source_features": [
+        "columns.bar-width",
+        "columns.category-width",
+        "columns.rounded",
+        "columns.sort"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_bar_widths_are_rendered"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.columns.visibility",
+      "source_features": [
+        "columns.segment-labels",
+        "columns.total-labels",
+        "columns.legend-hide-item"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_composite_label_visibility_is_rendered"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.labels.typography",
+      "source_features": [
+        "labels.font",
+        "labels.type"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_mekko_axis_fonts_are_rendered"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.labels.formats",
+      "source_features": [
+        "labels.number-format",
+        "labels.currency-format",
+        "labels.percent-format",
+        "labels.precision",
+        "labels.multiplier",
+        "labels.negative-style"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_three_decimal_labels_render_after_reload"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.labels.template",
+      "source_features": [
+        "labels.template",
+        "labels.separator-postfix",
+        "labels.template-reset"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_label_multiplier_and_literal_text_are_rendered"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.labels.layout",
+      "source_features": [
+        "labels.background",
+        "labels.move-reset",
+        "labels.groups-visibility"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_automatically_placed_label_preserves_color"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.axes.visibility",
+      "source_features": [
+        "axes.category-visibility",
+        "axes.value-visibility",
+        "axes.opposite"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_rotated_waterfall_axes_render_on_source_sides"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.axes.style-range",
+      "source_features": [
+        "axes.line-style",
+        "axes.label-style",
+        "axes.min-max",
+        "axes.step"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_custom_axis_style_is_rendered"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.axes.labels-sort",
+      "source_features": [
+        "axes.label-rotation-skip",
+        "axes.sort",
+        "axes.scale-values"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_reversed_categories_render_in_source_order"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.axes.grid",
+      "source_features": [
+        "axes.grid-horizontal",
+        "axes.grid-vertical"
+      ],
+      "coverage": "missing",
+      "existing_nodes": [],
+      "reason": "Прямой эквивалент полного сценария пока не найден.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.legend.basic",
+      "source_features": [
+        "legend.visibility",
+        "legend.position-align",
+        "legend.font",
+        "legend.item-remove-restore"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_legend_source_style_and_position_survive_reload"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.legend.external",
+      "source_features": [
+        "legend.external"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_chart_detach_legend_preserves_link_after_reload"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.legend.data-table",
+      "source_features": [
+        "legend.data-table"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_percent_data_table_shows_totals"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.annotations.arrows-lines",
+      "source_features": [
+        "annotations.diff-horizontal",
+        "annotations.diff-vertical",
+        "annotations.level-line",
+        "annotations.vertical-line",
+        "annotations.trend-line"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_difference_arrows_render_at_source_bars"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.annotations.break-gap-connector",
+      "source_features": [
+        "annotations.scale-break",
+        "annotations.gap",
+        "annotations.connector"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_thinkcell_import.py::test_imported_scale_breaks_are_rendered"
+      ],
+      "reason": "Существующий node покрывает поднабор; тип диаграммы и lifecycle могут отличаться.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.annotations.edit-delete",
+      "source_features": [
+        "annotations.edit-style-position",
+        "annotations.delete-menu-key",
+        "annotations.undo-redo-delete"
+      ],
+      "coverage": "missing",
+      "existing_nodes": [],
+      "reason": "Прямой эквивалент полного сценария пока не найден.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.links.create-update",
+      "source_features": [
+        "links.manager",
+        "links.create-file",
+        "links.update",
+        "links.change-path"
+      ],
+      "coverage": "needs_web_contract",
+      "existing_nodes": [],
+      "reason": "Проверить web-адаптер; Office-файловые пути и открытые книги автоматически не переносятся.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.links.errors-status",
+      "source_features": [
+        "links.missing-file",
+        "links.missing-sheet-range",
+        "links.status",
+        "links.break-restore"
+      ],
+      "coverage": "needs_web_contract",
+      "existing_nodes": [],
+      "reason": "Проверить web-адаптер; Office-файловые пути и открытые книги автоматически не переносятся.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "bar.license.watermark",
+      "source_features": [
+        "license.free-watermark",
+        "license.enterprise-no-watermark"
+      ],
+      "coverage": "not_applicable",
+      "existing_nodes": [],
+      "reason": "Роли и watermark плагина не определяют лицензирование Slider AI.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить применимость каждой feature и отсутствующие переходы; наличие node не доказывает полного покрытия.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "table.resize.minimum",
+      "source_features": [
+        "table.resize.minimum"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_tables_resize.py::test_editor_table_right_resize_handle_preserves_cell_text"
+      ],
+      "reason": "Web-поднабор; OLE/restart заменяются серверным чтением и повторным открытием.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить соответствующие ограничения на выбранном web baseline.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [
+        "tests/ui/test_charts_reuse_async.py::test_table_reuse_compression_and_reopen"
+      ],
+      "candidate_feature_subset": [
+        "visible-cells-after-compression",
+        "text-readback",
+        "save-reopen"
+      ]
+    },
+    {
+      "source_id": "table.font.controls",
+      "source_features": [
+        "table.font.controls"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_tables_formatting_persistence.py::test_editor_table_font_resize_grows_rows_and_restores_floor"
+      ],
+      "reason": "Web-поднабор; OLE/restart заменяются серверным чтением и повторным открытием.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить соответствующие ограничения на выбранном web baseline.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [],
+      "candidate_feature_subset": []
+    },
+    {
+      "source_id": "table.resize.external",
+      "source_features": [
+        "table.resize.external"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [
+        "tests/ui/test_editor_tables_resize.py::test_editor_table_corner_resize_persists_geometry_and_cell_text"
+      ],
+      "reason": "Web-поднабор; OLE/restart заменяются серверным чтением и повторным открытием.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Проверить соответствующие ограничения на выбранном web baseline.",
+      "existing_runtime_status": "NOT_REEXECUTED",
+      "candidate_nodes": [
+        "tests/ui/test_charts_reuse_async.py::test_table_reuse_compression_and_reopen"
+      ],
+      "candidate_feature_subset": [
+        "visible-cells-after-compression",
+        "text-readback",
+        "save-reopen"
+      ]
+    },
+    {
+      "source_id": "chartfill.toggle.solid-gradient",
+      "source_features": [
+        "theme.fromTable.solid",
+        "theme.fromTable.gradient",
+        "endChange.tableFill",
+        "save-reopen"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [],
+      "reason": "Web-поднабор: переключение TableFillToggle в таблице данных диаграммы; сначала сохраняется ИЗМЕНЁННОЕ состояние, затем отдельно исходное; смена цвета ячейки остаётся NOT_IMPLEMENTED/NOT_RUN.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Продуктовый прогон только в Chrome; подтвердить обе моды и независимый theme oracle.",
+      "existing_runtime_status": "NOT_RUN",
+      "candidate_nodes": [
+        "tests/ui/test_charts_reuse_async.py::test_charts_reuse_table_fill_toggle_and_reopen"
+      ],
+      "candidate_feature_subset": [
+        "toggle-aria-pressed",
+        "theme-contexts-fromTable",
+        "save-reopen"
+      ],
+      "source_lines": [
+        "slider-web-editor@38cb6ebf1548ff0fb30e6ee47858aa08ae667b04:src/lib/Chart/tableFill.ts:1-19",
+        "slider-web-editor@38cb6ebf1548ff0fb30e6ee47858aa08ae667b04:src/components/Items/types/ChartTypes/TableFillToggle.tsx:1-25",
+        "slider-web-editor@38cb6ebf1548ff0fb30e6ee47858aa08ae667b04:src/components/Items/types/ChartTypes/ChartDataTable.jsx:216-222",
+        "slider-web-editor@38cb6ebf1548ff0fb30e6ee47858aa08ae667b04:src/packages/chart/slider-chart-editor.js:32721"
+      ],
+      "oracle": "aria-pressed и текст кнопки согласованны; оба режима solid и gradient присутствуют с непустыми палитрами и строго bool fromTable; нормализованная сверка до/после показывает изменение только fromTable (данные, категории, серии и свойства цветов сохранены); сначала сохраняется изменённое состояние и переоткрывается, затем отдельно сохраняется исходное."
+    },
+    {
+      "source_id": "chartfill.undo-redo",
+      "source_features": [
+        "endChange.tableFill",
+        "native-undo",
+        "native-redo",
+        "theme-serialization"
+      ],
+      "coverage": "partial",
+      "existing_nodes": [],
+      "reason": "Незавершённый сценарий остался в codex/charts-python-reuse и не поставлен в main.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Продуктовый прогон в Chrome; подтвердить, что Undo/Redo не теряет режимы и цвета темы.",
+      "existing_runtime_status": "NOT_RUN",
+      "candidate_nodes": [
+        "tests/ui/test_charts_reuse_async.py::test_charts_reuse_table_fill_undo_redo"
+      ],
+      "candidate_feature_subset": [
+        "native-undo"
+      ],
+      "source_lines": [
+        "slider-web-editor@38cb6ebf1548ff0fb30e6ee47858aa08ae667b04:src/lib/Chart/tableFill.ts:1-19",
+        "slider-web-editor@38cb6ebf1548ff0fb30e6ee47858aa08ae667b04:src/components/Items/types/ChartTypes/TableFillToggle.tsx:1-25",
+        "slider-web-editor@38cb6ebf1548ff0fb30e6ee47858aa08ae667b04:src/components/Items/types/ChartTypes/ChartDataTable.jsx:216-222",
+        "slider-web-editor@38cb6ebf1548ff0fb30e6ee47858aa08ae667b04:src/packages/chart/slider-chart-editor.js:32721",
+        "slider-web-editor@38cb6ebf1548ff0fb30e6ee47858aa08ae667b04:src/components/Header/HeaderEditor.tsx:128-152",
+        "slider-autotests@132768001b3a42b5cbc344c53f2a438c59b6c41b:tests/ui/test_editor_history_regression.py:176-177"
+      ],
+      "oracle": "Кнопки 'Undo action'/'Redo action' переключают aria-pressed и сохранённый fromTable туда-обратно; Undo обязан восстановить точный chartData baseline ДО toggle (обратимость), без искусственных default-полей; после Redo состояние отлично от Undo и от initial, сохраняется и переоткрывается; данные/категории/серии/палитра не повреждены.",
+      "subset_execution": {
+        "native-undo": "FAIL: BUG-CHART-TABLE-FILL-UNDO",
+        "native-redo": "NOT_RUN: blocked by failed Undo",
+        "theme-serialization": "separate known_issues persistence test"
+      }
+    },
+    {
+      "source_id": "chartfill.cell-fill.preparatory",
+      "source_features": [
+        "jspreadsheet.cell-background-color",
+        "color-submenu"
+      ],
+      "coverage": "missing",
+      "existing_nodes": [],
+      "reason": "NOT_IMPLEMENTED runtime gap: смена цвета ячейки и визуальный эффект НЕ реализованы и НЕ перенесены. DOM контекстного меню JSpreadsheet не квалифицирован runtime. Это не автотест: исполняемого pytest-нода нет, locators и assertions не выдумываются.",
+      "runtime_status": "NOT_RUN",
+      "remaining": "Только source-привязка COLOR_LABELS и buildColorSubmenu. Точный trigger: разрешённое runtime-исследование JSpreadsheet в Chrome (получение locator'ов из наблюдения); затем можно проектировать автотест с независимым oracle. В число готовых проверок не входит.",
+      "existing_runtime_status": "NOT_RUN",
+      "candidate_nodes": [],
+      "candidate_feature_subset": [
+        "cell-background-color"
+      ],
+      "source_lines": [
+        "slider-web-editor@38cb6ebf1548ff0fb30e6ee47858aa08ae667b04:src/components/Items/types/ChartTypes/JSpreadsheet.tsx:54-68",
+        "slider-web-editor@38cb6ebf1548ff0fb30e6ee47858aa08ae667b04:src/components/Items/types/ChartTypes/JSpreadsheet.tsx:255-271"
+      ],
+      "oracle": "НЕТ (NOT_IMPLEMENTED): требуется независимый oracle и runtime-квалификация DOM перед добавлением проверок; текущий node всегда skip с NOT_RUN и не является покрытием смены цвета ячейки."
+    }
+  ]
+}

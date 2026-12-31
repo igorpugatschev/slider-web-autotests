@@ -1,0 +1,54 @@
+{
+  "total_nodes": 4266,
+  "counts": {
+    "prod_regression": 2844,
+    "stage_delta": 1417,
+    "known_issues": 5,
+    "quarantine": 0
+  },
+  "pyramid_counts": {
+    "unit": 1258,
+    "component": 329,
+    "api": 1373,
+    "ui": 1259,
+    "e2e": 47
+  },
+  "node_kind_counts": {
+    "framework_contract_test": 1554,
+    "product_test": 2712
+  },
+  "framework_counts": {
+    "prod_regression": 1535,
+    "stage_delta": 19,
+    "known_issues": 0,
+    "quarantine": 0
+  },
+  "product_counts": {
+    "prod_regression": 1309,
+    "stage_delta": 1398,
+    "known_issues": 5,
+    "quarantine": 0
+  },
+  "framework_pyramid_counts": {
+    "unit": 1219,
+    "component": 329,
+    "api": 0,
+    "ui": 6,
+    "e2e": 0
+  },
+  "product_pyramid_counts": {
+    "unit": 39,
+    "component": 0,
+    "api": 1373,
+    "ui": 1253,
+    "e2e": 47
+  },
+  "unclassified": [],
+  "unclassified_pyramid": [],
+  "unclassified_product_component": [],
+  "invalid": [],
+  "orphan_rules": [],
+  "orphan_pyramid_rules": [
+    "framework_tests/test_concurrent_runs.py::test_real_chrome_and_yandex_matrix_against_loopback"
+  ]
+}

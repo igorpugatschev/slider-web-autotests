@@ -1,0 +1,89 @@
+# Контракт статического гейта качества кода framework-стороны slider-autotests.
+#
+# Инструменты внешние (unclebob/crapper, unclebob/dryer; лицензия 0BSD),
+# закреплены по коммиту и живут вне репозитория в `.quality-tools/`.
+# Проектное `.venv` они не трогают.
+#
+# Единственная точка запуска гейта — `scripts/run_code_quality_gate.py`.
+# Установка инструментов — `scripts/setup_quality_tooling.py`.
+#
+# Гейт НЕ запускает pytest: покрытие требует санкционированного раннера,
+# поэтому стадия coverage по умолчанию выключена и видна в отчёте как
+# `disabled` с причиной, а не молча пропускается.
+version: 1
+
+toolchain:
+  dir: .quality-tools
+  venv: .quality-tools/venv
+  manifest: .quality-tools/toolchain.json
+  repositories:
+    - name: crapper
+      url: https://github.com/unclebob/crapper.git
+      commit: 6fd92c4c9bcc56efb64a2f8743d5a2993bcfd42d
+      module: crapper
+    - name: dryer
+      url: https://github.com/unclebob/dryer.git
+      commit: 66ff6d21a42c04afcad89c78a80066176d1294b0
+      module: dryer
+
+# Область анализа: только код framework-стороны, который пишут агенты.
+# Тестовые файлы (test_*.py, *_test.py, conftest.py) и каталоги tests/spec
+# исключаются самими инструментами.
+scope:
+  include:
+    - utils
+    - scripts
+    - clients
+    - models
+    - config
+
+  # Дополнительные области того же продукта. Фреймворк и тесты — единое ПО,
+  # поэтому у них один гейт; различаются сигналы и долг.
+  #
+  # measure — область измеряется, baseline фиксирует текущий долг, исправлять
+  # его не требуется, но и расти он не может: новая пара дубликатов — нарушение.
+  # enforce — область обязана быть чистой, записи baseline для неё запрещены.
+  #
+  # Сложность тел тестов не измеряется: длинный линейный сценарий имеет низкую
+  # цикломатическую сложность и при этом плох, поэтому CRAP здесь не сигнал.
+  #
+  # Профиль области задаётся отдельно от профиля гейта: строгие пороги для
+  # тестов не должны менять измерение framework-кода.
+  areas:
+    - id: tests
+      include:
+        - tests
+      mode: measure
+      threshold: 0.9
+      min_lines: 8
+      min_nodes: 30
+
+stages:
+  # Сложность: crapper считает decision points, CRAP без покрытия = N/A.
+  # Правило ub-mode «каждая функция дешевле CRAP 10» при полном покрытии
+  # означает CC ≤ 10, поэтому порог по сложности — 10.
+  complexity:
+    enabled: true
+    max_complexity: 10
+    max_crap: 10
+
+  # Дублирование: dryer, порог сходства 0.8 (правило ub-mode).
+  duplication:
+    enabled: true
+    threshold: 0.8
+    min_lines: 6
+    min_nodes: 20
+
+  # Покрытие: требует LCOV от санкционированного раннера.
+  coverage:
+    enabled: true
+    reason: >-
+      Гейт не запускает pytest: покрытие framework-кода производит обязательный
+      полный прогон framework_tests с --cov. Стадия проверяет наличие lcov-файла
+      и переключает порог сложности с CC на CRAP.
+    lcov: target/coverage/python/lcov.info
+
+# Куда складывать артефакты прогона. Каталог игнорируется git.
+report:
+  dir: reports/code-quality
+  file: code-quality-gate.json

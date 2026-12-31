@@ -1,0 +1,81 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "slider-autotests"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27.0",
+    "pydantic>=2.0.0",
+    "pytest>=7.4.0",
+    "pytest-xdist>=3.8.0",
+    "coverage>=7.17.0",
+    "pytest-cov>=7.1.0",
+    "filelock>=3.29.0",
+    "allure-pytest>=2.13.0",
+    "python-dotenv>=1.0.0",
+    "pyyaml>=6.0",
+    "pymysql>=1.1.0",
+    "psycopg[binary]>=3.2.0",
+    "playwright>=1.58.0",
+    "pytest-playwright>=0.7.0",
+    "pytest-asyncio>=1.4.0",
+    "pillow>=12.2.0",
+    "pypdf==6.16.2",
+    "jsonschema>=4.26,<5",
+    "python-pptx>=1.0.2",
+    "requests>=2.31.0",
+]
+
+[project.optional-dependencies]
+audio = ["sounddevice==0.5.6"]
+structure-eval = ["eval-ai-library==0.8.6", "langdetect==1.0.9"]
+
+[tool.pytest.ini_options]
+testpaths = ["framework_tests"]
+asyncio_mode = "auto"
+addopts = "-p utils.framework_isolation -p utils.pytest_test_layers --strict-markers --ignore=tests/test_db_debug_endpoints.py"
+markers = [
+    "concurrent_safe(mode): сценарий проверен на изоляцию readonly или owned",
+    "prod_regression: строгий слой принятого production-контракта",
+    "stage_delta: проверки функциональности из prod..stage",
+    "known_issues: выпущенные известные дефекты с strict xfail",
+    "quarantine: доказанно flaky тесты в отдельном non-blocking прогоне",
+    "adversarial: рискованный тест с обязательным явным opt-in и изолированными данными",
+    "rate_limit: тест ограничения частоты с дополнительным явным opt-in",
+    "framework: тест инфраструктуры slider-autotests без product side effects",
+    "ui: UI-тесты на pytest-playwright (запускать `pytest -m ui`; исключать `pytest -m 'not ui'`)",
+    "task_28478_targeted: targeted gate булевых операций, Intersect и image-fill задачи 28478",
+    "layer_unit: изолированные unit-тесты без внешней системной границы",
+    "layer_component: component/integration-тесты локальной границы компонентов",
+    "layer_api: тесты публичной API-границы",
+    "layer_ui: браузерные UI-тесты",
+    "layer_e2e: сквозные пользовательские сценарии",
+    "ai: AI-related tests for Slider AI product features; use submarkers to distinguish contract, transport and quality layers",
+    "ai_transport: слой реальных AI/provider transport-запросов Slider AI",
+    "ai_quality: слой семантической оценки AI-ответов по rubrics/datasets/evaluator thresholds",
+]
+
+[tool.coverage.run]
+# Покрытие framework-кода производит санкционированный раннер, а не гейт:
+#   coverage run -m pytest framework_tests/ -q
+#   coverage lcov
+# Файл LCOV читает scripts/run_code_quality_gate.py, когда стадия coverage включена.
+source = ["utils", "scripts", "clients", "models", "config"]
+branch = true
+data_file = "target/coverage/.coverage"
+omit = ["tests/*", "*/tests/*"]
+
+[tool.coverage.report]
+exclude_also = [
+    "pragma: no cover",
+    "if TYPE_CHECKING:",
+]
+
+[tool.coverage.lcov]
+output = "target/coverage/python/lcov.info"
+
+[tool.setuptools]
+packages = ["clients", "models", "config", "utils", "performance"]

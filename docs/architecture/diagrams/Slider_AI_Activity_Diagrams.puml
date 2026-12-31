@@ -1,0 +1,736 @@
+    @startuml
+' =============================================================================
+' Slider AI — Activity Diagrams (бизнес-алгоритмы)
+' =============================================================================
+' Date: 2026-05-21 source-audit refresh (baseline model from 2026-05-12)
+
+skinparam backgroundColor white
+skinparam activity {
+    BackgroundColor LightYellow
+    BorderColor Orange
+    FontColor Black
+    FontSize 12
+}
+skinparam diamond {
+    BackgroundColor LightGreen
+    BorderColor DarkGreen
+}
+skinparam note {
+    BackgroundColor LightBlue
+    BorderColor SteelBlue
+}
+
+' =============================================================================
+' 1. АЛГОРИТМ АКТИВАЦИИ ЛИЦЕНЗИОННОГО КЛЮЧА
+' =============================================================================
+title Алгоритм активации лицензионного ключа
+
+start
+
+:Пользователь вводит ключ, email, name, country;
+:POST /api/activation_key\n{key, email, name, country};
+
+:ValidateLicensy.is_valide_api()\nПроверка формата ключа;
+
+if (Ключ валидный?) then (нет)
+    :Вернуть ошибку;
+    stop
+else (да)
+endif
+
+:SELECT * FROM Keys_ai\nWHERE key = {key} AND used = false;
+
+if (Ключ найден и не использован?) then (нет)
+    :Вернуть ошибку "Ключ уже активирован";
+    stop
+else (да)
+endif
+
+:Вычислить valid_until = now + delta_days\n(из Keys_time по типу лицензии);
+
+:UPDATE Keys_ai SET\nused = true,\ndate_activation = now,\nvalid_until = valid_until;
+
+if (Пользователь с email существует?) then (нет)
+    :function_create_new_account()\nСоздать Users;
+    :ID_USER = новый пользователь;
+else (да)
+    :ID_USER = существующий пользователь;
+endif
+
+:INSERT INTO Keys_Users\n(id_keys_ai, id_users);
+
+:UPDATE Users SET\naccount_type = LST_TYPE_ACCOUNT[type_licensy],\nvalid_until = valid_until;
+
+:activation_licensy_for_email()\nОтправка email об активации;
+
+:INSERT INTO History\n"Account USED KEY";
+
+:Вернуть {data: true, name_license,\nvalid_until, email_user};
+
+stop
+
+note right
+    Типы лицензий:
+    0 - Free
+    1 - Standard
+    2 - Pro
+    3 - Business
+    4 - Enterprise
+
+    Покрытие: 2/5 веток (40%)
+    ✅ Создание/чтение пользователя через sign_in — test_team_pptx_health_new.py::test_team_sign_in
+    ✅ Обновление профиля (account_type/email/name) — test_user_extended.py (8 тестов)
+    ❌ POST /api/activation_key с валидным ключом — НЕТ теста
+    ❌ Невалидный/использованный ключ → ошибка — НЕТ теста
+    ❌ activation_licensy_for_email (отправка email) — НЕТ теста
+end note
+
+' =============================================================================
+' 2. ГРУППОВЫЕ ОПЕРАЦИИ НАД СЛАЙДАМИ (group_operation)
+' =============================================================================
+title Групповые операции над слайдами
+
+start
+
+:POST /api/v1/presentation/group_operation\n{id_pres, isTemplate, operations[]};
+
+:Проверка доступа к презентации\n(владелец или team_admin);
+
+if (Доступ есть?) then (нет)
+    :Вернуть 403 Forbidden;
+    stop
+else (да)
+endif
+
+:Загрузить api_rest JSON презентации;
+
+repeat
+    :Взять следующую операцию из operations[];
+    
+    if (operation.name) then (add)
+        :SliderWebExport.action = "add";
+        :Создать файл slide-XX.png из cover_slide;
+        :Вставить слайд в api_rest JSON\nна позицию slide_number;
+    elseif (move)
+        :SliderWebExport.action = "move";
+        :Переименовать файлы slide-XX.png\n(поменять номера местами);
+        :Обновить порядок в api_rest JSON;
+    elseif (delete)
+        :SliderWebExport.action = "delete";
+        :Удалить файл slide-XX.png;
+        :Удалить слайд из api_rest JSON;
+    endif
+    
+    :make_action()\nМанипуляция с файлами covers;
+    
+repeat while (Есть ещё операции?) is (да)
+-> нет;
+
+:rezult_upload()\nСохранить результат;
+
+:UPDATE slider_presentation SET\napi_rest = обновлённый JSON;
+
+:Вернуть {success: true};
+
+stop
+
+note right
+    Операции выполняются последовательно.
+    Файлы хранятся в S3:
+    presentation/user{uid}/presentation{id}/covers/
+    slide-01.png, slide-02.png, ...
+
+    Покрытие: 5/6 веток (83%)
+    ✅ add — test_slide_management.py::test_add_slide, test_add_slide_with_elements, test_add_slide_at_position
+    ✅ delete — test_slide_management.py::test_delete_slide
+    ✅ move (reorder) — test_slide_management.py::test_move_slide_reorder
+    ✅ duplicate (доп. ветка) — test_slide_management.py::test_duplicate_slide
+    ✅ 403 Forbidden (нет доступа) — test_slide_management.py::test_delete_slide_other_presentation
+    ❌ Прямой вызов /presentation/group_operation с массивом операций — НЕТ теста
+    Всего: test_slide_management.py — 11 тестов
+end note
+
+' =============================================================================
+' 3. АЛГОРИТМ ПРИГЛАШЕНИЯ В КОМАНДУ
+' =============================================================================
+title Приглашение пользователя в команду
+
+start
+
+:Владелец (Business+) открывает "Команда";
+
+:POST /api/v1/team/add\n{email};
+
+if (У пользователя есть бизнес-лицензия?) then (нет)
+    :Вернуть 403 "Нужна Business лицензия";
+    stop
+else (да)
+endif
+
+if (Email валидный?) then (нет)
+    :Вернуть 400 "Невалидный email";
+    stop
+else (да)
+endif
+
+if (Пользователь уже в команде?) then (да)
+    :Вернуть 409 "Уже в команде";
+    stop
+else (нет)
+endif
+
+if (Пользователь с email существует?) then (нет)
+    :Создать TeamsTokens\n{for_email: email, token: UUID,\naccepted: false, id_owner: владелец};
+    :procedure_send_invite(email, token)\nОтправить email с ссылкой на приглашение;
+else (да)
+    :Создать TeamsTokens\n{for_email: email, token: UUID,\naccepted: false, id_owner: владелец};
+    :procedure_send_invite(email, token)\nОтправить email с ссылкой на приглашение;
+endif
+
+:Вернуть {success: true, token};
+
+note right
+    Email содержит ссылку:\n/team/sign_in_team?token={token}\n\nПри принятии приглашения:\n- team_admin_id обновляется на fake_user_id\n- JWT пользователя обновляется\n- Появляется доступ к командным презентациям
+
+    Покрытие: 5/6 веток (83%)
+    ✅ Успешное приглашение — test_team.py::test_team_invite_member, test_team_pptx_health_new.py::test_team_add_member
+    ✅ Невалидный email → 400/422 — test_team.py::test_team_invite_invalid_email
+    ✅ Уже в команде / собственный email — test_team.py::test_team_invite_self, test_team_pptx_health_new.py::test_team_add_existing
+    ✅ Без авторизации → 401 — test_team.py::test_team_invite_unauthorized
+    ✅ Незарегистрированный email — test_team.py::test_team_invite_nonexistent_email
+    ❌ Проверка отсутствия Business лицензии → 403 — НЕТ теста
+    Всего: test_team.py (10) + test_team_pptx_health_new.py (16, частично)
+end note
+
+' =============================================================================
+' 4. PPTX → WEB КОНВЕРТАЦИЯ (детальный алгоритм)
+' =============================================================================
+title PPTX → WEB конвертация (полный цикл)
+
+start
+
+:POST /api/v1/convertor\n(PPTX файл);
+
+:Проверка авторизации (JWT);
+
+if (Файл валидный PPTX?) then (нет)
+    :Вернуть 400 "Неверный формат";
+    stop
+else (да)
+endif
+
+:ConverterHandlerWebToPPTX(file_content)\nЧтение и парсинг PPTX;
+
+:WebPresentation(mail=...)\nИнициализация web-презентации;
+
+repeat
+    :Взять следующий слайд из PPTX;
+    :Рендерить слайд в PNG;\
+    :Создать cover-файл slide-XX.png;
+    :Извлечь текст и элементы слайда;
+    :Добавить в api_rest JSON;
+repeat while (Есть ещё слайды?) is (да)
+-> нет;
+
+:Генерация полного api_rest JSON\n(структура Api: colors, fonts, slides);
+
+:CREATE SliderPresentation\n(user_id, content='web', api_rest);
+
+:Сохранить cover-файлы в S3\npresentation/user{uid}/presentation{id}/covers/;
+
+:Вернуть {id, name, slides_num};
+
+note right
+    Конвертация синхронная.
+    Для больших файлов (>200 слайдов)
+    может превысить timeout.
+
+    Результат: полноценная WEB-презентация,
+    доступная для редактирования в редакторе.
+
+    Покрытие: 4/4 веток (100%)
+    ✅ Успешная конвертация — test_pptx_convert.py (2 теста)
+    ✅ Boundary (большие файлы, лимиты) — test_pptx_convert_boundary.py (2 теста)
+    ✅ Расширенные кейсы (status, confirm, upload) — test_pptx_convert_extended.py (8 тестов)
+    ✅ Конвертация в составе командного потока — test_team_pptx_health_new.py::test_pptx_convert_upload, test_pptx_status, test_pptx_confirm, test_pptx_convert_large
+    Итого: ~16 тестов на алгоритм
+end note
+
+stop
+
+' =============================================================================
+' 5. АВТОСОХРАНЕНИЕ ПРЕЗЕНТАЦИИ (Editor)
+' =============================================================================
+title Автосохранение презентации в редакторе
+
+start
+
+:Пользователь редактирует презентацию;
+
+if (Изменения есть?) then (нет)
+    stop
+else (да)
+endif
+
+:useSavePresentation().getSaveObj()\nHook в src/lib/useSavePresentaion.ts\n(перенесён из LoadSlidesStore);
+
+:Сериализовать SlideStore.slides\n(убрать image refs);
+
+:Сериализовать ItemStore.items\n(убрать ref/mediaRef,\nконвертировать cameraPosition/cameraTarget в массивы);
+
+if (Есть blob/data:image URL?) then (да)
+    :Конвертировать в base64\nчерез useBase64().imageUrlToBase64;
+endif
+
+:Обработать таблицы\n(fontSize, fontWeight, textAlign,\nудалить HTML entities);
+
+:Добавить recentlyUsedFontFamilies\n(LIFO max 3);
+
+:Сформировать объект Api;
+
+:exportPresentation({mode: 'set',\nid_pres, api})\nPOST /api/rest_presentation;
+
+if (Успешно сохранено?) then (нет)
+    :Записать в IndexedDB\n(оффлайн-режим);
+    :Показать ошибку пользователю;
+    stop
+else (да)
+endif
+
+:Обновить URL с presentation_id;
+
+:Очистить IndexedDB\n(данные синхронизированы);
+
+:Показать "Сохранено";
+
+stop
+
+note right
+    Автосохранение происходит:
+    - При явном нажатии Ctrl+S
+    - Периодически ( debounce )
+    - При закрытии вкладки (beforeunload)
+
+    ⚠️ Текущее ограничение:
+    - getSaveObj перенесён из LoadSlidesStore → useSavePresentation hook
+    - ErrorBoundary удалён из main.jsx
+
+    IndexedDB используется как fallback
+    при отсутствии соединения.
+
+    Покрытие: 0/5 веток (0%) — UI-логика, не покрыта pytest API-тестами
+    ❌ getSaveObj / сериализация slides — НЕТ теста (нужен Playwright UI)
+    ❌ Конвертация blob/data:image → base64 — НЕТ теста
+    ❌ Фолбэк IndexedDB при offline — НЕТ теста
+    ❌ Обновление URL с presentation_id — НЕТ теста
+    ❌ Очистка IndexedDB после успеха — НЕТ теста
+    Косвенно: POST /api/rest_presentation покрыт через test_create_presentation.py
+    и test_presentation_name_length.py; strict save/load read-back — AUTO-097/AUTO-099 gap
+end note
+
+' =============================================================================
+' 6. ИСТОРИЯ ДЕЙСТВИЙ ПОЛЬЗОВАТЕЛЯ (History API)
+' =============================================================================
+title Логирование действий пользователя
+
+start
+
+:Действие пользователя;
+
+if (Тип действия?) then (login)
+    :INSERT INTO history_user_presentation\n(user_id, action='login', ip, date);
+elseif (rename)
+    :INSERT INTO history_user_presentation\n(user_id, action='rename',\npresentation_id, old_name, new_name);
+elseif (delete)
+    :INSERT INTO history_user_presentation\n(user_id, action='delete',\npresentation_id);
+elseif (create)
+    :INSERT INTO history_user_presentation\n(user_id, action='create',\npresentation_id, template_id);
+else (other)
+    :INSERT INTO history_user_presentation\n(user_id, action, details);
+endif
+
+:GET /api/v1/history/user → CSV;
+
+:CSV: login, IP, date\nдля каждого действия;
+
+stop
+
+note right
+    Покрытие: 4/5 веток (80%)
+    ✅ login (CSV экспорт) — test_history_api.py::test_get_user_history_csv
+    ✅ create/open/save (POST /presentation/history) — test_history_api.py::test_create_history_open, test_create_history_save
+    ✅ presentations history (rename/delete) — test_history_api.py::test_get_user_presentations_history
+    ✅ Без авторизации → 401/422 — test_history_api.py::test_get_user_history_unauthorized, test_get_presentations_history_unauthorized
+    ❌ Явная ветка delete действия — частично покрыта (нет отдельного теста на DELETE history)
+    Всего: test_history_api.py — 9 тестов
+end note
+
+' =============================================================================
+' 7. ЗАГРУЗКА ФАЙЛА В БИБЛИОТЕКУ (Library API)
+' =============================================================================
+title Загрузка и управление файлами библиотеки
+
+start
+
+:POST /library\nmultipart/form-data: file, path;
+
+if (Авторизация?) then (нет)
+    :Вернуть 401;
+    stop
+else (да)
+endif
+
+:save_image_user_library(file, user_id);
+
+:Сохранить в S3:\nstatic/cloud/library/{user_id}/{path}/{filename};
+
+if (Файл сохранён?) then (нет)
+    :Вернуть ошибку сохранения;
+    stop
+else (да)
+endif
+
+:INSERT INTO users_files\n(user_id, file_path, file_name);
+
+:Вернуть {file_url, file_id};
+
+note right
+    Дерево: GET /api/library/tree
+    Список: GET /api/library/list
+    Удаление: DELETE /api/library/del/{id}
+    ⚠️ SEC-002: Explorer публичный!
+
+    Покрытие: 4/5 веток (80%)
+    ✅ Список файлов — test_library_api.py::test_library_list
+    ✅ Без авторизации → 401 — test_library_api.py::test_library_list_unauthorized
+    ✅ Дерево / explorer — test_library_api.py::test_library_tree, test_library_explorer_list
+    ✅ SEC-002 (explorer публичный) — test_library_api.py::test_library_explorer_unauthorized
+    ❌ Multipart upload файла (POST /library с file) — нет реального upload-теста (только add/del)
+    Всего: test_library_api.py — 7 тестов
+end note
+
+stop
+
+' =============================================================================
+' 8. CRON: ОЧИСТКА ДАННЫХ
+' =============================================================================
+title Cron задача — очистка устаревших данных
+
+start
+
+:POST /api/v1/cron/delete\n(?secret=xxx);
+
+:⚠️ Проверка секрета;\
+
+note right
+    УЯЗВИМОСТЬ: секрет не проверяется!
+    Эндпоинт возвращает 200 без секрета
+    SEC-001: Critical
+end note
+
+if (Секрет передан?) then (нет)
+    :⚠️ Всё равно 200 (баг защиты);
+else (да)
+endif
+
+:SELECT просроченные записи;\nWHERE valid_until < NOW();
+
+if (Есть просроченные?) then (нет)
+    :Вернуть {deleted: 0};
+    stop
+else (да)
+endif
+
+:DELETE просроченные записи;
+
+:Вернуть {deleted: N};
+
+stop
+
+note right
+    Покрытие: 3/4 веток (75%)
+    ✅ POST /api/cron/delete без секрета → 200 (SEC-001 баг) — test_cron_api.py::test_cron_delete_no_auth
+    ✅ POST /api/cron/delete с обычным JWT → 200 — test_cron_api.py::test_cron_delete_with_jwt
+    ✅ Прочие cron (mini_slides, library/size, cover_img) — test_cron_api.py::test_cron_mini_slides_no_auth, test_cron_library_size_no_auth, test_cron_cover_img_no_auth
+    ❌ Реальный SELECT/DELETE просроченных записей (валидация {deleted: N}) — НЕТ теста
+    Всего: test_cron_api.py — 5 тестов
+end note
+
+' =============================================================================
+' 9. UTILS: СОХРАНЕНИЕ ИЗОБРАЖЕНИЯ ИЗ ВИДЕО
+' =============================================================================
+title Сохранение изображения из видео (VIMEO/RUTUBE)
+
+start
+
+:POST /utils/v1/image\n{id: video_id, service: vimeo/rutube};
+
+if (Авторизация?) then (нет)
+    :Вернуть 401;
+    stop
+else (да)
+endif
+
+if (service в ('vimeo', 'rutube')?) then (нет)
+    :Вернуть 422;
+    stop
+else (да)
+endif
+
+:GetImageForUrlVideo(video_id, service)\nПолучить URL thumbnail;
+
+:chunk_download_file(image_url);
+
+if (Загрузка успешна?) then (нет)
+    :DELETE из DB (cleanup);\nВернуть FILE_DOWNLOAD_ERROR;
+    stop
+else (да)
+endif
+
+:save_image_user_library(image_data);\nВ библиотеку пользователя;
+
+:Вернуть {file_url};
+
+stop
+
+note right
+    Покрытие: 4/4 веток (100%)
+    ✅ VIMEO видео — test_utils_api.py::test_save_image_vimeo
+    ✅ RUTUBE видео — test_utils_api.py::test_save_image_rutube
+    ✅ Невалидный сервис → 422 — test_utils_api.py::test_save_image_unsupported_service, test_save_image_empty_body
+    ✅ Без авторизации → 401 — test_utils_api.py::test_save_image_unauthorized
+    Доп.: POST /utils/v1/session (публичный) — test_save_session_save_action, test_save_session_no_id_pres, test_save_session_empty_body
+    Всего: test_utils_api.py — 9 тестов
+end note
+
+' =============================================================================
+' 10. GIGACHAT: ГЕНЕРАЦИЯ ТЕКСТА
+' =============================================================================
+title GigaChat AI — генерация текста по промпту
+
+start
+
+:POST /api/v2/gigachat/chat\n{prompt, model, streaming};
+
+if (Авторизация?) then (нет)
+    :Вернуть 401;
+    stop
+else (да)
+endif
+
+:GET /api/v2/gigachat/token/balance;
+
+if (balance > 0?) then (нет)
+    :Вернуть ошибку: недостаточно токенов;
+    stop
+else (да)
+endif
+
+:POST GigaChat API /chat/completions\n{messages: [{role: user, content: prompt}]};
+
+if (prompt пустой?) then (да)
+    :⚠️ GigaChat генерирует что-то по умолчанию\n200 (баг — должно быть 422);
+else (нет)
+    :GigaChat обрабатывает промпт;
+endif
+
+:GigaChat --> {choices: [{message: {content}}]};
+
+:UPDATE keys_users\nSET used_tokens = used_tokens + tokens_used;
+
+:Вернуть {text, tokens_used};
+
+stop
+
+note right
+    Покрытие: 5/5 веток (100%)
+    ✅ Без авторизации → 401 — test_gigachat_ai.py::test_gigachat_unauthorized, test_get_token_balance_unauthorized, test_gigachat_files_unauthorized
+    ✅ GET /token/balance — test_gigachat_ai.py::test_get_ai_token_balance
+    ✅ Валидный prompt → 200 — test_gigachat_ai.py::test_gigachat_valid_prompt
+    ✅ Пустой prompt → 200 (баг) — test_gigachat_ai.py::test_gigachat_empty_prompt
+    ✅ Файлы (list/info/delete без id → 422) — test_gigachat_ai.py::test_gigachat_list_files, test_gigachat_file_info_no_id, test_gigachat_delete_file_no_id
+    Доп. AI-аудит: test_critical14_audit.py (14 тестов), test_ai_basic.py (6), test_ai_new_api.py (8), test_llm_api.py (5)
+    Всего: test_gigachat_ai.py — 9 тестов
+end note
+
+' =============================================================================
+' 11. ADMIN: УПРАВЛЕНИЕ ПОЛЬЗОВАТЕЛЯМИ
+' =============================================================================
+title Admin API — управление пользователями
+
+start
+
+:GET /admin/users_list\nAuthorization: Bearer {admin_token};
+
+if (JWT валидный?) then (нет)
+    :Вернуть 401;
+    stop
+else (да)
+endif
+
+if (role == admin?) then (нет)
+    :Вернуть 403 Forbidden;
+    stop
+else (да)
+endif
+
+:SELECT * FROM users;
+
+:Вернуть JSON пользователей;
+
+note right
+    12 admin-эндпоинтов:
+    - users_list, users_list/team
+    - restore-presentations
+    - subscriptions/summary, detail
+    - activation-account
+    - blocked_users (block/unblock)
+    - create-fix-page
+    - presentation-versions/search, list
+    - upload_pptx_ready, upload_pdf_ready
+    ⚠️ BUG-008/009: 500 на пустом body
+
+    Покрытие: 4/4 веток (100%)
+    ✅ JWT валидный + role=admin (happy path) — test_admin_api.py::test_admin_get_users_list, test_admin_get_users_teams, test_admin_restore_presentations, test_admin_subscriptions_summary, test_admin_activate_account, test_admin_block_user, test_admin_unblock_user, test_admin_create_fix_page, test_admin_versions_search, test_admin_versions_list, test_admin_subscription_detail, test_admin_upload_pptx_ready, test_admin_upload_pdf_ready
+    ✅ Без JWT → 401 — test_admin_api.py::test_admin_endpoints_unauthorized, test_admin_new_api.py::test_admin_users_no_auth
+    ✅ role != admin → 403 — test_admin_api.py::test_admin_access_denied, test_admin_activate_account_no_rights, test_admin_blocked_users_no_rights, test_admin_create_fix_page_no_rights, test_admin_new_api.py::test_admin_users_no_admin
+    ✅ Дополнительные admin (users/statistics/subscriptions) — test_admin_new_api.py::test_admin_users_list, test_admin_statistics, test_admin_subscriptions_summary
+    Всего: test_admin_api.py (18) + test_admin_new_api.py (5) = 23 теста
+end note
+
+stop
+
+' =============================================================================
+' 12. MULTI-ACTION UNDO
+' =============================================================================
+title Multi-action Undo — групповые изменения
+
+start
+
+:Пользователь выделяет группу элементов\n(рамкой выделения или Ctrl+Click);
+
+:SelectHelperStore.selectedItemsArr = [item1, item2, ..., itemN];
+
+:Пользователь изменяет свойство в боковом меню\n(color / opacity / shadow / stroke / border);
+
+:Вызов compontента (ColorOption.tsx / ShadowOption.tsx / etc.):\nItemStore.groupOperation(fns, groupProps, isHistory=true);
+
+note right
+    fns: массив функций из SupportedFnsGroupOperation
+    - updateShapeColor
+    - updateStrokeWidth, updateStrokeColor, updateStrokeMode
+    - updateShadowType, updateShadowValue, updateShadowOpacity
+    - updateOpacity, updateBorderOpacity
+    - updateTableMainColor, updateMultipleCellStyle, setAlternateColor
+
+    groupProps: параметры для каждого элемента
+end note
+
+:ActionRegisterStore.toggleLockActions(true)\n→ isLockActions = true;
+
+repeat
+    :Взять следующий элемент из selectedItemsArr;
+
+    repeat
+        :Взять следующую функцию из fns;
+        :Вызвать this[fn](...args)\n(например, updateShapeColor(id, 'backgroundColor', '#FF0000'));
+
+        note right
+            Внутри updateShapeColor вызывается addAction('shapeColor')
+            Но isLockActions === true, поэтому
+            ActionRegisterStore.addAction() ничего НЕ делает
+        end note
+
+    repeat while (Есть ещё функции?) is (да)
+    -> нет;
+
+repeat while (Есть ещё элементы?) is (да)
+-> нет;
+
+:ActionRegisterStore.toggleLockActions(false)\n→ isLockActions = false;
+
+if (isHistory?) then (да)
+    :this.addAction(fns[0])\n→ ОДНА запись в историю для всей группы;
+else (нет)
+    :Нет записи в историю;
+endif
+
+:Пользователь видит все изменения применёнными;
+
+:Пользователь нажимает Ctrl+Z;
+
+:ActionRegisterStore.internal_undo()\n→ отменяется ОДНА запись;
+
+:Восстанавливается состояние ВСЕХ элементов одновременно;
+
+:Пользователь видит: все элементы вернулись в исходное состояние\nза одно нажатие Ctrl+Z;
+
+stop
+
+note right
+    **Фикс задачи 26922:**
+    До фикса: N элементов → N записей в истории
+    → нужно нажать N раз Ctrl+Z для отмены
+
+    После фикса: N элементов → 1 запись в истории
+    → одно нажатие Ctrl+Z отменяет всё
+
+    **Unit-тесты:** 11 в SideEditMenu.test.tsx
+    **Mannuel TC:** TC-EDIT-019..023 в slider-qa-docs/docs/test-cases/test-cases-and-data.md
+    **Связанный код:**
+    - src/store/ItemStore.ts::groupOperation
+    - src/store/ActionRegisterStore.ts::toggleLockActions
+    - src/model/Item/functions.ts::SupportedFnsGroupOperation
+end note
+
+' =============================================================================
+' 13. RECENT FONTS — сохранение недавно использованных
+' =============================================================================
+title Сохранение и использование недавно выбранных шрифтов
+
+start
+
+:Пользователь выбирает шрифт в боковом меню\n(например, "Roboto");
+
+:GlobalSettingsStore.addRecentlyUsedFontFamily("Roboto");
+
+if (Шрифт уже в recentlyUsedFontFamilies?) then (да)
+    :Удалить из массива\n(filter(ff => ff !== "Roboto"));
+else (нет)
+    :Пропустить удаление;
+endif
+
+:Добавить в начало массива\n(unshift: [Roboto, ...остальные]);
+
+if (Длина массива > 3?) then (да)
+    :Обрезать до 3\n(splice(3));
+else (нет)
+    :Оставить как есть;
+endif
+
+:ItemStore.updateFont(selectedItemId, 'fontFamily', 'Roboto');
+
+:Триггер автосохранения\n(useSavePresentation.getSaveObj);
+
+:POST /api/rest_presentation\n{mode: 'set', api: {recentlyUsedFontFamilies: [Roboto, Arial, OpenSans]}};
+
+:Backend сохраняет api JSON в БД\n(slider_presentation.api_rest);
+
+stop
+
+note right
+    **Критерии приёмки функции:**
+    1. Пустой список при первом использовании
+    2. LIFO порядок (последний → первый)
+    3. Максимум 3 шрифта в списке
+    4. При выборе из списка → перемещение на 1 позицию
+    5. Сохранение между сессиями через present JSON
+
+    **Тесты:**
+    - test_recent_fonts.py (9 тестов)
+    - TC-FONT-011..015 в slider-qa-docs/docs/test-cases/test-cases-and-data.md
+end note
+
+stop
+
+@enduml

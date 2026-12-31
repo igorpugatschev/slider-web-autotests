@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "profiles": {
+    "charts-reuse": {
+      "max_workers": 2,
+      "selectors": [
+        "tests/ui/test_charts_reuse_async.py"
+      ],
+      "isolation": "Отдельный документ, BrowserContext, tmp_path и trace на node; только текущая ветка."
+    }
+  }
+}

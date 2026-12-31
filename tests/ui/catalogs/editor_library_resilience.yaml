@@ -1,0 +1,1115 @@
+{
+  "version": 1,
+  "domain": "editor-library",
+  "design_status": "ACCEPTED",
+  "provenance": {
+    "source_task": "28636",
+    "source_sha": "349ff40dc6d78d5782d73f046e92c1dccd9c7637",
+    "approval": "Исправления 28636 приняты пользователем; общие ошибки загрузки отделены от этой задачи"
+  },
+  "environment": {
+    "target": "olddev",
+    "browser": "Chromium",
+    "viewport": "1440x900",
+    "data_policy": "Только собственные одноразовые данные; для двух пользователей предварительно проверить доступ обоих"
+  },
+  "groups": [
+    "repeat-collision",
+    "nested",
+    "empty",
+    "content",
+    "media",
+    "names",
+    "errors",
+    "persistence",
+    "concurrency"
+  ],
+  "scenarios": [
+    {
+      "id": "editor-library-collision-next-name",
+      "group": "repeat-collision",
+      "title": "Предлагаемое имя уже занято",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "ACCEPTED_EXPLICIT_CHOICE",
+      "preconditions": [
+        "Созданы A, A (1) и B; в каждой различимое содержимое"
+      ],
+      "steps": [
+        "Переименовать B в A",
+        "Прочитать предложенное отдельное имя",
+        "Выбрать отдельное переименование",
+        "Повторно открыть библиотеку"
+      ],
+      "expected_result": [
+        "Предлагается незанятое имя, отличное от A и A (1)",
+        "Содержимое трёх папок не смешивается; все файлы доступны"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-collision-next-name]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-collision-next-name-sequence",
+      "group": "repeat-collision",
+      "title": "Несколько занятых суффиксов",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "ACCEPTED_EXPLICIT_CHOICE",
+      "preconditions": [
+        "Созданы A, A (1), A (2), B"
+      ],
+      "steps": [
+        "Переименовать B в A",
+        "Выбрать предложенное отдельное имя",
+        "Повторить коллизию с новой собственной папкой C"
+      ],
+      "expected_result": [
+        "Каждое предложение свободно на момент выбора",
+        "Ранее созданные папки и файлы неизменны"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-collision-next-name-sequence]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-nested-rename",
+      "group": "nested",
+      "title": "Переименование внутри подпапки",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "Созданы R/P/A и R/Q/A; в A под P есть файл"
+      ],
+      "steps": [
+        "Открыть R/P",
+        "Переименовать A в B",
+        "Подняться к R и проверить соседнюю Q",
+        "Открыть библиотеку заново"
+      ],
+      "expected_result": [
+        "Изменился только R/P/A",
+        "R/P/B содержит прежний файл; R/Q/A неизменна"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-nested-rename]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-nested-merge",
+      "group": "nested",
+      "title": "Объединение внутри подпапки",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "Созданы R/P/A и R/P/B с файлами; отдельно R/Q/A"
+      ],
+      "steps": [
+        "В R/P переименовать B в A",
+        "Явно выбрать объединение",
+        "Проверить R/P/A и R/Q/A после открытия"
+      ],
+      "expected_result": [
+        "Объединение ограничено текущим родителем",
+        "Соседняя ветка не изменилась; все исходные файлы доступны"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-nested-merge]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-nested-deep-merge",
+      "group": "nested",
+      "title": "Несколько уровней вложенности",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "В A и B созданы child/deep/leaf с разными файлами и одинаковыми именами"
+      ],
+      "steps": [
+        "Переименовать B в A и явно объединить",
+        "Пройти все уровни объединённой папки",
+        "Повторно открыть библиотеку"
+      ],
+      "expected_result": [
+        "Все исходные ID и содержимое файлов сохранены",
+        "Вложенные пути доступны и не указывают на исчезнувшую B"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-nested-deep-merge]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-empty-source",
+      "group": "empty",
+      "title": "Пустая исходная папка",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "A заполнена, B пуста"
+      ],
+      "steps": [
+        "Переименовать B в A",
+        "Явно объединить",
+        "Повторно открыть библиотеку"
+      ],
+      "expected_result": [
+        "Осталась одна A; B отсутствует",
+        "Существующее содержимое сохранено; посторонние файлы не появились"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-empty-source]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-empty-target",
+      "group": "empty",
+      "title": "Пустая целевая папка",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "A пуста, B заполнена"
+      ],
+      "steps": [
+        "Переименовать B в A",
+        "Явно объединить",
+        "Повторно открыть библиотеку"
+      ],
+      "expected_result": [
+        "Осталась одна A; B отсутствует",
+        "Существующее содержимое сохранено; посторонние файлы не появились"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-empty-target]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-empty-both",
+      "group": "empty",
+      "title": "Две пустые папки",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "A и B пусты"
+      ],
+      "steps": [
+        "Переименовать B в A",
+        "Явно объединить",
+        "Повторно открыть библиотеку"
+      ],
+      "expected_result": [
+        "Осталась одна A; B отсутствует",
+        "Существующее содержимое сохранено; посторонние файлы не появились"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-empty-both]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-merged-file-content",
+      "group": "content",
+      "title": "Содержимое файлов после объединения",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "В A и B одинаково названные PNG разного цвета; записаны ID и контрольные суммы"
+      ],
+      "steps": [
+        "Явно объединить B в A",
+        "Открыть или вставить каждый файл в собственную презентацию",
+        "Считать каждый файл по его сохранённой ссылке",
+        "Повторить открытие после перезагрузки"
+      ],
+      "expected_result": [
+        "Каждый ID доступен и показывает своё исходное изображение",
+        "Контрольная сумма каждого файла соответствует его исходнику"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-merged-file-content]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-merged-nested-content",
+      "group": "content",
+      "title": "Содержимое файлов одноимённых подпапок",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "В A/child и B/child одинаково названные разные SVG; записаны ID и контрольные суммы"
+      ],
+      "steps": [
+        "Явно объединить B в A",
+        "Открыть оба файла в A/child",
+        "Сравнить содержимое по ID после повторного открытия"
+      ],
+      "expected_result": [
+        "Оба исходных файла доступны",
+        "Ни один файл не заменён содержимым другого"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-merged-nested-content]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-upload-png",
+      "group": "media",
+      "title": "Одиночная загрузка PNG",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "Создана собственная пустая папка; подготовлен валидный PNG"
+      ],
+      "steps": [
+        "Загрузить файл через интерфейс библиотеки",
+        "Проверить карточку без закрытия библиотеки",
+        "Открыть изображение и библиотеку заново"
+      ],
+      "expected_result": [
+        "Файл появился сразу и изображение загружается",
+        "После открытия имя, ID и содержимое сохранены"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-upload-png]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-upload-jpeg",
+      "group": "media",
+      "title": "Одиночная загрузка JPEG",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "Создана собственная пустая папка; подготовлен валидный JPEG"
+      ],
+      "steps": [
+        "Загрузить файл через интерфейс библиотеки",
+        "Проверить карточку без закрытия библиотеки",
+        "Открыть изображение и библиотеку заново"
+      ],
+      "expected_result": [
+        "Файл появился сразу и изображение загружается",
+        "После открытия имя, ID и содержимое сохранены"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-upload-jpeg]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-upload-mixed",
+      "group": "media",
+      "title": "Смешанная загрузка PNG/JPEG/SVG",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "Три валидных файла с различимым содержимым и уникальными именами"
+      ],
+      "steps": [
+        "Выбрать три файла одним действием",
+        "Не закрывая библиотеку проверить все карточки",
+        "Открыть каждый файл",
+        "Повторно открыть библиотеку"
+      ],
+      "expected_result": [
+        "Все три файла видны сразу и имеют разные ID",
+        "Каждый файл сохраняет своё содержимое"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-upload-mixed]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-rename-png-svg",
+      "group": "media",
+      "title": "Добавление .svg к имени PNG",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "BITRIX_FILE_VISIBILITY",
+      "preconditions": [
+        "В собственной папке загружен валидный PNG; записаны ID и содержимое"
+      ],
+      "steps": [
+        "Добавить .svg к отображаемому имени",
+        "Проверить карточку и открыть изображение",
+        "Повторно открыть библиотеку"
+      ],
+      "expected_result": [
+        "Файл не исчезает; ID и содержимое не изменились",
+        "Изменение имени не превращает байты изображения в другой формат"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-rename-png-svg]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-rename-jpeg-svg",
+      "group": "media",
+      "title": "Добавление .svg к имени JPEG",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "BITRIX_FILE_VISIBILITY",
+      "preconditions": [
+        "В собственной папке загружен валидный JPEG; записаны ID и содержимое"
+      ],
+      "steps": [
+        "Добавить .svg к отображаемому имени",
+        "Проверить карточку и открыть изображение",
+        "Повторно открыть библиотеку"
+      ],
+      "expected_result": [
+        "Файл не исчезает; ID и содержимое не изменились",
+        "Изменение имени не превращает байты изображения в другой формат"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-rename-jpeg-svg]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-name-folder-empty",
+      "group": "names",
+      "title": "Папка: пустое имя",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "NEEDS_REVIEW",
+      "oracle_basis": "PROPOSED_EXPECTATION",
+      "preconditions": [
+        "Создан собственный каталог с файлом"
+      ],
+      "steps": [
+        "Начать переименование",
+        "Ввести пустое значение и подтвердить",
+        "Прочитать состояние и открыть библиотеку заново"
+      ],
+      "expected_result": [
+        "Объект не теряется и не превращается в недоступный путь",
+        "Предлагаемый критерий: пустое после удаления крайних пробелов имя не сохраняется; требуется понятная реакция"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-name-folder-empty]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-name-folder-spaces",
+      "group": "names",
+      "title": "Папка: имя из пробелов",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "NEEDS_REVIEW",
+      "oracle_basis": "PROPOSED_EXPECTATION",
+      "preconditions": [
+        "Создан собственный каталог с файлом"
+      ],
+      "steps": [
+        "Начать переименование",
+        "Ввести три пробела и подтвердить",
+        "Прочитать состояние и открыть библиотеку заново"
+      ],
+      "expected_result": [
+        "Объект не теряется и не превращается в недоступный путь",
+        "Предлагаемый критерий: пустое после удаления крайних пробелов имя не сохраняется; требуется понятная реакция"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-name-folder-spaces]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-name-file-empty",
+      "group": "names",
+      "title": "Файл: пустое имя",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "NEEDS_REVIEW",
+      "oracle_basis": "PROPOSED_EXPECTATION",
+      "preconditions": [
+        "Создан собственный файл"
+      ],
+      "steps": [
+        "Начать переименование",
+        "Ввести пустое значение и подтвердить",
+        "Прочитать состояние и открыть библиотеку заново"
+      ],
+      "expected_result": [
+        "Объект не теряется и не превращается в недоступный путь",
+        "Предлагаемый критерий: пустое после удаления крайних пробелов имя не сохраняется; требуется понятная реакция"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-name-file-empty]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-name-file-spaces",
+      "group": "names",
+      "title": "Файл: имя из пробелов",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "NEEDS_REVIEW",
+      "oracle_basis": "PROPOSED_EXPECTATION",
+      "preconditions": [
+        "Создан собственный файл"
+      ],
+      "steps": [
+        "Начать переименование",
+        "Ввести три пробела и подтвердить",
+        "Прочитать состояние и открыть библиотеку заново"
+      ],
+      "expected_result": [
+        "Объект не теряется и не превращается в недоступный путь",
+        "Предлагаемый критерий: пустое после удаления крайних пробелов имя не сохраняется; требуется понятная реакция"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-name-file-spaces]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-name-folder-path-separators",
+      "group": "names",
+      "title": "Разделители пути в имени папки",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "SOURCE_FOLDER_VALIDATION",
+      "preconditions": [
+        "Есть собственная папка с содержимым"
+      ],
+      "steps": [
+        "Поочерёдно предложить имена a/b и a\\b",
+        "Для каждого подтвердить и прочитать дерево"
+      ],
+      "expected_result": [
+        "Переименование не изменяет дерево и не создаёт вложенный путь",
+        "Файлы исходной папки остаются доступны"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-name-folder-path-separators]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-name-symbols",
+      "group": "names",
+      "title": "Кириллица, пробелы и допустимые знаки",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "NEEDS_REVIEW",
+      "oracle_basis": "PROPOSED_EXPECTATION",
+      "preconditions": [
+        "Есть собственная папка и файл"
+      ],
+      "steps": [
+        "Переименовать папку в Отчёт 2026 (тест)",
+        "Переименовать файл в Иллюстрация — 1.svg",
+        "Открыть заново и проверить файл"
+      ],
+      "expected_result": [
+        "Допустимые имена отображаются и сохраняются",
+        "Файл и папка доступны по прежней принадлежности"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-name-symbols]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-name-folder-boundaries",
+      "group": "names",
+      "title": "Папка: длина 49/50/51",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "SOURCE_NAME_LIMIT_50",
+      "preconditions": [
+        "Собственный объект; для файла длина учитывает всё вводимое имя, включая добавляемое расширение"
+      ],
+      "steps": [
+        "Последовательно вводить ASCII-имена длиной 49, 50 и 51 символ",
+        "После 49 и 50 проверить сохранённое имя и повторное открытие",
+        "После 51 проверить сообщение и отсутствие изменения"
+      ],
+      "expected_result": [
+        "49 и 50 символов допустимы",
+        "51 отклоняется с сообщением о пределе 50; ранее сохранённое имя и содержимое остаются"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-name-folder-boundaries]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-name-file-boundaries",
+      "group": "names",
+      "title": "Файл: длина 49/50/51",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "SOURCE_NAME_LIMIT_50",
+      "preconditions": [
+        "Собственный объект; для файла длина учитывает всё вводимое имя, включая добавляемое расширение"
+      ],
+      "steps": [
+        "Последовательно вводить ASCII-имена длиной 49, 50 и 51 символ",
+        "После 49 и 50 проверить сохранённое имя и повторное открытие",
+        "После 51 проверить сообщение и отсутствие изменения"
+      ],
+      "expected_result": [
+        "49 и 50 символов допустимы",
+        "51 отклоняется с сообщением о пределе 50; ранее сохранённое имя и содержимое остаются"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-name-file-boundaries]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-name-trim-boundary",
+      "group": "names",
+      "title": "Крайние пробелы и предел длины",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "NEEDS_REVIEW",
+      "oracle_basis": "PROPOSED_EXPECTATION",
+      "preconditions": [
+        "Есть собственная папка и файл"
+      ],
+      "steps": [
+        "Ввести имя из 50 ASCII-символов с пробелами по краям",
+        "Подтвердить; прочитать имя и открыть заново"
+      ],
+      "expected_result": [
+        "Для папки крайние пробелы удаляются согласно текущему коду",
+        "Для файла зафиксировать фактическое сохранение пробелов; единое правило нормализации файла не установлено",
+        "Объекты остаются доступны"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-name-trim-boundary]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-error-file-rename-server",
+      "group": "errors",
+      "title": "Отказ сервера: file-rename",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "Подготовлены собственные данные операции; записан исходный снимок дерева",
+        "В перехвате одного запроса только этой операции настроен ответ HTTP 500; сервер реально не меняется"
+      ],
+      "steps": [
+        "Выполнить операцию через UI",
+        "Дождаться сообщения об ошибке и прекращения ожидания",
+        "Снять перехват и прочитать реальное дерево",
+        "Повторить операцию штатно",
+        "Открыть библиотеку заново"
+      ],
+      "expected_result": [
+        "Отказ не показывается как успешное завершение; данные сохранены или восстановлены",
+        "Повтор после восстановления связи завершается без непреднамеренных дублей и потери файлов"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-error-file-rename-server]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-error-folder-rename-server",
+      "group": "errors",
+      "title": "Отказ сервера: folder-rename",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "Подготовлены собственные данные операции; записан исходный снимок дерева",
+        "В перехвате одного запроса только этой операции настроен ответ HTTP 500; сервер реально не меняется"
+      ],
+      "steps": [
+        "Выполнить операцию через UI",
+        "Дождаться сообщения об ошибке и прекращения ожидания",
+        "Снять перехват и прочитать реальное дерево",
+        "Повторить операцию штатно",
+        "Открыть библиотеку заново"
+      ],
+      "expected_result": [
+        "Отказ не показывается как успешное завершение; данные сохранены или восстановлены",
+        "Повтор после восстановления связи завершается без непреднамеренных дублей и потери файлов"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-error-folder-rename-server]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-error-merge-server",
+      "group": "errors",
+      "title": "Отказ сервера: merge",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "Подготовлены собственные данные операции; записан исходный снимок дерева",
+        "В перехвате одного запроса только этой операции настроен ответ HTTP 500; сервер реально не меняется"
+      ],
+      "steps": [
+        "Выполнить операцию через UI",
+        "Дождаться сообщения об ошибке и прекращения ожидания",
+        "Снять перехват и прочитать реальное дерево",
+        "Повторить операцию штатно",
+        "Открыть библиотеку заново"
+      ],
+      "expected_result": [
+        "Отказ не показывается как успешное завершение; данные сохранены или восстановлены",
+        "Повтор после восстановления связи завершается без непреднамеренных дублей и потери файлов"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-error-merge-server]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-error-rename-disconnected",
+      "group": "errors",
+      "title": "Потеря сети до отправки переименования",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "Есть собственная папка и файл; снимок дерева записан"
+      ],
+      "steps": [
+        "Поочерёдно блокировать запрос переименования файла и папки до отправки",
+        "Предложить новое имя",
+        "Проверить откат или явный статус ошибки",
+        "Восстановить связь и повторить"
+      ],
+      "expected_result": [
+        "Неуспешное новое имя не выдаётся за сохранённое",
+        "После повтора UI и дерево согласованы; данные не потеряны"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-error-rename-disconnected]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-error-lost-response",
+      "group": "errors",
+      "title": "Операция сохранена, но ответ потерян",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "NEEDS_REVIEW",
+      "oracle_basis": "PROPOSED_EXPECTATION",
+      "preconditions": [
+        "Есть собственные данные; запрос разрешено отправить, но ответ задержать/прервать только в тестовой сессии"
+      ],
+      "steps": [
+        "По одному исследовать загрузку и объединение",
+        "Прочитать серверное состояние отдельным каналом после потери ответа",
+        "Открыть библиотеку заново",
+        "Перед повтором проверить, не завершилась ли операция"
+      ],
+      "expected_result": [
+        "Все подтверждённые до сбоя данные доступны",
+        "Фактическое состояние показано после обновления",
+        "Повтор не должен молча уничтожать или заменять уже сохранённые данные; автоматическая идемпотентность пока не установлена"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-error-lost-response]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-persistence-page-reload",
+      "group": "persistence",
+      "title": "Полная перезагрузка страницы",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "В собственной библиотеке загружен и переименован файл; выполнено отдельное переименование и объединение папок"
+      ],
+      "steps": [
+        "Прочитать итоговый снимок дерева",
+        "Обновить всю страницу редактора",
+        "Открыть библиотеку и пройти вложенные папки"
+      ],
+      "expected_result": [
+        "Имена, ID, расположение и содержимое совпадают со снимком",
+        "Старые папки и имена не возвращаются"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-persistence-page-reload]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-persistence-new-login",
+      "group": "persistence",
+      "title": "Новая авторизованная сессия",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "DESIGN_READY",
+      "oracle_basis": "USER_NO_DATA_LOSS",
+      "preconditions": [
+        "Подготовлены те же собственные изменения; записан итоговый снимок дерева"
+      ],
+      "steps": [
+        "Открыть новый BrowserContext без сохранённой сессии",
+        "Войти тем же тестовым пользователем через форму",
+        "Открыть библиотеку и проверить изменённые объекты"
+      ],
+      "expected_result": [
+        "Состояние не зависит от прежнего кеша браузера",
+        "Файлы и папки доступны в сохранённом состоянии"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "AUTOMATE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-persistence-new-login]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID."
+    },
+    {
+      "id": "editor-library-concurrent-stale-rename",
+      "group": "concurrency",
+      "title": "Переименование из устаревшей второй сессии",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "NEEDS_REVIEW",
+      "oracle_basis": "PROPOSED_EXPECTATION",
+      "preconditions": [
+        "Два тестовых пользователя с подтверждённым доступом к собственной общей тестовой папке; две отдельные сессии"
+      ],
+      "steps": [
+        "В обеих сессиях открыть один исходный снимок",
+        "Первым пользователем переименовать папку",
+        "Вторым попытаться переименовать её из старого состояния",
+        "В обеих сессиях обновить библиотеку и прочитать дерево"
+      ],
+      "expected_result": [
+        "Нет молчаливой потери файлов; итог обеих сессий сходится с сервером",
+        "Записать фактическую стратегию конфликта; приёмку конкретной стратегии не предполагать"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "DEFERRED_UNSUPPORTED_FEATURE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-concurrent-stale-rename]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID.",
+      "applicability": "NOT_APPLICABLE",
+      "applicability_basis": "Прямое уточнение пользователя: функционал общей библиотеки на стадии разработки"
+    },
+    {
+      "id": "editor-library-concurrent-target-created",
+      "group": "concurrency",
+      "title": "Имя занято между показом диалога и выбором",
+      "priority": "P1",
+      "primary_layer": "e2e",
+      "execution": "pytest",
+      "oracle_status": "NEEDS_REVIEW",
+      "oracle_basis": "PROPOSED_EXPECTATION",
+      "preconditions": [
+        "Два пользователя с подтверждёнными правами; собственные A и B"
+      ],
+      "steps": [
+        "Первым открыть коллизию B → A, не выбирать действие",
+        "Вторым занять предложенное отдельное имя",
+        "Первым выбрать ранее предложенное имя",
+        "Обновить обе сессии и проверить все файлы"
+      ],
+      "expected_result": [
+        "Нет скрытой перезаписи или объединения при выборе отдельного переименования",
+        "Ошибку или повторный выбор зафиксировать; конкретный механизм не установлен"
+      ],
+      "observations": [
+        "Пользовательский интерфейс до операции, после операции и после повторного открытия",
+        "Независимое чтение дерева библиотеки: пути, ID, имена и принадлежность файлов",
+        "Содержимое собственных файлов при проверке сохранности; события запросов без секретов"
+      ],
+      "automation": {
+        "decision": "DEFERRED_UNSUPPORTED_FEATURE",
+        "pytest_node": "tests/ui/test_editor_library_resilience.py::test_editor_library_resilience[chromium-editor-library-concurrent-target-created]"
+      },
+      "cleanup": "Удалить только созданные этой проверкой файлы, папки и копию презентации; сверить отсутствие остатка по ID.",
+      "applicability": "NOT_APPLICABLE",
+      "applicability_basis": "Прямое уточнение пользователя: функционал общей библиотеки на стадии разработки"
+    }
+  ],
+  "separate_findings": {
+    "scenario_ids": [
+      "editor-library-error-upload-disconnected",
+      "editor-library-error-upload-server"
+    ],
+    "branch": "codex/qa-library-upload-errors",
+    "catalog": "tests/ui/catalogs/editor_library_upload_transport_errors.yaml",
+    "reason": "Ранее существовавшие ошибки уведомления о загрузке; пользователь передал отдельный баг-репорт тим-лиду"
+  }
+}

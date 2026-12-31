@@ -1,0 +1,658 @@
+@startuml
+' =============================================================================
+' Slider AI — Component Diagram (Backend модули и связи + покрытие тестами)
+' =============================================================================
+'
+' Легенда покрытия автотестами:
+'   🟢 <<P0>>  — Критический (baseline, characterization, expectations, auth, dashboard)
+'   🟡 <<P1>>  — Высокий (core CRUD, sharing, export, PPTX, security, IDOR, team)
+'   🔵 <<P2>>  — Средний (extended, boundary, notifications, fonts, health, blog)
+'   ⚪ <<P3>>  — Низкий (templates, analytics, payments)
+'   ❌ <<NONE>> — Нет покрытия автотестами
+' =============================================================================
+
+skinparam backgroundColor white
+skinparam defaultFontSize 12
+skinparam defaultFontName Arial
+
+skinparam component {
+    BackgroundColor<<P0>> #FFCCCC
+    BackgroundColor<<P1>> #FFFFCC
+    BackgroundColor<<P2>> #CCFFCC
+    BackgroundColor<<P3>> #E6E6FA
+    BackgroundColor<<NONE>> #FFB3B3
+    BorderColor SteelBlue
+    BorderThickness 2
+}
+skinparam database {
+    BackgroundColor LightYellow
+    BorderColor Orange
+}
+skinparam note {
+    BackgroundColor LightGreen
+    BorderColor DarkGreen
+}
+
+title Backend Components — flask-slider-web (модули, связи и покрытие автотестами)\n**Актуализировано 2026-05-25 (release SDET audit):** Socraticode green, 1336 collected tests, coverage script 72 files / 160 endpoints\n**Stage commits:** backend bdaf62e8, editor fade01a2, dashboard a617adf, landing 097863c, web_search 0a332fd
+
+legend right
+    |= Цвет |= Приоритет |= Описание |
+    | <back:#FFCCCC>  </back> | **🟢 P0** | Критический: baseline, characterization, auth, dashboard |
+    | <back:#FFFFCC>  </back> | **🟡 P1** | Высокий: CRUD презентаций, sharing, export, PPTX, security, IDOR |
+    | <back:#CCFFCC>  </back> | **🔵 P2** | Средний: extended, boundary, notifications, fonts, health, blog |
+    | <back:#E6E6FA>  </back> | **⚪ P3** | Низкий: templates, analytics, payments |
+    | <back:#FFB3B3>  </back> | **❌ NONE** | Нет покрытия автотестами |
+endlegend
+
+package "API Routes" {
+
+    component "Auth API v1\nPOST /api/v1/auth/login\nGET/PUT /api/v1/auth\nPOST /api/v1/auth/refresh" as AuthAPI <<P0>>
+    note bottom of AuthAPI
+        ✅ test_auth.py (7 тестов)
+        ✅ test_auth_extended.py (10 тестов)
+        ✅ test_auth_refresh.py (1 тест)
+        ✅ test_auth_verify_logout.py (11 тестов)
+        ✅ test_characterization.py (~6 тестов auth)
+        ✅ test_expectations.py (~3 теста auth)
+        ✅ test_security_xss.py (492 параметризованных)
+        ✅ test_security_sql_injection.py (188 параметризованных)
+        Ключевые: test_auth_login_success, test_auth_refresh_valid_token,
+        test_register_logout_flow, test_forgot_reset_password
+        Итого: 35+ функций, 680+ параметризованных
+    end note
+
+    component "Dashboard API v1\nGET/DELETE/PUT /api/v1/dashboard/*\nPOST /api/v1/dashboard/send_support" as DashboardAPI <<P0>>
+    note bottom of DashboardAPI
+        ✅ test_dashboard.py (9 тестов)
+        ✅ test_dashboard_extended.py (7 тестов)
+        ✅ test_delete_presentation.py (1 тест)
+        ✅ test_notifications.py (4 теста)
+        ✅ test_characterization.py (~5 тестов dashboard)
+        ✅ test_expectations.py (~3 теста dashboard)
+        ✅ test_idor.py (10 тестов: dashboard/share/presentation)
+        ✅ test_security_extended.py (11 тестов)
+        ✅ test_db_debug_endpoints.py (13 тестов)
+        Ключевые: test_get_presentations_list, test_dashboard_send_support,
+        test_delete_presentation, test_notifications_unread, test_idor_dashboard_presentation
+        Итого: 60+ функций
+    end note
+
+    component "Presentation API v1/v2\nPOST /api/v1/presentation/rename\nGET/POST/DELETE /api/v1/presentation/*\nPOST /api/v1/presentation/{id}/export\nPOST /api/rest_presentation {mode: set|get}" as PresAPI <<P1>>
+    note bottom of PresAPI
+        ✅ test_rename_presentation.py (1 тест)
+        ✅ test_presentation_name_length.py (14 тестов, в т.ч. param)
+        ✅ test_presentation_duplicate.py (8 тестов)
+        ✅ test_presentation_export.py (11 тестов)
+        ✅ test_presentation_sharing.py (11 тестов)
+        ✅ test_slide_management.py (11 тестов)
+        ✅ test_presentations_api.py (9 тестов)
+        ✅ test_presentation_versions.py (14 тестов)
+        ✅ test_idor.py (10 тестов)
+        ✅ test_security_xss.py (492 параметризованных)
+        ✅ test_security_sql_injection.py (188 параметризованных)
+        ✅ test_create_presentation.py (5 тестов)
+        ⚠️ BUG-004 safe save/load regression — AUTO-099 gap
+        ✅ test_recent_fonts.py (9 тестов) — recentlyUsedFontFamilies
+        ✅ test_sharing_cross_account.py (9 тестов)
+        ✅ test_db_privilege_escalation.py (8 тестов)
+        Ключевые: test_rename_presentation, test_presentation_duplicate_success,
+        test_presentation_export_pptx, test_slide_management_create,
+        test_presentation_versions_list, test_presentation_link_create
+        Итого: 105+ функций (без security-параметров)
+        **Frontend связь:** редактор → rest_presentation {mode: set}
+        через хук useSavePresentation.getSaveObj
+    end note
+
+    component "Templates API v1/v2/v3\nGET /api/v1..v3/*template*\nGET /api/v1/dashboard/templates" as TemplateAPI <<P3>>
+    note bottom of TemplateAPI
+        ✅ test_templates.py (6 тестов)
+        ✅ test_templates_extended.py (6 тестов)
+        ✅ test_dashboard.py (1 тест: dashboard/templates)
+        ✅ test_presentations_api.py (1 тест: v2/slider_templates)
+        ✅ test_security_extended.py (1 тест: dashboard/templates)
+        Ключевые: test_get_templates_v3, test_template_rename, test_v2_animated_template_filter
+        Итого: 15 функций: list v2/v3, rename, filter
+    end note
+
+    component "Team API v1/v2\nGET/POST/DELETE /api/v1..v2/team/*" as TeamAPI <<P1>>
+    note bottom of TeamAPI
+        ✅ test_team.py (14 тестов, в т.ч. param)
+        ✅ test_team_pptx_health_new.py (8 тестов team:
+           add/sign_in/sign_in_bulk/member/add_team_pres)
+        ✅ test_sharing_cross_account.py (9 тестов)
+        ✅ test_blog_news_misc.py (2 теста team)
+        ✅ test_characterization.py (~4 теста team)
+        ✅ test_expectations.py (~1 тест team)
+        Ключевые: test_team_my_team, test_team_add_member, test_team_sign_in,
+        test_team_add_presentation, test_sharing_cross_account_block
+        Итого: 30+ функций
+        ⚠️ /api/v2/team/sign_in_bulk не реализован (skip)
+    end note
+
+    component "Payment API\nGET /api/v1/payment/price\nGET /api/pay_link_creditcard\nPOST /api/v1/promocode" as PaymentAPI <<P3>>
+    note bottom of PaymentAPI
+        ✅ test_payments_basic.py (6 тестов)
+        ✅ test_payments_extended.py (9 тестов)
+        ✅ test_characterization.py (~3 теста payment)
+        ✅ test_expectations.py (~2 теста payment)
+        ✅ test_blog_news_misc.py (1 тест pay_link_unauthorized)
+        ✅ test_team_pptx_health_new.py (1 тест subscription)
+        Ключевые: test_payment_price, test_pay_link_creditcard,
+        test_promocode_apply, test_subscription_cancel
+        Итого: 25+ функций: pay_link, subscription, promocode
+        ⚠️ SEC-003: Promocode не валидирует длину/содержимое
+    end note
+
+    component "Convertor API\nPOST /pptx_to_web/api/convert\nGET /pptx_to_web/api/status\nPOST /pptx_to_web/api/confirm-read" as ConvertorAPI <<P1>>
+    note bottom of ConvertorAPI
+        ✅ test_pptx_convert.py (4 теста, в т.ч. 2 param)
+        ✅ test_pptx_convert_extended.py (8 тестов)
+        ✅ test_pptx_convert_boundary.py (2 теста)
+        ✅ test_team_pptx_health_new.py (4 теста pptx: convert/status/confirm/large)
+        ✅ test_characterization.py (~2 теста pptx_to_pdf)
+        Ключевые: test_pptx_convert_valid, test_pptx_status_nonexistent_uid,
+        test_pptx_confirm_read_repeated, test_pptx_convert_large
+        Итого: 20+ функций
+        ⚠️ /api/v1/convertor помечен deprecated
+    end note
+
+    component "Fonts API\nGET/POST/PUT/DELETE /api/v1/fonts" as FontAPI <<P2>>
+    note bottom of FontAPI
+        ✅ test_fonts.py (8 тестов)
+        ✅ test_recent_fonts.py (9 тестов) — recentlyUsedFontFamilies и критерии приёмки
+        ✅ test_ai_basic.py (1 тест fonts)
+        Ключевые: test_get_user_fonts, test_upload_font_file,
+        test_recently_used_fonts_lifo, test_acceptance_max_3_recent_fonts
+        Итого: 20 функций
+        LIFO порядок, max 3, persistence через present JSON
+    end note
+
+    component "History API\nGET /api/v1/history/*" as HistoryAPI <<P2>>
+    note bottom of HistoryAPI
+        ✅ test_history_api.py (9 тестов)
+        ✅ test_presentations_api.py (1 тест: presentation/history)
+        Ключевые: test_history_user, test_history_user_presentations,
+        test_presentation_history
+        Итого: 10 функций (9 passed, 1 skipped)
+    end note
+
+    component "News API v1\nGET /api/v1/news*" as NewsAPI <<P2>>
+    note bottom of NewsAPI
+        ✅ test_blog_news_misc.py (14 тестов: news, blog, lessons, survey)
+        Ключевые: test_get_news_list, test_get_news_types, test_get_blog_articles,
+        test_get_lessons, test_get_survey
+        Итого: 14 функций (включая blog/types, lesson/user, survey)
+    end note
+
+    component "Gigachat AI API v1-v4\nPOST /api/v2..v4/gigachat*\nPOST /ai/*" as GigachatAPI <<P2>>
+    note bottom of GigachatAPI
+        ✅ test_gigachat_ai.py (9 тестов)
+        ✅ test_ai_basic.py (6 тестов: tokens, v2/gigachat, fonts, roles)
+        ✅ test_ai_new_api.py (8 тестов: v2/v3/v4 gigachat, ai-token, yandex_art)
+        ✅ test_auth_token_contracts.py (3), test_ai_endpoint_contracts.py (5)
+        ✅ test_critical14_audit.py (~6 тестов: deprecated gigachat, websearch)
+        Ключевые: test_gigachat_v2_success, test_ai_v3_gigachat_success,
+        test_ai_v4_gigachat_success, test_ai_token_balance, test_yandex_art_generate,
+        test_deprecated_gigachat_returns_403
+        Итого: 35+ функций (token balance, prompt, files CRUD, yandex_art)
+    end note
+
+    component "LLM API\nPOST /api/v1/llm" as LLMAPI <<P2>>
+    note bottom of LLMAPI
+        ✅ test_llm_api.py (5 тестов)
+        ✅ test_ai_new_api.py (1 тест: /api-llm/v1/chat/completions)
+        Ключевые: test_llm_chat_completions, test_llm_no_auth, test_llm_invalid_body
+        Итого: 6 функций (2 passed, 3 skipped — эндпоинт частично на stage)
+    end note
+
+    component "Promocode API\nPOST /api/v1/promocode" as PromocodeAPI <<P3>>
+    note bottom of PromocodeAPI
+        ✅ test_payments_basic.py (~2 теста promocode)
+        ✅ test_payments_extended.py (~3 теста promocode)
+        ✅ test_characterization.py (~2 теста promocode)
+        ✅ test_expectations.py (~1 тест promocode)
+        Ключевые: test_promocode_apply_valid, test_promocode_invalid_code,
+        test_promocode_unauthorized
+        Итого: 10+ функций
+        ⚠️ SEC-003: Promocode не валидирует длину/содержимое
+    end note
+
+    component "Roles API\nPOST /api/v1/roles/user" as RolesAPI <<P2>>
+    note bottom of RolesAPI
+        ✅ test_roles_api.py (4 теста)
+        ✅ test_ai_basic.py (1 тест: roles/user)
+        ✅ test_db_admin_bypass.py (~2 теста: roles/user)
+        ✅ test_db_privilege_escalation.py (~2 теста: roles/user, user/role)
+        Ключевые: test_get_user_roles, test_set_role_admin_only,
+        test_role_unauthorized
+        Итого: 9 функций (все passed)
+    end note
+
+    component "Cron API\nPOST /api/v1/cron/*" as CronAPI <<P1>>
+    note bottom of CronAPI
+        ✅ test_cron_api.py (5 тестов)
+        Ключевые: test_cron_cover_img, test_cron_mini_slides,
+        test_cron_library_size, test_cron_delete
+        Итого: 5 функций (все passed)
+        ⚠️ SEC-001: Эндпоинты БЕЗ защиты (возвращают 200 без секрета)
+    end note
+
+    component "Utils API\nPOST /utils/v1/image\nPOST /utils/v1/session" as UtilsAPI <<P2>>
+    note bottom of UtilsAPI
+        ✅ test_utils_api.py (9 тестов)
+        Ключевые: test_save_image_vimeo, test_save_image_rutube,
+        test_save_image_unsupported_service, test_save_session_save_action
+        Итого: 9 функций (все passed)
+        Image from VIMEO/RUTUBE, Client Session
+    end note
+
+    component "Library API\nPOST /library*\nGET/POST /api/library/*" as LibraryAPI <<P2>>
+    note bottom of LibraryAPI
+        ✅ test_library_api.py (7 тестов)
+        Ключевые: test_library_explorer, test_library_tree,
+        test_library_list, test_library_add, test_library_delete
+        Итого: 7 функций (все passed)
+        List, Add, Del, Explorer, Tree
+        ⚠️ SEC-002: Explorer — публичный эндпоинт
+        ⚠️ BUG-007: POST /library → 500 на пустой body
+    end note
+
+    component "Admin API\nGET/POST /admin/*\nGET/POST /api/v1/admin/*" as AdminAPI <<P2>>
+    note bottom of AdminAPI
+        ✅ test_admin_api.py (18 тестов)
+        ✅ test_admin_new_api.py (7 тестов: users_list, activate, statistics, summary)
+        ✅ test_db_admin_bypass.py (13 тестов: create-fix-page, statistics, summary)
+        ✅ test_db_privilege_escalation.py (~3 теста)
+        Ключевые: test_admin_get_users_list, test_admin_block_user,
+        test_admin_subscriptions_summary, test_admin_activate_account, test_admin_statistics,
+        test_db_admin_bypass_create_fix_page
+        Итого в pytest collection: test_admin_api.py (18) +
+        test_admin_new_api.py (5) + test_db_admin_bypass.py (13)
+        ⚠️ BUG-008: create-fix-page → 500 на пустой body
+        ⚠️ BUG-009: upload_pptx_ready, upload_pdf_ready → 500 (требуют multipart)
+    end note
+
+    component "Public API\nPOST /api/public\nPOST /api/slider_ai\nGET/POST /api/slider_web/export" as PublicAPI <<P0>>
+    note bottom of PublicAPI
+        ✅ test_characterization.py (~2 теста: slider_web/export)
+        ✅ test_presentation_export.py (11 тестов)
+        ✅ test_critical14_audit.py (3 теста: /api/slider_ai)
+        Ключевые: test_slider_ai_no_auth, test_slider_ai_empty_body_with_auth,
+        test_slider_ai_xss_payload, test_export_pptx
+        Итого: 18+ функций
+    end note
+}
+
+package "Business Logic (libs/)" {
+    component "JWT Auth\n(libs/jwt_auth/)\nJWTHandler, @jwt_required" as JWTAuth <<P0>>
+    component "OAuth2\n(libs/oauth2/)\nYandex, VK, Google" as OAuth2 <<NONE>>
+    component "Presentation Module\n(libs/presentations/)\nPresentation_module,\nLandingPageInfo, access" as PresModule <<P1>>
+    component "Template Module\n(libs/templates/)\nget_cover_template" as TemplateModule <<P3>>
+    component "Team Module\n(libs/team/)\nteam_members" as TeamModule <<P1>>
+    component "Payment Module\n(libs/payment/)\nPaymentHandler, pay_link" as PaymentModule <<P3>>
+    component "PPTX Converter\n(libs/pptx_to_web/)\nConverterHandlerWebToPPTX" as PPTXConverter <<P1>>
+    component "Web Export\n(libs/validators/api_sheme/)\nSliderWebExport" as WebExport <<P1>>
+    component "GigaChat Client\n(libs/gigachat/)\nBaseGigachatAPI" as GigaChatClient <<P2>>
+    ' FusionBrain Client — УДАЛЁН из диаграммы (был ОТКЛЮЧЁН, мёртвый код)
+    component "User Library\n(libs/user_library/)\nLibraryUser" as UserLibrary <<P2>>
+    component "Cron Procedures\n(libs/crons/)\nsubscriptions" as CronProcedures <<P1>>
+    component "Email Sender\n(libs/email_sender/)" as EmailSender <<NONE>>
+    component "Role Checker\n(libs/role/)" as RoleChecker <<P2>>
+    component "AI Tokens Users\n(libs/ai_tokens_users/)" as AITokensUsers <<P2>>
+
+    note bottom of JWTAuth
+        ✅ Косвенно через все защищённые API:
+        test_auth.py, test_auth_extended.py, test_auth_refresh.py,
+        test_auth_verify_logout.py (всего ~30 тестов)
+        Ключевые: test_jwt_required_401, test_refresh_valid_token,
+        test_jwt_expired_returns_401
+        Покрытие через ~50 защищённых эндпоинтов
+    end note
+
+    note bottom of OAuth2
+        ❌ Нет специфичных автотестов
+        Yandex/VK/Google OAuth — НЕ покрыто
+        Рекомендация: test_oauth2.py (P2)
+    end note
+
+    note bottom of PresModule
+        ✅ Косвенно через PresAPI:
+        test_create_presentation.py (5),
+        test_presentation_duplicate.py (8),
+        test_presentation_sharing.py (11),
+        test_slide_management.py (11)
+        Ключевые: Presentation_module.create, .duplicate, .access check
+    end note
+
+    note bottom of TemplateModule
+        ✅ Косвенно через TemplateAPI:
+        test_templates.py (6), test_templates_extended.py (6)
+        get_cover_template, list templates v2/v3
+    end note
+
+    note bottom of TeamModule
+        ✅ Косвенно через TeamAPI:
+        test_team.py (14), test_team_pptx_health_new.py (8 team),
+        test_sharing_cross_account.py (9)
+        team_members add/del/sign_in
+    end note
+
+    note bottom of PaymentModule
+        ✅ Косвенно через PaymentAPI:
+        test_payments_basic.py (6), test_payments_extended.py (9)
+        PaymentHandler, pay_link (Tinkoff)
+    end note
+
+    note bottom of PPTXConverter
+        ✅ Косвенно через ConvertorAPI:
+        test_pptx_convert.py (4), test_pptx_convert_extended.py (8),
+        test_pptx_convert_boundary.py (2),
+        test_team_pptx_health_new.py (4 pptx)
+        ConverterHandlerWebToPPTX, S3 upload
+    end note
+
+    note bottom of WebExport
+        ✅ Косвенно через PresAPI/PublicAPI:
+        test_presentation_export.py (11),
+        SliderWebExport schema validation
+    end note
+
+    note bottom of GigaChatClient
+        ✅ Косвенно через GigachatAPI:
+        test_gigachat_ai.py (9), test_ai_basic.py (6),
+        test_ai_new_api.py (8), test_auth_token_contracts.py (3),
+        test_ai_endpoint_contracts.py (5)
+        BaseGigachatAPI v2/v3/v4
+    end note
+
+    note bottom of UserLibrary
+        ✅ Косвенно через LibraryAPI:
+        test_library_api.py (7) — list, add, del, explorer, tree
+    end note
+
+    note bottom of CronProcedures
+        ✅ Косвенно через CronAPI:
+        test_cron_api.py (5: cover_img, mini_slides, library/size, delete)
+    end note
+
+    note bottom of EmailSender
+        ❌ Нет прямых тестов
+        Косвенно через test_dashboard.py (send_support → email),
+        test_team.py (invite → email)
+        Рекомендация: test_email_sender.py mock-based (P2)
+    end note
+
+    note bottom of RoleChecker
+        ✅ Косвенно через AdminAPI/RolesAPI:
+        test_roles_api.py (4), test_admin_api.py (18),
+        test_db_admin_bypass.py (13), test_db_privilege_escalation.py (8)
+        @is_admin, @is_role, jwt_is_role
+    end note
+
+    note bottom of AITokensUsers
+        ✅ Косвенно через AdminAPI/GigachatAPI:
+        test_ai_new_api.py (1: ai-token balance),
+        test_auth_token_contracts.py (3), test_ai_endpoint_contracts.py (5),
+        test_ai_basic.py (1 tokens)
+    end note
+}
+
+package "Decorators (libs/decorators/)" {
+    component "@jwt_required\n@optional_jwt_required" as DecJWT <<P0>>
+    component "@is_user_session" as DecSession <<NONE>>
+    component "@is_business\n@is_business_jwt" as DecBusiness <<P2>>
+    component "@is_admin\n@is_role\n@jwt_is_role" as DecRole <<P2>>
+    component "@is_shared" as DecShared <<P1>>
+    component "@limite_route" as DecRateLimit <<NONE>>
+    component "@tg_alert_error" as DecAlert <<NONE>>
+    component "@try_api_response" as DecTry <<P2>>
+    component "@saver_error" as DecSaveError <<NONE>>
+    component "@route_rest_presentation" as DecRestPres <<P1>>
+
+    note bottom of DecJWT
+        ✅ Косвенно через все 401-тесты:
+        test_auth_extended.py, test_idor.py, test_security_extended.py,
+        test_admin_new_api.py::test_admin_users_no_auth
+        Ключевые: проверка 401 на отсутствующий/невалидный Bearer token
+    end note
+
+    note bottom of DecSession
+        ❌ Нет прямых тестов
+        Сессии не покрыты автотестами
+    end note
+
+    note bottom of DecBusiness
+        ✅ Косвенно через test_team_pptx_health_new.py (8 team)
+        Бизнес-аккаунт проверяется в team-эндпоинтах
+    end note
+
+    note bottom of DecRole
+        ✅ Косвенно через test_admin_api.py (18),
+        test_admin_new_api.py (7), test_db_admin_bypass.py (13),
+        test_db_privilege_escalation.py (8)
+        Ключевые: 403 для non-admin на /api/v1/admin/*
+    end note
+
+    note bottom of DecShared
+        ✅ Косвенно через test_presentation_sharing.py (11),
+        test_sharing_cross_account.py (9), test_idor.py (10)
+    end note
+
+    note bottom of DecRateLimit
+        ❌ Rate-limit не тестируется
+        Рекомендация: test_rate_limit.py (P2)
+    end note
+
+    note bottom of DecAlert
+        ❌ Telegram alert — не покрыто
+        Сложно тестировать без mock'а Telegram API
+    end note
+
+    note bottom of DecTry
+        ✅ Косвенно через все негативные сценарии
+        (500 → JSON {error, uuid})
+    end note
+
+    note bottom of DecSaveError
+        ❌ Нет прямых тестов
+    end note
+
+    note bottom of DecRestPres
+        ✅ Косвенно через test_create_presentation.py (5),
+        test_presentation_name_length.py и test_recent_fonts.py (9)
+        ⚠️ BUG-004 destructive save/load replacement — AUTO-099 gap
+        Ключевые: rest_presentation {mode: set/get}
+    end note
+}
+
+package "Middleware" {
+    component "Request Logger\n(libs/middleware/logger.py)\n- Exception handling\n- S3 mount recover\n- Telegram alert\n- 500 with UUID hash" as MWLogger <<P2>>
+
+    note bottom of MWLogger
+        ✅ Косвенно через все 500-сценарии в:
+        test_admin_api.py (BUG-008/009 → 500),
+        test_library_api.py (BUG-007 → 500),
+        test_critical14_audit.py (websearch invalid)
+        Ключевые: формат 500 ответа, UUID присутствует
+    end note
+}
+
+package "Data Models (table_class/)" {
+    database "SQLAlchemy Models\n(table_class/models/)\n40+ моделей" as DBModels
+
+    note bottom of DBModels
+        ✅ Косвенно через все API-тесты (CRUD):
+        test_db_smoke.py (5 тестов), test_db_debug_endpoints.py (13 тестов)
+        Ключевые: проверка целостности БД, отсутствие SQL leak
+        Модели: Users, SliderPresentation,
+        SliderBasicTemplate, PresentationLink,
+        PresentationViews, Transaction,
+        SubscriptionPayment, TeamsTokens,
+        UsersFiles, Fonts, Presentations_Fonts,
+        HistoryUserPresentation, Notification,
+        Blogs, Types_Blogs, Keys_ai, Keys_Users
+    end note
+}
+
+package "Schemes (Pydantic v2)" {
+    component "schemes/auth.py\nUserAuthPOST, UserAuthResponse" as SchAuth <<P0>>
+    component "schemes/api/dashboard.py\nPagePresentations, QueryDuplicate" as SchDashboard <<P0>>
+    component "schemes/api/presentation.py\nRequestGroupOperationWeb" as SchPres <<P1>>
+    component "schemes/api/team.py\nInvitationToTeam" as SchTeam <<P1>>
+    component "schemes/api/templates.py\nResponseTemplateInfo" as SchTemplate <<P3>>
+    component "schemes/api/fonts.py\nFontFileUpload" as SchFonts <<P2>>
+    component "schemes/payment.py\nIpnGetTinkoff" as SchPayment <<P3>>
+    component "schemes/convertor.py\nResponsePPTXtoWeb" as SchConvertor <<P1>>
+    component "schemes/cron.py\nResponseResizeMiniSlideCRON" as SchCron <<P1>>
+    component "schemes/base.py\nBaseResponse" as SchBase <<P0>>
+    component "schemes/pagination.py\nQueryPage, PaginationInfo" as SchPagination <<P0>>
+
+    note bottom of SchAuth
+        ✅ Косвенно через test_auth.py (7), test_auth_extended.py (10)
+        Pydantic 422-проверки на невалидный body
+    end note
+
+    note bottom of SchPres
+        ✅ Косвенно через test_create_presentation.py (5)
+        ⚠️ Strict rest_presentation schema/read-back — AUTO-097/AUTO-099 gap
+    end note
+}
+
+package "External" {
+    component "PostgreSQL" as PostgreSQL
+    component "Redis (DB 0, 15)" as Redis
+    component "S3 Storage" as S3
+    component "Tinkoff API" as Tinkoff
+    component "GigaChat API" as GigaChat
+    component "Bitrix24" as Bitrix24
+    component "Telegram Bot" as Telegram
+}
+
+' === CONNECTIONS: API → Business Logic ===
+
+AuthAPI --> JWTAuth
+DashboardAPI --> JWTAuth
+DashboardAPI --> PresModule
+DashboardAPI --> EmailSender
+DashboardAPI --> OAuth2
+PresAPI --> JWTAuth
+PresAPI --> PresModule
+PresAPI --> TemplateModule
+PresAPI --> WebExport
+TemplateAPI --> TemplateModule
+TeamAPI --> JWTAuth
+TeamAPI --> TeamModule
+TeamAPI --> PresModule
+PaymentAPI --> PaymentModule
+PaymentAPI --> JWTAuth
+ConvertorAPI --> JWTAuth
+ConvertorAPI --> PPTXConverter
+FontAPI --> JWTAuth
+HistoryAPI --> JWTAuth
+NewsAPI --> JWTAuth
+GigachatAPI --> JWTAuth
+GigachatAPI --> GigaChatClient
+LLMAPI --> JWTAuth
+PromocodeAPI --> JWTAuth
+RolesAPI --> JWTAuth
+RolesAPI --> RoleChecker
+CronAPI --> CronProcedures
+LibraryAPI --> JWTAuth
+LibraryAPI --> UserLibrary
+AdminAPI --> JWTAuth
+AdminAPI --> RoleChecker
+AdminAPI --> AITokensUsers
+PublicAPI --> DecRestPres
+PublicAPI --> WebExport
+UtilsAPI --> JWTAuth
+
+' === CONNECTIONS: Business Logic → External ===
+
+JWTAuth --> PostgreSQL
+OAuth2 --> PostgreSQL
+OAuth2 --> Redis
+PresModule --> PostgreSQL
+PresModule --> S3
+TemplateModule --> PostgreSQL
+TemplateModule --> S3
+TeamModule --> PostgreSQL
+TeamModule --> EmailSender
+PaymentModule --> PostgreSQL
+PaymentModule --> Tinkoff
+PaymentModule --> CronProcedures
+PaymentModule --> Telegram
+PPTXConverter --> S3
+WebExport --> S3
+GigaChatClient --> GigaChat
+' FusionBrainClient связь удалена (компонент удалён)
+UserLibrary --> S3
+UserLibrary --> PostgreSQL
+EmailSender -[hidden]-> PostgreSQL
+CronProcedures --> PostgreSQL
+CronProcedures --> S3
+
+' === CONNECTIONS: Middleware → Everything ===
+
+MWLogger -[dashed]-> AuthAPI
+MWLogger -[dashed]-> DashboardAPI
+MWLogger -[dashed]-> PresAPI
+
+' === CONNECTIONS: Decorators ===
+
+DecJWT -[dashed]-> AuthAPI
+DecJWT -[dashed]-> DashboardAPI
+DecJWT -[dashed]-> PresAPI
+DecBusiness -[dashed]-> PresAPI
+DecRole -[dashed]-> AdminAPI
+DecRateLimit -[dashed]-> AuthAPI
+DecAlert -[dashed]-> PaymentAPI
+DecTry -[dashed]-> PublicAPI
+
+' === CONNECTIONS: Schemes → API ===
+
+SchAuth -[dotted]-> AuthAPI
+SchDashboard -[dotted]-> DashboardAPI
+SchPres -[dotted]-> PresAPI
+SchTeam -[dotted]-> TeamAPI
+SchTemplate -[dotted]-> TemplateAPI
+SchFonts -[dotted]-> FontAPI
+SchPayment -[dotted]-> PaymentAPI
+SchConvertor -[dotted]-> ConvertorAPI
+SchCron -[dotted]-> CronAPI
+SchBase -[dotted]-> AuthAPI
+SchPagination -[dotted]-> DashboardAPI
+
+' === CONNECTIONS: Models → DB ===
+
+DBModels --> PostgreSQL
+
+note right of MWLogger
+    Все необработанные исключения:
+    1. Восстановить S3 mount
+    2. Отправить алерт в Telegram
+       (URL, method, headers, body)
+    3. Вернуть 500 с UUID ошибки
+end note
+
+note bottom of DecJWT
+    Проверяет Bearer token
+    через JWTHandler
+    Возвращает 401 при ошибке
+end note
+
+note left of PPTXConverter
+    Конвертирует PPTX → WEB
+    1. Парсит PPTX
+    2. Рендерит слайды в PNG
+    3. Генерирует api_rest JSON
+    4. Создаёт SliderPresentation
+end note
+
+note right of TeamModule
+    Особенность: fake user архитектура
+    - team_admin_id → ID тех. пользователя
+    - Все командные презентации
+      имеют user_id = fake_user_id
+end note
+
+@enduml

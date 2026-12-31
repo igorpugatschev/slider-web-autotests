@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "mappings": [
+    {
+      "test_key": "ui/test_editor_shape_bottom_alignment",
+      "node": "tests/ui/test_editor_selection_font_curve.py::test_bottom_alignment_preserves_unrelated_shape_geometry[chromium-editor_interaction_presentation0]",
+      "covered_case_ids": ["CASE-EF-SHAPE-ALIGN-BOUNDS-001-02"],
+      "excluded_case_ids": [
+        "CASE-EF-SHAPE-ALIGN-BOUNDS-001-01",
+        "CASE-EF-SHAPE-ALIGN-BOUNDS-001-03",
+        "CASE-EF-SHAPE-GROUP-BOUNDS-001-01",
+        "CASE-EF-SHAPE-GROUP-BOUNDS-001-02"
+      ]
+    },
+    {
+      "test_key": "ui/test_editor_shape_selection_invariant",
+      "node": "tests/ui/test_editor_selection_font_curve.py::test_extending_group_selection_preserves_external_item_geometry[chromium-editor_interaction_presentation0]",
+      "covered_case_ids": [
+        "CASE-EF-SHAPE-SELECTION-INVARIANT-001-01"
+      ],
+      "excluded_case_ids": [
+        "CASE-EF-SHAPE-GROUP-BOUNDS-001-01",
+        "CASE-EF-SHAPE-GROUP-BOUNDS-001-02",
+        "CASE-EF-SHAPE-ALIGN-BOUNDS-001-01",
+        "CASE-EF-SHAPE-ALIGN-BOUNDS-001-02",
+        "CASE-EF-SHAPE-ALIGN-BOUNDS-001-03"
+      ]
+    },
+    {
+      "test_key": "ui/test_editor_selection_font_curve",
+      "node": "tests/ui/test_editor_selection_font_curve.py::test_unclosed_curve_has_two_dimensional_resize_and_persists",
+      "covered_case_ids": [
+        "CASE-EF-CURVE-GEOMETRY-PERSISTENCE-001-01"
+      ],
+      "excluded_case_ids": [
+        "CASE-EF-CURVE-HANDLE-CLASSIFICATION-001-01",
+        "CASE-EF-CURVE-HANDLE-CLASSIFICATION-001-02",
+        "CASE-EF-CURVE-HANDLE-VISIBILITY-001-01",
+        "CASE-EF-CURVE-HANDLE-VISIBILITY-001-02"
+      ]
+    },
+    {
+      "test_key": "ui/test_editor_unclosed_curve_one_large_dimension_handles",
+      "node": "tests/ui/test_editor_selection_font_curve.py::test_unclosed_curve_with_one_large_dimension_shows_all_resize_handles",
+      "covered_case_ids": [
+        "CASE-EF-CURVE-HANDLE-CLASSIFICATION-001-01",
+        "CASE-EF-CURVE-HANDLE-VISIBILITY-001-01"
+      ],
+      "excluded_case_ids": [
+        "CASE-EF-CURVE-HANDLE-CLASSIFICATION-001-02",
+        "CASE-EF-CURVE-HANDLE-VISIBILITY-001-02",
+        "CASE-EF-CURVE-GEOMETRY-PERSISTENCE-001-01"
+      ]
+    },
+    {
+      "test_key": "ui/test_editor_offline_media_persistence",
+      "node": "tests/ui/test_editor_offline_media_persistence.py::test_editor_offline_image_persists_after_reconnect[chromium-clipboard]",
+      "covered_case_ids": [
+        "CASE-EF-OFFLINE-MEDIA-LOCAL-CREATION-001-02-OFFLINE-SAVE-CLEANUP"
+      ],
+      "excluded_case_ids": [
+        "CASE-EF-OFFLINE-MEDIA-LOCAL-CREATION-001-01-EXACTLY-ONE"
+      ]
+    },
+    {
+      "test_key": "ui/test_editor_ai_presentation_idle_entry",
+      "node": "tests/ui/test_editor_ai_entry_guards.py::test_ai_presentation_entry_opens_exact_idle_form_without_generation[chromium]",
+      "covered_case_ids": [
+        "B2-CASE-EF-AI-001-01"
+      ],
+      "excluded_case_ids": [
+        "B2-CASE-EF-AI-001-02",
+        "B2-CASE-EF-AI-001-03",
+        "B2-CASE-EF-AI-002-01",
+        "B2-CASE-EF-AI-002-02",
+        "B2-CASE-EF-AI-002-03"
+      ]
+    },
+    {
+      "test_key": "ui/test_editor_ai_presentation_reopen_recovery",
+      "node": "tests/ui/test_editor_ai_entry_guards.py::test_ai_presentation_entry_discards_unsent_marker_and_reopens_idle[chromium]",
+      "covered_case_ids": [
+        "B2-CASE-EF-AI-001-03"
+      ],
+      "excluded_case_ids": [
+        "B2-CASE-EF-AI-001-01",
+        "B2-CASE-EF-AI-001-02",
+        "B2-CASE-EF-AI-002-01",
+        "B2-CASE-EF-AI-002-02",
+        "B2-CASE-EF-AI-002-03"
+      ]
+    },
+    {
+      "test_key": "test_auth_ef_auth_001_case01",
+      "node": "tests/test_auth_ef_auth_001_case01.py::test_valid_credentials_return_same_identity_on_protected_readback",
+      "covered_case_ids": [
+        "B1-CASE-EF-AUTH-001-01"
+      ],
+      "excluded_case_ids": [
+        "B1-CASE-EF-AUTH-001-02"
+      ]
+    },
+    {
+      "test_key": "test_auth_ef_auth_001_case02",
+      "node": "tests/test_auth_ef_auth_001_case02.py::test_invalid_credentials_return_access_denied_without_identity_or_protected_payload",
+      "covered_case_ids": [
+        "B1-CASE-EF-AUTH-001-02"
+      ],
+      "excluded_case_ids": [
+        "B1-CASE-EF-AUTH-001-01"
+      ]
+    },
+    {
+      "test_key": "test_auth_ef_auth_002_case01",
+      "node": "tests/test_auth_ef_auth_002_case01.py::test_valid_token_is_verified_and_reads_same_identity",
+      "covered_case_ids": [
+        "B1-CASE-EF-AUTH-002-01"
+      ],
+      "excluded_case_ids": [
+        "B1-CASE-EF-AUTH-002-02",
+        "B1-CASE-EF-AUTH-002-03"
+      ],
+      "mapping_kind": "OBSERVATIONAL_SUCCESSOR_NON_EQUIVALENT_SURFACE",
+      "authority_package_sha256": "9f8188dbf585dc76f10b7a42763dbc5aa38d3fe8e433c93964037d1e3dc22f09",
+      "authority_manifest_sha256": "840445191b8ce2f79978272935f09d425f286e5eac45c9d74836558c245040b6",
+      "source_equivalence": false,
+      "product_oracle_status": "UNKNOWN",
+      "parent_oracle_inheritance_allowed": false
+    },
+    {
+      "test_key": "test_auth_ef_auth_002_case02",
+      "node": "tests/test_auth_ef_auth_002_case02.py::test_invalid_token_is_denied_without_identity_or_protected_payload",
+      "covered_case_ids": [
+        "B1-CASE-EF-AUTH-002-02"
+      ],
+      "excluded_case_ids": [
+        "B1-CASE-EF-AUTH-002-01",
+        "B1-CASE-EF-AUTH-002-03"
+      ],
+      "mapping_kind": "OBSERVATIONAL_SUCCESSOR_NON_EQUIVALENT_SURFACE",
+      "authority_package_sha256": "9f8188dbf585dc76f10b7a42763dbc5aa38d3fe8e433c93964037d1e3dc22f09",
+      "authority_manifest_sha256": "840445191b8ce2f79978272935f09d425f286e5eac45c9d74836558c245040b6",
+      "source_equivalence": false,
+      "product_oracle_status": "UNKNOWN",
+      "parent_oracle_inheritance_allowed": false
+    },
+    {
+      "test_key": "test_auth_ef_auth_002_case03",
+      "node": "tests/test_auth_ef_auth_002_case03.py::test_refresh_rotates_access_and_preserves_identity",
+      "covered_case_ids": [
+        "B1-CASE-EF-AUTH-002-03"
+      ],
+      "excluded_case_ids": [
+        "B1-CASE-EF-AUTH-002-01",
+        "B1-CASE-EF-AUTH-002-02"
+      ],
+      "mapping_kind": "OBSERVATIONAL_SUCCESSOR_NON_EQUIVALENT_SURFACE",
+      "authority_package_sha256": "9f8188dbf585dc76f10b7a42763dbc5aa38d3fe8e433c93964037d1e3dc22f09",
+      "authority_manifest_sha256": "840445191b8ce2f79978272935f09d425f286e5eac45c9d74836558c245040b6",
+      "source_equivalence": false,
+      "product_oracle_status": "UNKNOWN",
+      "parent_oracle_inheritance_allowed": false
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "file_key": "example-figma-file-key",
+  "parent_node_id": "11039:245257",
+  "captured_at": "2026-09-02T06:00:00Z",
+  "capture_channel": "Figma MCP get_metadata + get_screenshot",
+  "version_status": "EXACT_NODE_BASELINE_VERSION_ID_UNAVAILABLE",
+  "frame_count": 14,
+  "frames": [
+    {"group":"shape","frame_name":"Edit / Shape / Two / 8","node_id":"11039:245264","theme":"light","state":"source-selected","file":"shape-8-11039-245264.png","dimensions":[1728,900],"sha256":"51a508fe350d3da47ea8af66de3f7f9f61d74cb363646f4b73fbceaa7e57e291"},
+    {"group":"shape","frame_name":"Edit / Shape / Two / 9","node_id":"11039:245276","theme":"light","state":"active-target","file":"shape-9-11039-245276.png","dimensions":[1728,900],"sha256":"b820ec29eaa37be2bd9330699e19d32460f3656779f0f0f2a135461a73f1f47f"},
+    {"group":"shape","frame_name":"Edit / Shape / Two / 10","node_id":"11039:245287","theme":"light","state":"applied","file":"shape-10-11039-245287.png","dimensions":[1728,900],"sha256":"20517463a6fbf2848f2d820bc18ff34149c4bbe31d2b4aafaaa39b871eaf8087"},
+    {"group":"shape","frame_name":"Edit / Shape / Two / 11","node_id":"11039:245957","theme":"dark","state":"source-selected","file":"shape-11-11039-245957.png","dimensions":[1728,900],"sha256":"a52cc2b33f6f4543f0e7df923b32c5e8dedf8e2498ba62e388f0722fe1e9c655"},
+    {"group":"shape","frame_name":"Edit / Shape / Two / 12","node_id":"11039:245971","theme":"dark","state":"active-target","file":"shape-12-11039-245971.png","dimensions":[1728,900],"sha256":"89ae96c1422cafecd92e0cda8287b5b218951a366d628559fba01210a258b5c3"},
+    {"group":"shape","frame_name":"Edit / Shape / Two / 13","node_id":"11039:245984","theme":"dark","state":"applied","file":"shape-13-11039-245984.png","dimensions":[1728,900],"sha256":"ab3a4fb546049ee131e5dc6f655ee8b05c4bfdd26a1881b312947c9c36b14e4c"},
+    {"group":"text","frame_name":"Edit / Text / 45","node_id":"11039:246595","theme":"light","state":"source-block-selected","file":"text-45-11039-246595.png","dimensions":[1728,900],"sha256":"95235cefe440a3bffdbeb7ebc6e58e581c8fdb0af9873f87eefc047f04d0d920"},
+    {"group":"text","frame_name":"Edit / Text / 46","node_id":"11039:246607","theme":"light","state":"source-range-active","file":"text-46-11039-246607.png","dimensions":[1728,900],"sha256":"5129b826e0ca353edce31c48547db01e5e411afb378edee0625bb45f375198e8"},
+    {"group":"text","frame_name":"Edit / Text / 47","node_id":"11039:246619","theme":"light","state":"applied-long-text","file":"text-47-11039-246619.png","dimensions":[1728,900],"sha256":"bafb2da335307b360f19b332c82e384d22f2b08aaa5ebb6cb4803f9be4e650ef"},
+    {"group":"text","frame_name":"Edit / Text / 48","node_id":"11039:247284","theme":"dark","state":"source-block-selected","file":"text-48-11039-247284.png","dimensions":[1728,900],"sha256":"9ad62710e1f46e11a02b6d02ec31c32221b6608ad3d9e34ee4d3df1c7317258d"},
+    {"group":"text","frame_name":"Edit / Text / 49","node_id":"11039:247299","theme":"dark","state":"source-range-active","file":"text-49-11039-247299.png","dimensions":[1728,900],"sha256":"5146f5f573d5b38c8bb0ac239a8182f9fd2144f8b7ca03d062b333a7121a5fdb"},
+    {"group":"text","frame_name":"Edit / Text / 50","node_id":"11039:247314","theme":"dark","state":"applied-long-text","file":"text-50-11039-247314.png","dimensions":[1728,900],"sha256":"62be9cd2b3fd90d59993eb1501c61d467b399ed5b7dbbac7757a393fd11fe818"},
+    {"group":"text","frame_name":"Edit / Text / 51","node_id":"13193:26168","theme":"light","state":"target-range-selected","file":"text-51-13193-26168.png","dimensions":[1728,900],"sha256":"38ee4cf1db17075be1c241b42fae519ecf69707018c75a038921a8905ed9f28f"},
+    {"group":"text","frame_name":"Edit / Text / 52","node_id":"13193:26183","theme":"dark","state":"target-range-selected","file":"text-52-13193-26183.png","dimensions":[1728,900],"sha256":"8c1c49afc8c41500725b8ef7226ba8f56e2c8c67021c24f281f680f214ea29e7"}
+  ]
+}

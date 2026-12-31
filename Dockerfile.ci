@@ -1,0 +1,14 @@
+FROM python:3.12-slim
+
+# Один и тот же dependency snapshot используется локально, в GitLab CI и в
+# container image. В build context не копируются исходники, `.env` или другие
+# локальные файлы: direct dependencies читаются из pyproject.toml.
+COPY pyproject.toml constraints.txt /tmp/slider-autotests/
+RUN python -c 'import subprocess, sys, tomllib; from pathlib import Path; root = Path("/tmp/slider-autotests"); dependencies = tomllib.loads((root / "pyproject.toml").read_text())["project"]["dependencies"]; subprocess.check_call([sys.executable, "-m", "pip", "install", "--no-cache-dir", "-c", str(root / "constraints.txt"), *dependencies])' \
+    && python -m pip check
+
+# Chromium и его системные зависимости устанавливаются тем же Playwright,
+# версия которого зафиксирована в constraints.txt.
+RUN python -m playwright install chromium --with-deps
+
+CMD ["python", "--version"]

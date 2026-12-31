@@ -1,0 +1,152 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Slider AI — Web Search Yandex Microservice",
+    "version": "0.1.0",
+    "description": "Микросервис web_search_yandex (FastAPI, порт 8000). Экспонируется через nginx как /websearch/*.\n\n⚠️ JWT отключён, CORS = '*'. Эндпоинты публично доступны и форвардят запросы в платное Yandex Cloud Assistant API. См. BUG-010."
+  },
+  "servers": [
+    {"url": "https://staging.example.internal/websearch", "description": "stage (b2c)"},
+    {"url": "https://dev.example.internal/websearch", "description": "dev"},
+    {"url": "https://slider-ai.ru/websearch", "description": "prod (читать-only!)"}
+  ],
+  "tags": [
+    {"name": "websearch_v2", "description": "v2 — основной API, используется editor"},
+    {"name": "websearch_v1", "description": "v1 — legacy"},
+    {"name": "websearch_health", "description": "Health-checks"}
+  ],
+  "paths": {
+    "/api/v2/responses_api": {
+      "post": {
+        "tags": ["websearch_v2"],
+        "summary": "Yandex Assistant Responses API v2 (с web_search tool)",
+        "description": "Главный endpoint, используется editor для AI-функций. Без авторизации (JWT закомментирован, см. BUG-010).",
+        "operationId": "websearch_v2_responses_api_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/ResponsesApiRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ответ ассистента",
+            "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ResponsesApiResponse"}}}
+          },
+          "422": {"description": "Validation error"},
+          "504": {"description": "Timeout от Yandex Cloud"}
+        }
+      }
+    },
+    "/api/v1/responses_api": {
+      "post": {
+        "tags": ["websearch_v1"],
+        "summary": "[LEGACY] Raw Yandex Assistant API",
+        "operationId": "websearch_v1_responses_api_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/ResponsesApiRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "Raw ответ"},
+          "422": {"description": "Validation error"}
+        }
+      }
+    },
+    "/api/v1/ask": {
+      "post": {
+        "tags": ["websearch_v1"],
+        "summary": "[LEGACY] Простой ask",
+        "operationId": "websearch_v1_ask_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["question"],
+                "properties": {
+                  "question": {"type": "string"},
+                  "run_id": {"type": "string"},
+                  "model": {"type": "string"},
+                  "instruction": {"type": "string"},
+                  "options": {"type": "object", "additionalProperties": true}
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {"description": "Ответ ассистента"},
+          "422": {"description": "Validation error"}
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "tags": ["websearch_health"],
+        "summary": "Healthcheck",
+        "description": "⚠️ Каждый вызов идёт в Yandex Cloud (создаёт ассистента+тред) — НЕ легковесный, см. BUG-010.",
+        "operationId": "websearch_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {"type": "string", "example": "ok"}
+                  }
+                }
+              }
+            }
+          },
+          "503": {"description": "Yandex Cloud недоступен"}
+        }
+      }
+    },
+    "/api/v1/redis/status": {
+      "get": {
+        "tags": ["websearch_health"],
+        "summary": "Статус Redis и IAM-токена",
+        "operationId": "websearch_v1_redis_status_get",
+        "responses": {
+          "200": {"description": "Состояние Redis + IAM"}
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ResponsesApiRequest": {
+        "type": "object",
+        "properties": {
+          "hash_prompt": {"type": "string"},
+          "tools": {"type": "array", "items": {"type": "object", "additionalProperties": true}},
+          "model": {"type": "string"},
+          "reasoning": {"type": "string"},
+          "store": {"type": "boolean"},
+          "instruction": {"type": "string"},
+          "input": {"type": "string"},
+          "previous_response_id": {"type": "string"}
+        },
+        "required": ["input"]
+      },
+      "ResponsesApiResponse": {
+        "type": "object",
+        "properties": {
+          "output": {"type": "string"},
+          "response_id": {"type": "string"},
+          "tools_called": {"type": "array", "items": {"type": "object", "additionalProperties": true}}
+        }
+      }
+    }
+  }
+}

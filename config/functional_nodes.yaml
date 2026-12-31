@@ -1,0 +1,329 @@
+version: 1
+framework_tags:
+  - framework
+rules:
+  - selector: tests/ui/test_editor_quick_menu_anchors.py
+    node_kind: product_test
+    primary_component: editor-shell
+  - selector: tests/
+    node_kind: product_test
+    primary_component: api-platform
+  - selector: tests/ui/
+    node_kind: product_test
+    primary_component: editor-shell
+  - selector: tests/ui/test_editor_ai_entry_guards.py
+    node_kind: product_test
+    primary_component: ai
+  - selector: tests/ui_mcp/
+    node_kind: product_test
+    primary_component: editor-shell
+  - selector: tests/test_auth*.py
+    node_kind: product_test
+    primary_component: auth
+  - selector: tests/test_oauth2.py
+    node_kind: product_test
+    primary_component: auth
+  - selector: tests/test_session.py
+    node_kind: product_test
+    primary_component: auth
+  - selector: tests/test_blog_news_misc.py
+    node_kind: product_test
+    primary_component: blog
+  - selector: tests/test_dashboard*.py
+    node_kind: product_test
+    primary_component: dashboard
+  - selector: tests/test_*presentation*.py
+    node_kind: product_test
+    primary_component: dashboard-presentations
+  - selector: tests/test_create_presentation.py
+    node_kind: product_test
+    primary_component: dashboard-presentations
+  - selector: tests/test_delete_presentation.py
+    node_kind: product_test
+    primary_component: dashboard-presentations
+  - selector: tests/test_rename_presentation.py
+    node_kind: product_test
+    primary_component: dashboard-presentations
+  - selector: tests/test_slide_management.py
+    node_kind: product_test
+    primary_component: dashboard-presentations
+  - selector: tests/test_history_api.py
+    node_kind: product_test
+    primary_component: dashboard-presentations
+  - selector: tests/test_team*.py
+    node_kind: product_test
+    primary_component: dashboard-teams
+  - selector: tests/test_roles_api.py
+    node_kind: product_test
+    primary_component: dashboard-teams
+  - selector: tests/test_notifications.py
+    node_kind: product_test
+    primary_component: dashboard-notifications
+  - selector: tests/test_payments*.py
+    node_kind: product_test
+    primary_component: payments
+  - selector: tests/test_user*.py
+    node_kind: product_test
+    primary_component: user-account
+  - selector: tests/test_ai*.py
+    node_kind: product_test
+    primary_component: ai
+  - selector: tests/test_gigachat_ai.py
+    node_kind: product_test
+    primary_component: ai
+  - selector: tests/test_llm_api.py
+    node_kind: product_test
+    primary_component: ai
+  - selector: tests/test_pptx*.py
+    node_kind: product_test
+    primary_component: pptx
+  - selector: tests/test_websearch_slider_websearch.py
+    node_kind: product_test
+    primary_component: api-platform
+  - selector: tests/test_admin*.py
+    node_kind: product_test
+    primary_component: admin
+  - selector: tests/test_health.py
+    node_kind: product_test
+    primary_component: platform-observability
+  - selector: tests/test_alert_error.py
+    node_kind: product_test
+    primary_component: platform-observability
+  - selector: tests/test_db*.py
+    node_kind: product_test
+    primary_component: internal-tools
+  - selector: tests/test_security_xss.py::test_xss_in_auth_email
+    node_kind: product_test
+    primary_component: auth
+  - selector: tests/test_security_xss.py::test_xss_in_rename_dashboard
+    node_kind: product_test
+    primary_component: dashboard-presentations
+  - selector: tests/test_security_xss.py::test_xss_in_rename_editor
+    node_kind: product_test
+    primary_component: editor
+  - selector: tests/test_security_sql_injection.py::test_sqli_in_auth_email
+    node_kind: product_test
+    primary_component: auth
+  - selector: tests/test_security_sql_injection.py::test_sqli_in_rename_dashboard
+    node_kind: product_test
+    primary_component: dashboard-presentations
+  - selector: tests/test_idor.py::test_idor_user_profile_isolation
+    node_kind: product_test
+    primary_component: user-account
+  - selector: tests/test_idor.py::test_idor_update_profile_isolation
+    node_kind: product_test
+    primary_component: user-account
+  - selector: tests/test_idor.py::test_idor_notifications_isolation
+    node_kind: product_test
+    primary_component: dashboard-notifications
+  - selector: tests/test_idor.py::test_idor_slides_other_presentation
+    node_kind: product_test
+    primary_component: editor
+  - selector: tests/test_idor.py
+    node_kind: product_test
+    primary_component: dashboard-presentations
+  - selector: tests/test_db_privilege_escalation.py::test_user_endpoint_role_escalation
+    node_kind: product_test
+    primary_component: user-account
+  - selector: tests/test_db_privilege_escalation.py::test_forceful_browsing_admin_paths
+    node_kind: product_test
+    primary_component: admin
+  - selector: tests/test_db_privilege_escalation.py::test_jwt_role_check
+    node_kind: product_test
+    primary_component: auth
+  - selector: tests/test_db_privilege_escalation.py::test_roles_escalation_post
+    node_kind: product_test
+    primary_component: dashboard-teams
+  - selector: tests/test_db_privilege_escalation.py::test_horizontal_access_control
+    node_kind: product_test
+    primary_component: dashboard-teams
+  - selector: tests/test_db_privilege_escalation.py::test_vertical_access_control
+    node_kind: product_test
+    primary_component: admin
+  - selector: tests/test_security_extended.py::test_xss_in_user_name
+    node_kind: product_test
+    primary_component: user-account
+  - selector: tests/test_security_extended.py::test_sqli_in_presentation_search
+    node_kind: product_test
+    primary_component: dashboard-presentations
+  - selector: tests/test_security_extended.py::test_tampered_jwt
+    node_kind: product_test
+    primary_component: auth
+  - selector: tests/test_security_extended.py::test_expired_jwt
+    node_kind: product_test
+    primary_component: auth
+  - selector: tests/test_security_extended.py::test_protected_get_endpoints_unauthorized
+    node_kind: product_test
+    primary_component: auth
+  - selector: tests/test_rate_limit.py::test_rate_limit_login_burst
+    node_kind: product_test
+    primary_component: auth
+  - selector: tests/test_rate_limit.py::test_rate_limit_dashboard_burst
+    node_kind: product_test
+    primary_component: dashboard
+  - selector: tests/test_rate_limit.py::test_rate_limit_concurrent
+    node_kind: product_test
+    primary_component: dashboard
+  - selector: tests/test_cron_api.py
+    node_kind: product_test
+    primary_component: internal-tools
+  - selector: tests/ui/test_public_smoke.py
+    node_kind: product_test
+    primary_component: landing
+  - selector: tests/ui/test_responsive_public.py
+    node_kind: product_test
+    primary_component: landing
+  - selector: tests/ui/test_auth_flow.py
+    node_kind: product_test
+    primary_component: auth
+  - selector: tests/ui/test_editor_text_blocks.py
+    node_kind: product_test
+    primary_component: editor-text
+  - selector: tests/ui/test_editor_format_painter_visual.py
+    node_kind: product_test
+    primary_component: editor-text
+  - selector: tests/ui/test_editor_chart_slide_show.py
+    node_kind: product_test
+    primary_component: editor-charts
+  - selector: tests/ui/test_editor_layers.py
+    node_kind: product_test
+    primary_component: editor-content
+  - selector: tests/ui/test_editor_tables_*.py
+    node_kind: product_test
+    primary_component: editor-tables
+  - selector: tests/ui/test_storybook_rotation_angle.py
+    node_kind: product_test
+    primary_component: editor-shapes
+  - selector: tests/ui/test_editor_generation_input.py
+    node_kind: product_test
+    primary_component: editor-shell
+  - selector: tests/ui/test_editor_slide_generation_result.py
+    node_kind: product_test
+    primary_component: editor-shell
+  - selector: tests/ui/test_editor_voice_model.py
+    node_kind: product_test
+    primary_component: editor-shell
+  - selector: tests/ui/test_editor_fill_independence.py
+    node_kind: product_test
+    primary_component: editor-shapes
+  - selector: tests/ui/test_editor_access_paths.py
+    node_kind: product_test
+    primary_component: dashboard-presentations
+  - selector: tests/ui/test_editor_rotation_angle.py
+    node_kind: product_test
+    primary_component: editor-shapes
+  - selector: tests/ui/test_editor_rotated_text_resize.py
+    node_kind: product_test
+    primary_component: editor-text
+  - selector: tests/ui/test_editor_group_line_resize.py
+    node_kind: product_test
+    primary_component: editor-shapes
+  - selector: tests/ui/test_editor_selection_font_curve.py
+    node_kind: product_test
+    primary_component: editor-shapes
+  - selector: tests/ui/test_editor_boolean_operations.py
+    node_kind: product_test
+    primary_component: editor-shapes
+  - selector: tests/ui/test_editor_selection_font_curve.py::test_bottom_alignment_preserves_unrelated_shape_geometry
+    node_kind: product_test
+    primary_component: editor-shapes
+  - selector: tests/ui/test_editor_shape_style_transitions.py
+    node_kind: product_test
+    primary_component: editor-shapes
+  - selector: tests/ui/test_editor_offline_media_persistence.py
+    node_kind: product_test
+    primary_component: editor-library
+  - selector: tests/ui/test_html_table_paste.py
+    node_kind: product_test
+    primary_component: editor-tables
+  - selector: tests/ui/test_editor_library_folders.py
+    node_kind: product_test
+    primary_component: editor-library
+  - selector: tests/ui/test_editor_library_media.py
+    node_kind: product_test
+    primary_component: editor-library
+  - selector: tests/ui/test_editor_pdf_export_settings.py
+    node_kind: product_test
+    primary_component: editor-export
+  - selector: tests/ui/test_editor_video_radius.py
+    node_kind: product_test
+    primary_component: editor-media
+  - selector: tests/ui/test_editor_table_verbatim_generation.py
+    node_kind: product_test
+    primary_component: editor-tables
+  - selector: tests/ui/test_shape_border_no_fill.py
+    node_kind: product_test
+    primary_component: editor-shapes
+  - selector: tests/ui/test_slide_background_color_fallback.py
+    node_kind: product_test
+    primary_component: editor-slides
+  - selector: tests/ui/test_editor_font_size_shadow_regression.py
+    node_kind: product_test
+    primary_component: editor-text
+
+  - selector: tests/ui/test_editor_library_resilience.py
+    node_kind: product_test
+    primary_component: editor-library
+
+  - selector: tests/unit/test_editor_style_settings_contract.py
+    node_kind: product_test
+    primary_component: editor-shell
+  - selector: tests/ui/test_editor_layout_content_transfer.py
+    node_kind: product_test
+    primary_component: editor-slides
+
+  - selector: tests/ui/test_charts_reuse_async.py::test_chart_reuse_single_cell_edit_and_reopen
+    node_kind: product_test
+    primary_component: editor-charts
+
+  - selector: tests/ui/test_charts_reuse_async.py::test_table_reuse_compression_and_reopen
+    node_kind: product_test
+    primary_component: editor-tables
+
+  - selector: tests/ui/test_charts_reuse_async.py::test_charts_reuse_table_fill_toggle_and_reopen
+    node_kind: product_test
+    primary_component: editor-charts
+
+  - selector: tests/ui/test_charts_reuse_async.py::test_charts_reuse_label_edit_and_reopen
+    node_kind: product_test
+    primary_component: editor-charts
+
+  - selector: tests/ui/test_charts_reuse_async.py::test_charts_reuse_table_fill_undo_redo
+    node_kind: product_test
+    primary_component: editor-charts
+
+  - selector: tests/ui/test_charts_reuse_async.py::test_charts_reuse_transpose_and_restore
+    node_kind: product_test
+    primary_component: editor-charts
+
+  - selector: tests/ui/test_charts_reuse_async.py::test_charts_data_row_insert_delete
+    node_kind: product_test
+    primary_component: editor-charts
+
+  - selector: tests/ui/test_charts_reuse_async.py::test_charts_data_column_insert_delete
+    node_kind: product_test
+    primary_component: editor-charts
+
+  - selector: tests/ui/test_charts_reuse_async.py::test_charts_data_total_row_toggle
+    node_kind: product_test
+    primary_component: editor-charts
+
+  - selector: tests/ui/test_charts_reuse_async.py::test_charts_data_long_label
+    node_kind: product_test
+    primary_component: editor-charts
+
+  - selector: tests/ui/test_charts_reuse_async.py::test_charts_data_clear_numeric_cell
+    node_kind: product_test
+    primary_component: editor-charts
+
+  - selector: tests/ui/test_charts_reuse_async.py::test_charts_data_transpose_chart
+    node_kind: product_test
+    primary_component: editor-charts
+
+  - selector: tests/ui/test_charts_reuse_async.py::test_charts_creation_direction
+    node_kind: product_test
+    primary_component: editor-charts
+
+  - selector: tests/ui/test_charts_reuse_async.py::test_charts_creation_cancel
+    node_kind: product_test
+    primary_component: editor-charts
